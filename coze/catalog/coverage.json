@@ -2802,6 +2802,15 @@
           "docs": "https://platform.acedata.cloud/documents/acemusic-tasks",
           "operation_id": "getTaskResults",
           "disposition": "schema_prepared"
+        },
+        {
+          "api_id": "64b99ab2-e475-5229-bc45-4f291c2e9fc2",
+          "path": "/acemusic/assets",
+          "method": "POST",
+          "stage": "Beta",
+          "docs": "https://platform.acedata.cloud/documents/acemusic-assets",
+          "operation_id": "manageReferenceAssets",
+          "disposition": "schema_prepared"
         }
       ],
       "blockers": [
@@ -2816,7 +2825,7 @@
         "recover the original task and listen to completed audio."
       ],
       "delivery": "http_plugin",
-      "tool_count": 3,
+      "tool_count": 4,
       "readiness": "draft_assets_prepared",
       "plugin_url": null,
       "coze_state": "not_created",

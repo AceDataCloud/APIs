@@ -2871,5 +2871,27 @@
       "Inspect the returned media or content and reconcile billed Credits."
     ],
     "special_authorization": false
+  },
+  {
+    "service": "acemusic",
+    "api_id": "64b99ab2-e475-5229-bc45-4f291c2e9fc2",
+    "operation_id": "manageReferenceAssets",
+    "method": "POST",
+    "path": "/acemusic/assets",
+    "request": {
+      "headers": {
+        "Authorization": "Bearer YOUR_API_TOKEN"
+      },
+      "body": "REPLACE_"
+    },
+    "status": "not_run",
+    "fixture_kind": "draft_request_not_execution_evidence",
+    "acceptance": [
+      "Validate the request against the current model/action requirements.",
+      "Confirm a successful real response and expected result fields.",
+      "For async creation, poll the matching retrieval tool to a terminal result.",
+      "Inspect the returned media or content and reconcile billed Credits."
+    ],
+    "special_authorization": false
   }
 ]

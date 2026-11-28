@@ -642,6 +642,42 @@
   ],
   "acemusic": [
     {
+      "field": "POST /acemusic/tasks/response/response/data",
+      "kind": "representation",
+      "api_types": [
+        "array",
+        "object"
+      ],
+      "coze_type": "array"
+    },
+    {
+      "field": "POST /acemusic/tasks/response/items/items/response/data",
+      "kind": "representation",
+      "api_types": [
+        "array",
+        "object"
+      ],
+      "coze_type": "array"
+    },
+    {
+      "field": "POST /acemusic/tasks/response/response/data",
+      "kind": "representation",
+      "api_types": [
+        "array",
+        "object"
+      ],
+      "coze_type": "array"
+    },
+    {
+      "field": "POST /acemusic/tasks/response/items/items/response/data",
+      "kind": "representation",
+      "api_types": [
+        "array",
+        "object"
+      ],
+      "coze_type": "array"
+    },
+    {
       "kind": "editor_format",
       "reason": "Remove uri format and numeric format annotations rejected by Coze Studio; URLs remain string fields."
     },

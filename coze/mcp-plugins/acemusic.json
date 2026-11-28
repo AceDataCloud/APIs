@@ -10,17 +10,20 @@
     "acemusic_generate_custom_music",
     "acemusic_generate_lyrics",
     "acemusic_generate_music",
+    "acemusic_get_asset",
     "acemusic_get_capabilities",
     "acemusic_get_task",
     "acemusic_get_tasks_batch",
+    "acemusic_list_assets",
     "acemusic_list_models",
     "acemusic_list_tasks",
     "acemusic_mashup_audio",
+    "acemusic_upload_asset",
     "acemusic_upload_audio"
   ],
-  "expected_tool_count": 11,
+  "expected_tool_count": 14,
   "benchmark_source": "https://acemusic.mcp.acedata.cloud/.well-known/mcp/server-card.json",
   "authorization": "Bind the caller’s private Authorization credential (Bearer API key) in the client.",
   "status": "prepared_not_published",
-  "note": "Configuration reference for a private remote MCP integration. Check tool discovery and the credential binding in your own Coze workspace."
+  "note": "Prepared for the reference asset release. Discover the tools actually deployed using the public server card."
 }

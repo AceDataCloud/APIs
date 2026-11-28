@@ -40,6 +40,16 @@ curl --request POST 'https://api.acedata.cloud/acemusic/audios' \
 }
 ```
 
+## 使用 MIDI、图片或视频参考
+
+从[素材接口](assets.md)完成导入或查询，取同一素材的 `id` 和 `type`。已开放的类型可用于 v1.1 灵感生成。
+
+```json
+{"action":"generate","model":"acemusic-v1.1","prompt":"创作一首温暖的民谣","asset_id":"YOUR_ASSET_ID","asset_type":"midi","async":true}
+```
+
+两项参考字段须成对出现，成功结果沿用原有的双曲音轨结构。保留任务 ID 查询交付结果。
+
 ## 上传参考音频
 
 使用同一个歌曲接口，设置 `action=upload` 与有效的 HTTPS `audio_url`，可选 `name`。当前参考导入仅支持 MP3 文件。此操作不需要 `model`、`custom` 或歌词字段。只上传并准备参考，不会自动再生成歌曲。
