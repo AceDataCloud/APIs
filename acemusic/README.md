@@ -144,6 +144,8 @@ On accounts with an enabled reference type, import a MIDI file, image or video w
 
 Use `{"action":"retrieve","id":"YOUR_ASSET_ID"}` on the same assets endpoint for details, or omit `id` to page through your assets. Reads are free. To generate two songs, include both `asset_id` and `asset_type` in an idea request to `POST /acemusic/audios` using v1.1. Import and generation are billed separately on successful delivery. See the [request examples and recovery guide](assets.md).
 
+Use the bundled original fixtures to try the workflow: [four-bar MIDI](examples/melody.mid), [lighthouse image](examples/coast.png), or [four-second coastal scene](examples/clip.mp4). For URL imports, use the raw download URL for your chosen revision.
+
 ## Troubleshooting
 
 - For authentication errors, open [Manage Keys](https://platform.acedata.cloud/console/credentials?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) to check the key’s allowed APIs, expiration and usage limit.
