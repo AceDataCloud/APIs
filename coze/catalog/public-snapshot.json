@@ -59456,6 +59456,19 @@
               "tags": [
                 "ACE Music"
               ],
+              "parameters": [
+                {
+                  "name": "Idempotency-Key",
+                  "in": "header",
+                  "required": false,
+                  "schema": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "description": "Reuse the same key and payload to recover the original song task. A different payload with the same key returns HTTP 409."
+                }
+              ],
               "requestBody": {
                 "required": true,
                 "content": {
@@ -60525,12 +60538,12 @@
           }
         }
       },
-      "source_definition_sha256": "250b20bc03f65f0277018f46b554ace2495acda8d9e852ab43461b7b2f506399",
+      "source_definition_sha256": "4d393ec27cf95c39559deacf201110f89d1effbaff2e422981f39e3061c39106",
       "verified_url": "https://platform.acedata.cloud/api/v1/apis/4c52eae4-e361-5ccb-9af4-1892e918649f/?lang=en",
       "verified_date": "2026-11-22",
       "contract_source": "PlatformBackend/openapi/4c52eae4-e361-5ccb-9af4-1892e918649f.json",
       "source_status": "prepared_pending_backend_release",
-      "source_revision": "f697bc53d2da55b7accf67becada886b2a5ee4ff"
+      "source_revision": "5ddfc1e94597c2fb76d59543770b82b98f13a88d"
     },
     "b3637223-92ae-5e2f-8536-6df3ef16c509": {
       "id": "b3637223-92ae-5e2f-8536-6df3ef16c509",
@@ -61133,7 +61146,7 @@
       "verified_date": "2026-11-22",
       "contract_source": "PlatformBackend/openapi/b3637223-92ae-5e2f-8536-6df3ef16c509.json",
       "source_status": "prepared_pending_backend_release",
-      "source_revision": "f697bc53d2da55b7accf67becada886b2a5ee4ff"
+      "source_revision": "5ddfc1e94597c2fb76d59543770b82b98f13a88d"
     },
     "cd422d13-3e61-5d2e-88fc-7281ff471565": {
       "id": "cd422d13-3e61-5d2e-88fc-7281ff471565",
@@ -61829,7 +61842,7 @@
       "verified_date": "2026-11-22",
       "contract_source": "PlatformBackend/openapi/cd422d13-3e61-5d2e-88fc-7281ff471565.json",
       "source_status": "prepared_pending_backend_release",
-      "source_revision": "f697bc53d2da55b7accf67becada886b2a5ee4ff"
+      "source_revision": "5ddfc1e94597c2fb76d59543770b82b98f13a88d"
     },
     "64b99ab2-e475-5229-bc45-4f291c2e9fc2": {
       "id": "64b99ab2-e475-5229-bc45-4f291c2e9fc2",
@@ -62393,7 +62406,7 @@
       "source_definition_sha256": "cf2005a774f4269697bac0783b9e9329134dbd8b37f491724e0cd044733c64f1",
       "contract_source": "PlatformBackend/openapi/64b99ab2-e475-5229-bc45-4f291c2e9fc2.json",
       "source_status": "prepared_pending_backend_release",
-      "source_revision": "f697bc53d2da55b7accf67becada886b2a5ee4ff"
+      "source_revision": "5ddfc1e94597c2fb76d59543770b82b98f13a88d"
     }
   },
   "rechecked_at": "2026-10-05T03:21:22+08:00"
