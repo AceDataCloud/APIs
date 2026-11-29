@@ -140,7 +140,7 @@ Keep querying the original task after a timeout or page reload. Submit again whe
 
 ## Reference assets
 
-Import a MIDI file or video with `POST /acemusic/assets`. Image imports and generation from an image currently return HTTP 503. You can still read existing image assets by ID or list them in your history. Use `action: "upload"`, the file `type`, and its public HTTPS `url`. Keep the original task ID and idempotency key. A completed import delivers an owned asset in `response.data`.
+Where the assets endpoint is available, import a MIDI file or video with `POST /acemusic/assets`. A gateway “route not found” HTTP 404 means this entry point is still awaiting rollout. Image imports and generation from an image currently return HTTP 503. You can still read existing image assets by ID or list them in your history. Use `action: "upload"`, the file `type`, and its public HTTPS `url`. Keep the original task ID and idempotency key. A completed import delivers an owned asset in `response.data`.
 
 Use `{"action":"retrieve","id":"YOUR_ASSET_ID"}` on the same assets endpoint for details, or omit `id` to page through your assets. Reads are free. To generate two songs, include both `asset_id` and `asset_type` in an idea request to `POST /acemusic/audios` using v1.1. Import and generation are billed separately on successful delivery. See the [request examples and recovery guide](assets.md).
 
