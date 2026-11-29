@@ -33,6 +33,7 @@ class AceMusicCandidateTests(unittest.TestCase):
         self.assertTrue({'action', 'id', 'type', 'url', 'page', 'page_size'} <= set(fields))
         self.assertNotIn('default', fields['async'])
         for op in operations.values():
+            self.assertNotIn('Idempotency-Key', [param['name'] for param in op['parameters']])
             auth, = [param for param in op['parameters'] if param['name'] == 'Authorization']
             self.assertTrue(auth['required'])
             self.assertNotIn('default', auth['schema'])
