@@ -42,7 +42,7 @@ curl --request POST 'https://api.acedata.cloud/acemusic/audios' \
 
 ## 使用 MIDI、图片或视频参考
 
-从[素材接口](assets.md)完成导入或查询，取同一素材的 `id` 和 `type`。已开放的类型可用于 v1.1 灵感生成。
+从[素材接口](assets.md)完成导入或查询，取同一素材的 `id` 和 `type`。MIDI 和视频可用于 v1.1 灵感生成。引用图片生成新歌曲暂时返回 HTTP 503，已有图片素材的详情和历史仍可查询。
 
 ```json
 {"action":"generate","model":"acemusic-v1.1","prompt":"创作一首温暖的民谣","asset_id":"YOUR_ASSET_ID","asset_type":"midi","async":true}

@@ -59447,7 +59447,7 @@
             "post": {
               "operationId": "acemusic_audios",
               "summary": "ACE Music Audios",
-              "description": "Generate, cover or mash up one group of two song candidates, or import one MP3 audio reference from an HTTPS URL. Complete two-track groups and successful one-track imports have separate prices. Final failed or partial generation groups are free. Save the original task ID and query it instead of resubmitting. Reference-enabled callers can guide an acemusic-v1.1 idea with one previously imported MIDI, image or video asset by sending asset_id and asset_type together.",
+              "description": "Generate, cover or mash up one group of two song candidates, or import one MP3 audio reference from an HTTPS URL. Complete two-track groups and successful one-track imports have separate prices. Final failed or partial generation groups are free. Save the original task ID and query it instead of resubmitting. Guide an acemusic-v1.1 idea with one imported MIDI or video asset by sending asset_id and asset_type together. New image-based song requests temporarily return HTTP 503. Existing image asset details, history, and previously accepted tasks remain readable.",
               "security": [
                 {
                   "bearerAuth": []
@@ -59576,7 +59576,7 @@
                             "image",
                             "video"
                           ],
-                          "description": "Reference asset type. It must match the imported asset."
+                          "description": "Use midi or video for a new song. The type must match the imported asset. New requests using image temporarily return HTTP 503."
                         }
                       },
                       "oneOf": [
@@ -60124,7 +60124,7 @@
                   }
                 },
                 "503": {
-                  "description": "The selected reference type is currently unavailable.",
+                  "description": "New image-based song requests are temporarily unavailable.",
                   "content": {
                     "application/json": {
                       "schema": {
@@ -60525,12 +60525,12 @@
           }
         }
       },
-      "source_definition_sha256": "250b20bc03f65f0277018f46b554ace2495acda8d9e852ab43461b7b2f506399",
+      "source_definition_sha256": "adfa8f812843e373acf0b8690c24bb18a9bfe5e5bc47020a8c63064cc47cbaaf",
       "verified_url": "https://platform.acedata.cloud/api/v1/apis/4c52eae4-e361-5ccb-9af4-1892e918649f/?lang=en",
       "verified_date": "2026-11-22",
       "contract_source": "PlatformBackend/openapi/4c52eae4-e361-5ccb-9af4-1892e918649f.json",
       "source_status": "prepared_pending_backend_release",
-      "source_revision": "0d416e38fcc4759399437885412e7afc02bd64c7"
+      "source_revision": "916d937786343e79cd1f9e90e7e4e0449c3af262"
     },
     "b3637223-92ae-5e2f-8536-6df3ef16c509": {
       "id": "b3637223-92ae-5e2f-8536-6df3ef16c509",
@@ -61852,7 +61852,7 @@
             "post": {
               "operationId": "acemusic_assets",
               "summary": "Import and retrieve ACE Music reference assets",
-              "description": "Import a MIDI, image or video reference from HTTPS for use in idea generation. Availability is enabled by asset type. Import is a paid operation when an available asset is delivered. Reading an asset by ID or listing owned assets is free and requires authentication.",
+              "description": "Import a MIDI or video reference from HTTPS for use in idea generation. A successful import is charged once. New image imports and new image-based song requests temporarily return HTTP 503. Reading an owned asset by ID or listing owned assets is free, including existing images. Previously accepted tasks remain readable.",
               "security": [
                 {
                   "bearerAuth": []
@@ -61887,7 +61887,7 @@
                             "image",
                             "video"
                           ],
-                          "description": "Reference type. Imports accept standard MIDI, PNG/JPEG/WebP images, or MP4 video up to 60 seconds. Each type is enabled independently."
+                          "description": "Use midi for a standard MIDI file or video for an MP4 up to 60 seconds. Existing image assets can be retrieved by ID or filtered using type=image."
                         },
                         "url": {
                           "type": "string",
@@ -62255,7 +62255,7 @@
                   }
                 },
                 "503": {
-                  "description": "The selected reference type is currently unavailable.",
+                  "description": "New image imports are temporarily unavailable.",
                   "content": {
                     "application/json": {
                       "schema": {
@@ -62377,10 +62377,10 @@
           }
         }
       },
-      "source_definition_sha256": "c35b6f19f3ae6a91f0dfb85a6cf047efc9214e89abd131a15209be2902c2abde",
+      "source_definition_sha256": "5194be85c6ac974a145af7f0d3f235bc40eb35fcec75f6235ecb9b63cbdcb1f3",
       "contract_source": "PlatformBackend/openapi/64b99ab2-e475-5229-bc45-4f291c2e9fc2.json",
       "source_status": "prepared_pending_backend_release",
-      "source_revision": "0d416e38fcc4759399437885412e7afc02bd64c7"
+      "source_revision": "916d937786343e79cd1f9e90e7e4e0449c3af262"
     }
   },
   "rechecked_at": "2026-10-05T03:21:22+08:00"
