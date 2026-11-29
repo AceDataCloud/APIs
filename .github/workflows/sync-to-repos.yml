@@ -5,6 +5,10 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      directories:
+        description: Optional sync.yaml directory names, separated by commas
+        required: false
+        type: string
       sync_all:
         description: Sync all directories (bypass change detection)
         required: false
@@ -34,8 +38,11 @@ jobs:
         env:
           BEFORE_SHA: ${{ github.event.before }}
           SYNC_ALL: ${{ inputs.sync_all }}
+          DIRECTORIES: ${{ inputs.directories }}
         run: |
-          if [ "$SYNC_ALL" = "true" ]; then
+          if [ -n "$DIRECTORIES" ]; then
+            python scripts/sync_matrix.py --directories "$DIRECTORIES"
+          elif [ "$SYNC_ALL" = "true" ]; then
             python scripts/sync_matrix.py --all
           else
             python scripts/sync_matrix.py
@@ -43,7 +50,7 @@ jobs:
 
   sync:
     needs: detect-changes
-    if: needs.detect-changes.outputs.has_changes == 'true'
+    if: github.ref == 'refs/heads/main' && needs.detect-changes.outputs.has_changes == 'true'
     runs-on: ubuntu-latest
     strategy:
       matrix: ${{ fromJson(needs.detect-changes.outputs.matrix) }}
@@ -52,13 +59,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Sync ${{ matrix.dir }} to ${{ matrix.repo }}
         env:
-          GH_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN || secrets.SYNC_TOKEN }}
-          METADATA_GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+          GH_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
           MIRROR_DIRECTORY: ${{ matrix.dir }}
           MIRROR_REPOSITORY: ${{ matrix.repo }}
           MIRROR_EXCLUDES: ${{ toJson(matrix.exclude) }}
           CREATE_MISSING: ${{ matrix.create_missing }}
-          MIRROR_METADATA: ${{ toJson(matrix.metadata) }}
         run: |
           set -euo pipefail
           test -f "$GITHUB_WORKSPACE/$MIRROR_DIRECTORY/README.md"
@@ -66,9 +71,6 @@ jobs:
           if [ "$CREATE_MISSING" = "true" ] && ! gh repo view "$MIRROR_REPOSITORY" --json name >/dev/null; then
             gh repo create "$MIRROR_REPOSITORY" --public
           fi
-          # About fields require repository administration, not only contents write.
-          # Publish even when the mirrored files are unchanged.
-          GH_TOKEN="$METADATA_GH_TOKEN" python3 scripts/sync_repository_metadata.py
           gh repo clone "$MIRROR_REPOSITORY" /tmp/target
           git -C /tmp/target config user.name "Ace Data Cloud Dev"
           git -C /tmp/target config user.email "dev@acedata.cloud"
@@ -96,3 +98,10 @@ jobs:
           COMMIT_MSG=$(git log -1 --pretty=format:%s)
           git -C /tmp/target commit -m "sync: $COMMIT_MSG" -m "Synced from monorepo directory: $MIRROR_DIRECTORY"
           git -C /tmp/target push origin main
+
+      - name: Sync About for ${{ matrix.repo }}
+        env:
+          GH_TOKEN: ${{ secrets.ADMIN_GITHUB_TOKEN }}
+          MIRROR_REPOSITORY: ${{ matrix.repo }}
+          MIRROR_METADATA: ${{ toJson(matrix.metadata) }}
+        run: python3 scripts/sync_repository_metadata.py

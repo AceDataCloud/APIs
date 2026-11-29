@@ -42,6 +42,15 @@ class RepositoryMetadataTests(unittest.TestCase):
         publisher.sync_metadata("AceDataCloud/SunoAPI", None)
         run.assert_not_called()
 
-    def test_metadata_runs_before_the_no_file_changes_exit(self):
-        workflow = (ROOT / ".github/workflows/sync-to-repos.yml").read_text()
-        self.assertLess(workflow.index("python3 scripts/sync_repository_metadata.py"), workflow.index("diff --cached --quiet"))
+    def test_metadata_is_an_independent_step_after_file_publication(self):
+        import yaml
+
+        workflow = yaml.safe_load((ROOT / ".github/workflows/sync-to-repos.yml").read_text())
+        steps = workflow["jobs"]["sync"]["steps"]
+        files, about = steps[-2:]
+        self.assertEqual(files["env"]["GH_TOKEN"], "${{ secrets.BOT_GITHUB_TOKEN }}")
+        self.assertEqual(about["env"]["GH_TOKEN"], "${{ secrets.ADMIN_GITHUB_TOKEN }}")
+        self.assertIn('diff --cached --quiet', files["run"])
+        self.assertIn('push origin main', files["run"])
+        self.assertNotIn("sync_repository_metadata.py", files["run"])
+        self.assertIn("sync_repository_metadata.py", about["run"])
