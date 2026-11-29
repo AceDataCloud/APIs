@@ -5,15 +5,136 @@ info:
   description: 'Create songs from ideas or lyrics, import an authorized reference MP3, cover a track,
     combine two tracks, write lyrics and retrieve original tasks. Bind your own Ace Data Cloud credential
     privately as Bearer YOUR_API_TOKEN in Authorization. Usage is billed to your account. Never place
-    a token in chat or shared examples. Start: https://platform.acedata.cloud/services/024e09b4-52cf-5e98-a91a-efedf43104c4?from=coze&utm_source=coze&utm_medium=referral&utm_campaign=evergreen&utm_content=coze_acemusic_setup'
+    a token in chat or shared examples. Start: https://platform.acedata.cloud/services/024e09b4-52cf-5e98-a91a-efedf43104c4?from=coze&utm_source=coze&utm_medium=referral&utm_campaign=evergreen'
 servers:
 - url: https://api.acedata.cloud
 paths:
   /acemusic/audios:
     post:
+      operationId: generateMusic
       summary: ACE Music Audios
+      description: 'Generate, cover or mash up one group of two song candidates, or import one MP3 audio
+        reference from an HTTPS URL. Complete two-track groups and successful one-track imports have separate
+        prices. Final failed or partial generation groups are free. Save the original task ID and query
+        it instead of resubmitting. Where the assets endpoint is available, guide an acemusic-v1.1 idea
+        with one imported MIDI or video asset by sending asset_id and asset_type together. New image-based
+        song requests temporarily return HTTP 503. Existing image asset details, history, and previously
+        accepted tasks remain readable. Full input requirements: https://platform.acedata.cloud/documents/acemusic-audios
+        Submit once with async=true. Retain task_id and poll the matching task tool; a task ID is not
+        a completed result. Do not resubmit while pending. Use the fields for the selected action only;
+        retain the returned task_id and retrieve the original task.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action:
+                  type: string
+                  enum:
+                  - generate
+                  - upload
+                  - cover
+                  - mashup
+                  default: generate
+                  description: generate creates new songs, upload imports one MP3 audio reference, cover
+                    reworks one owned track, and mashup blends exactly two owned tracks.
+                model:
+                  type: string
+                  enum:
+                  - acemusic-v1.1
+                  - acemusic-v1
+                  default: acemusic-v1.1
+                  description: Generation supports both models. Cover and mashup use acemusic-v1.1. Omit
+                    for upload.
+                custom:
+                  type: boolean
+                  default: false
+                  description: 'Only used by generate: false for an idea, true for supplied lyrics.'
+                prompt:
+                  type: string
+                  description: Creation idea. Required when custom is false.
+                  maxLength: 20000
+                  minLength: 1
+                lyric:
+                  type: string
+                  description: Lyrics for custom generation, cover or mashup.
+                  maxLength: 20000
+                  minLength: 1
+                style:
+                  type: string
+                  description: Musical style for custom generation, cover or mashup.
+                  maxLength: 20000
+                  minLength: 1
+                title:
+                  type: string
+                  maxLength: 20000
+                  minLength: 1
+                  description: Required for custom generation; optional for cover and mashup.
+                async:
+                  type: boolean
+                  default: true
+                  description: Return a persistent task ID; query /acemusic/tasks for the result.
+                callback_url:
+                  type: string
+                  description: Optional HTTPS callback for the final result. Implies asynchronous execution.
+                  maxLength: 20000
+                  minLength: 1
+                audio_url:
+                  type: string
+                  pattern: ^https://
+                  minLength: 1
+                  maxLength: 20000
+                  description: Publicly downloadable HTTPS MP3 URL. Keep the link reachable until the
+                    task delivers the playback and download URL. Delivery supports external MP3 files
+                    up to 32 MiB and five public HTTPS redirects. For local, private or larger files,
+                    use the platform file upload API and provide its MP3 file_url (up to 64 MiB). Use
+                    audio_id or mashup_audio_ids for already imported or generated tracks.
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 20000
+                  description: Optional display name for an upload.
+                audio_id:
+                  type: string
+                  minLength: 1
+                  maxLength: 20000
+                  description: Public platform track ID owned by the caller. Required for cover; optional
+                    on upload to associate the import with an existing reference track.
+                mashup_audio_ids:
+                  type: array
+                  items:
+                    type: string
+                    minLength: 1
+                    maxLength: 20000
+                  minItems: 2
+                  maxItems: 2
+                  uniqueItems: true
+                  description: Exactly two distinct caller-owned public track IDs. The selected references
+                    must be compatible with each other.
+                audio_influence:
+                  type: number
+                  minimum: 1
+                  maximum: 100
+                  default: 60
+                  description: Audio reference strength for cover and mashup. Defaults to 60.
+                asset_id:
+                  type: string
+                  format: uuid
+                  description: The platform asset ID from a successful import owned by this caller.
+                asset_type:
+                  type: string
+                  enum:
+                  - midi
+                  - image
+                  - video
+                  description: Use midi or video for a new song. The type must match the imported asset.
+                    New requests using image temporarily return HTTP 503.
       responses:
         '200':
+          description: Request accepted or result available. Generation, cover and mashup target two tracks;
+            upload targets one. Inspect the original task state before treating it as complete.
           content:
             application/json:
               schema:
@@ -23,6 +144,14 @@ paths:
                     type: string
                   trace_id:
                     type: string
+                  success:
+                    type: boolean
+                  status:
+                    type: string
+                    enum:
+                    - succeeded
+                    - partial_failed
+                    - failed
                   data:
                     type: array
                     items:
@@ -34,25 +163,25 @@ paths:
                       properties:
                         id:
                           type: string
-                        lyric:
-                          type: string
                         model:
                           type: string
                         state:
                           type: string
-                        style:
-                          type: string
                         title:
                           type: string
-                        duration:
-                          type: number
-                          minimum: 0
+                        lyric:
+                          type: string
+                        style:
+                          type: string
                         audio_url:
                           type: string
                         image_url:
                           type: string
                         created_at:
                           type: string
+                        duration:
+                          type: number
+                          minimum: 0
                     description: One track for a successful upload, or two candidates for a complete generate/cover/mashup
                       group. A partial group may retain only its successful candidate.
                   error:
@@ -62,24 +191,9 @@ paths:
                         type: string
                       message:
                         type: string
-                  status:
-                    enum:
-                    - succeeded
-                    - partial_failed
-                    - failed
-                    type: string
-                  success:
-                    type: boolean
-          description: Request accepted or result available. Generation, cover and mashup target two tracks;
-            upload targets one. Inspect the original task state before treating it as complete.
+      externalDocs:
+        url: https://platform.acedata.cloud/documents/acemusic-audios
       parameters:
-      - in: header
-        name: Idempotency-Key
-        schema:
-          type: string
-        required: false
-        description: Reuse the same key for the same creation request to retrieve its original task. A
-          different payload with the same key is rejected.
       - name: Authorization
         in: header
         required: true
@@ -87,119 +201,45 @@ paths:
           Usage is billed to your account. Never place a token in chat or shared examples.
         schema:
           type: string
-      description: 'Generate, cover or mash up one group of two song candidates, or import one MP3 audio
-        reference from an HTTPS URL. Complete two-track groups and successful one-track imports have separate
-        prices. Final failed or partial generation groups are free. Save the original task ID and query
-        it instead of resubmitting. Full input requirements: https://platform.acedata.cloud/documents/acemusic-audios
-        Submit once with async=true. Retain task_id and poll the matching task tool; a task ID is not
-        a completed result. Do not resubmit while pending. Use the fields for the selected action only;
-        retain the returned task_id and retrieve the original task.'
-      operationId: generateMusic
+  /acemusic/lyrics:
+    post:
+      operationId: generateLyrics
+      summary: ACE Music Lyrics
+      description: 'Generate a title and editable lyrics. This is a separate paid operation; generating
+        a song does not implicitly invoke it. Full input requirements: https://platform.acedata.cloud/documents/acemusic-lyrics
+        Use the fields for the selected action only; retain the returned task_id and retrieve the original
+        task.'
       requestBody:
+        required: true
         content:
           application/json:
             schema:
               type: object
+              required:
+              - prompt
               properties:
-                name:
+                prompt:
                   type: string
-                  maxLength: 20000
                   minLength: 1
-                  description: Optional display name for an upload.
-                async:
-                  type: boolean
-                  default: true
-                  description: Return a persistent task ID; query /acemusic/tasks for the result.
-                lyric:
-                  type: string
                   maxLength: 20000
-                  minLength: 1
-                  description: Lyrics for custom generation, cover or mashup.
-                model:
-                  enum:
-                  - acemusic-v1.1
-                  - acemusic-v1
-                  type: string
-                  default: acemusic-v1.1
-                  description: Generation supports both models. Cover and mashup use acemusic-v1.1. Omit
-                    for upload.
                 style:
                   type: string
                   maxLength: 20000
-                  minLength: 1
-                  description: Musical style for custom generation, cover or mashup.
-                title:
-                  type: string
-                  maxLength: 20000
-                  minLength: 1
-                  description: Required for custom generation; optional for cover and mashup.
-                action:
-                  enum:
-                  - generate
-                  - upload
-                  - cover
-                  - mashup
-                  type: string
-                  default: generate
-                  description: generate creates new songs, upload imports one MP3 audio reference, cover
-                    reworks one owned track, and mashup blends exactly two owned tracks.
-                custom:
-                  type: boolean
-                  default: false
-                  description: 'Only used by generate: false for an idea, true for supplied lyrics.'
-                prompt:
-                  type: string
-                  maxLength: 20000
-                  minLength: 1
-                  description: Creation idea. Required when custom is false.
-                audio_id:
-                  type: string
-                  maxLength: 20000
-                  minLength: 1
-                  description: Public platform track ID owned by the caller. Required for cover; optional
-                    on upload to associate the import with an existing reference track.
-                audio_url:
-                  type: string
-                  pattern: ^https://
-                  maxLength: 20000
-                  minLength: 1
-                  description: HTTPS URL of an MP3 source file for upload. Use audio_id or mashup_audio_ids
-                    for already imported or generated tracks.
-                callback_url:
-                  type: string
-                  maxLength: 20000
-                  minLength: 1
-                  description: Optional HTTPS callback for the final result. Implies asynchronous execution.
-                audio_influence:
-                  type: number
-                  default: 60
-                  maximum: 100
-                  minimum: 1
-                  description: Audio reference strength for cover and mashup. Defaults to 60.
-                mashup_audio_ids:
-                  type: array
-                  items:
-                    type: string
-                    maxLength: 20000
-                    minLength: 1
-                  maxItems: 2
-                  minItems: 2
-                  description: Exactly two distinct caller-owned public track IDs. The selected references
-                    must be compatible with each other.
-                  uniqueItems: true
-        required: true
-      externalDocs:
-        url: https://platform.acedata.cloud/documents/acemusic-audios
-  /acemusic/lyrics:
-    post:
-      summary: ACE Music Lyrics
       responses:
         '200':
+          description: Request accepted or result available. Inspect the task state before treating generation
+            as complete.
           content:
             application/json:
               schema:
                 type: object
                 properties:
+                  success:
+                    type: boolean
+                  task_id:
+                    type: string
+                  trace_id:
+                    type: string
                   data:
                     type: array
                     items:
@@ -208,41 +248,12 @@ paths:
                       - title
                       - text
                       properties:
-                        text:
-                          type: string
                         title:
                           type: string
-                  success:
-                    type: boolean
-                  task_id:
-                    type: string
-                  trace_id:
-                    type: string
+                        text:
+                          type: string
                   status:
                     type: string
-          description: Request accepted or result available. Inspect the task state before treating generation
-            as complete.
-      description: 'Generate a title and editable lyrics. This is a separate paid operation; generating
-        a song does not implicitly invoke it. Full input requirements: https://platform.acedata.cloud/documents/acemusic-lyrics
-        Use the fields for the selected action only; retain the returned task_id and retrieve the original
-        task.'
-      operationId: generateLyrics
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-              - prompt
-              properties:
-                style:
-                  type: string
-                  maxLength: 20000
-                prompt:
-                  type: string
-                  maxLength: 20000
-                  minLength: 1
-        required: true
       externalDocs:
         url: https://platform.acedata.cloud/documents/acemusic-lyrics
       parameters:
@@ -255,9 +266,78 @@ paths:
           type: string
   /acemusic/tasks:
     post:
+      operationId: getTaskResults
       summary: ACE Music Tasks
+      description: 'Retrieve only tasks owned by the authenticated caller. Polling is free and remains
+        available with a zero balance; authentication and API permissions are required. Asset import operations
+        can be retrieved by their task IDs. Browse imported assets using POST /acemusic/assets with action=retrieve.
+        Full input requirements: https://platform.acedata.cloud/documents/acemusic-tasks A non-null response
+        can be a progress snapshot. Require terminal success and a non-empty primary media URL or content,
+        not just a cover image or an empty data array. Use the fields for the selected action only; retain
+        the returned task_id and retrieve the original task.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - action
+              properties:
+                action:
+                  type: string
+                  enum:
+                  - retrieve
+                  - retrieve_batch
+                  - list
+                id:
+                  type: string
+                ids:
+                  type: array
+                  items:
+                    type: string
+                  minItems: 1
+                  maxItems: 100
+                page:
+                  type: integer
+                  minimum: 1
+                  default: 1
+                  maximum: 10001
+                page_size:
+                  type: integer
+                  minimum: 1
+                  maximum: 100
+                  default: 20
+                type:
+                  type: string
+                  enum:
+                  - audios
+                  - lyrics
+                  description: Optional history type filter.
+                limit:
+                  type: integer
+                  minimum: 1
+                  maximum: 100
+                  description: Alternative history page size; use page/page_size or limit/offset consistently.
+                offset:
+                  type: integer
+                  minimum: 0
+                  maximum: 10000
+                created_at_min:
+                  type: number
+                  minimum: 0
+                  description: Inclusive creation-time lower bound, Unix seconds.
+                created_at_max:
+                  type: number
+                  minimum: 0
+                  description: Inclusive creation-time upper bound, Unix seconds.
+              description: Page and page_size cannot be mixed with limit or offset. The resulting offset
+                must not exceed 10000. Missing or foreign task IDs return 404 on retrieve and are omitted
+                from batch results.
       responses:
         '200':
+          description: Request accepted or result available. Inspect the task state before treating generation
+            as complete.
           content:
             application/json:
               schema:
@@ -265,114 +345,99 @@ paths:
                 properties:
                   id:
                     type: string
-                  type:
-                    enum:
-                    - audios
-                    - lyrics
-                    type: string
-                    description: Audio tasks include generate, upload, cover and mashup. Lyrics tasks
-                      use lyrics.
                   state:
                     type: string
                   status:
                     type: string
-                  elapsed:
+                  created_at:
                     type: number
-                    minimum: 0
+                  finished_at:
+                    type: number
+                    nullable: true
                   request:
                     type: object
+                    description: The caller-owned public creation parameters.
                     properties:
-                      name:
-                        type: string
-                        maxLength: 20000
-                        minLength: 1
-                        description: Optional display name for an upload.
-                      async:
-                        type: boolean
-                      lyric:
+                      action:
                         type: string
                       model:
+                        type: string
+                      prompt:
+                        type: string
+                      lyric:
                         type: string
                       style:
                         type: string
                       title:
                         type: string
-                      action:
-                        type: string
                       custom:
                         type: boolean
-                      prompt:
-                        type: string
-                      audio_id:
-                        type: string
-                        maxLength: 20000
-                        minLength: 1
-                        description: Public platform track ID owned by the caller. Required for cover;
-                          optional on upload to associate the import with an existing reference track.
+                      async:
+                        type: boolean
                       audio_url:
                         type: string
                         pattern: ^https://
-                        maxLength: 20000
                         minLength: 1
+                        maxLength: 20000
                         description: HTTPS URL of an MP3 source file for upload. Use audio_id or mashup_audio_ids
                           for already imported or generated tracks.
-                      audio_influence:
-                        type: number
-                        default: 60
-                        maximum: 100
-                        minimum: 1
-                        description: Audio reference strength for cover and mashup. Defaults to 60.
+                      name:
+                        type: string
+                        minLength: 1
+                        maxLength: 20000
+                        description: Optional display name for an upload.
+                      audio_id:
+                        type: string
+                        minLength: 1
+                        maxLength: 20000
+                        description: Public platform track ID owned by the caller. Required for cover;
+                          optional on upload to associate the import with an existing reference track.
                       mashup_audio_ids:
                         type: array
                         items:
                           type: string
-                          maxLength: 20000
                           minLength: 1
-                        maxItems: 2
+                          maxLength: 20000
                         minItems: 2
+                        maxItems: 2
+                        uniqueItems: true
                         description: Exactly two distinct caller-owned public track IDs. The selected
                           references must be compatible with each other.
-                        uniqueItems: true
-                    description: The caller-owned public creation parameters.
+                      audio_influence:
+                        type: number
+                        minimum: 1
+                        maximum: 100
+                        default: 60
+                        description: Audio reference strength for cover and mashup. Defaults to 60.
+                      asset_id:
+                        type: string
+                        format: uuid
+                        description: The platform asset ID from a successful import owned by this caller.
+                      asset_type:
+                        type: string
+                        enum:
+                        - midi
+                        - image
+                        - video
+                        description: Reference asset type. It must match the imported asset.
+                      type:
+                        type: string
+                        enum:
+                        - midi
+                        - image
+                        - video
+                        description: Reference asset type. It must match the imported asset.
                   response:
                     type: object
                     properties:
-                      data:
-                        type: array
-                        items:
-                          type: object
-                          properties:
-                            id:
-                              type: string
-                            lyric:
-                              type: string
-                            model:
-                              type: string
-                            state:
-                              type: string
-                            style:
-                              type: string
-                            title:
-                              type: string
-                            duration:
-                              type: number
-                              minimum: 0
-                            audio_url:
-                              type: string
-                            image_url:
-                              type: string
-                            created_at:
-                              type: string
-                            text:
-                              type: string
-                      error:
-                        type: object
-                        properties:
-                          code:
-                            type: string
-                          message:
-                            type: string
+                      success:
+                        type: boolean
+                      task_id:
+                        type: string
+                      trace_id:
+                        type: string
                       status:
+                        type: string
                         enum:
                         - created
                         - submitting
@@ -382,27 +447,60 @@ paths:
                         - succeeded
                         - partial_failed
                         - failed
-                        type: string
-                      success:
-                        type: boolean
-                      task_id:
-                        type: string
-                      trace_id:
-                        type: string
+                      data:
+                        description: Tracks, generated lyrics, or the public object delivered by a successful
+                          asset import.
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            model:
+                              type: string
+                            state:
+                              type: string
+                            title:
+                              type: string
+                            lyric:
+                              type: string
+                            style:
+                              type: string
+                            audio_url:
+                              type: string
+                            image_url:
+                              type: string
+                            created_at:
+                              type: string
+                            duration:
+                              type: number
+                              minimum: 0
+                            text:
+                              type: string
+                      error:
+                        type: object
+                        properties:
+                          code:
+                            type: string
+                          message:
+                            type: string
                     required:
                     - success
                     - task_id
+                  type:
+                    type: string
+                    enum:
+                    - audios
+                    - lyrics
+                    - assets
+                    description: Operation that created the original task. Asset imports can be retrieved
+                      by their original task ID.
                   trace_id:
                     type: string
-                  created_at:
-                    type: number
                   started_at:
                     type: number
-                  finished_at:
+                  elapsed:
                     type: number
-                    nullable: true
-                  count:
-                    type: integer
                     minimum: 0
                   items:
                     type: array
@@ -411,119 +509,105 @@ paths:
                       properties:
                         id:
                           type: string
-                        type:
-                          enum:
-                          - audios
-                          - lyrics
-                          type: string
-                          description: Audio tasks include generate, upload, cover and mashup. Lyrics
-                            tasks use lyrics.
                         state:
                           type: string
                         status:
                           type: string
-                        elapsed:
+                        created_at:
                           type: number
-                          minimum: 0
+                        finished_at:
+                          type: number
+                          nullable: true
                         request:
                           type: object
+                          description: The caller-owned public creation parameters.
                           properties:
-                            name:
-                              type: string
-                              maxLength: 20000
-                              minLength: 1
-                              description: Optional display name for an upload.
-                            async:
-                              type: boolean
-                            lyric:
+                            action:
                               type: string
                             model:
+                              type: string
+                            prompt:
+                              type: string
+                            lyric:
                               type: string
                             style:
                               type: string
                             title:
                               type: string
-                            action:
-                              type: string
                             custom:
                               type: boolean
-                            prompt:
-                              type: string
-                            audio_id:
-                              type: string
-                              maxLength: 20000
-                              minLength: 1
-                              description: Public platform track ID owned by the caller. Required for
-                                cover; optional on upload to associate the import with an existing reference
-                                track.
+                            async:
+                              type: boolean
                             audio_url:
                               type: string
                               pattern: ^https://
-                              maxLength: 20000
                               minLength: 1
+                              maxLength: 20000
                               description: HTTPS URL of an MP3 source file for upload. Use audio_id or
                                 mashup_audio_ids for already imported or generated tracks.
-                            audio_influence:
-                              type: number
-                              default: 60
-                              maximum: 100
-                              minimum: 1
-                              description: Audio reference strength for cover and mashup. Defaults to
-                                60.
+                            name:
+                              type: string
+                              minLength: 1
+                              maxLength: 20000
+                              description: Optional display name for an upload.
+                            audio_id:
+                              type: string
+                              minLength: 1
+                              maxLength: 20000
+                              description: Public platform track ID owned by the caller. Required for
+                                cover; optional on upload to associate the import with an existing reference
+                                track.
                             mashup_audio_ids:
                               type: array
                               items:
                                 type: string
-                                maxLength: 20000
                                 minLength: 1
-                              maxItems: 2
+                                maxLength: 20000
                               minItems: 2
+                              maxItems: 2
+                              uniqueItems: true
                               description: Exactly two distinct caller-owned public track IDs. The selected
                                 references must be compatible with each other.
-                              uniqueItems: true
-                          description: The caller-owned public creation parameters.
+                            audio_influence:
+                              type: number
+                              minimum: 1
+                              maximum: 100
+                              default: 60
+                              description: Audio reference strength for cover and mashup. Defaults to
+                                60.
+                            asset_id:
+                              type: string
+                              format: uuid
+                              description: The platform asset ID from a successful import owned by this
+                                caller.
+                            asset_type:
+                              type: string
+                              enum:
+                              - midi
+                              - image
+                              - video
+                              description: Reference asset type. It must match the imported asset.
+                            type:
+                              type: string
+                              enum:
+                              - midi
+                              - image
+                              - video
+                              description: Reference asset type. It must match the imported asset.
                         response:
                           type: object
                           required:
                           - success
                           - task_id
                           properties:
-                            data:
-                              type: array
-                              items:
-                                type: object
-                                properties:
-                                  id:
-                                    type: string
-                                  lyric:
-                                    type: string
-                                  model:
-                                    type: string
-                                  state:
-                                    type: string
-                                  style:
-                                    type: string
-                                  title:
-                                    type: string
-                                  duration:
-                                    type: number
-                                    minimum: 0
-                                  audio_url:
-                                    type: string
-                                  image_url:
-                                    type: string
-                                  created_at:
-                                    type: string
-                                  text:
-                                    type: string
-                            error:
-                              type: object
-                              properties:
-                                code:
-                                  type: string
-                                message:
-                                  type: string
+                            success:
+                              type: boolean
+                            task_id:
+                              type: string
+                            trace_id:
+                              type: string
                             status:
+                              type: string
                               enum:
                               - created
                               - submitting
@@ -533,34 +617,86 @@ paths:
                               - succeeded
                               - partial_failed
                               - failed
-                              type: string
-                            success:
-                              type: boolean
-                            task_id:
-                              type: string
-                            trace_id:
-                              type: string
+                            data:
+                              description: Tracks, generated lyrics, or the public object delivered by
+                                a successful asset import.
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  id:
+                                    type: string
+                                  model:
+                                    type: string
+                                  state:
+                                    type: string
+                                  title:
+                                    type: string
+                                  lyric:
+                                    type: string
+                                  style:
+                                    type: string
+                                  audio_url:
+                                    type: string
+                                  image_url:
+                                    type: string
+                                  created_at:
+                                    type: string
+                                  duration:
+                                    type: number
+                                    minimum: 0
+                                  text:
+                                    type: string
+                            error:
+                              type: object
+                              properties:
+                                code:
+                                  type: string
+                                message:
+                                  type: string
+                        type:
+                          type: string
+                          enum:
+                          - audios
+                          - lyrics
+                          - assets
+                          description: Operation that created the original task. Asset imports can be
+                            retrieved by their original task ID.
                         trace_id:
                           type: string
-                        created_at:
-                          type: number
                         started_at:
                           type: number
-                        finished_at:
+                        elapsed:
                           type: number
-                          nullable: true
+                          minimum: 0
                       required:
                       - id
-          description: Request accepted or result available. Inspect the task state before treating generation
-            as complete.
-      description: 'Retrieve only tasks owned by the authenticated caller. Polling is free and remains
-        available with a zero balance; authentication and API permissions are required. Full input requirements:
-        https://platform.acedata.cloud/documents/acemusic-tasks A non-null response can be a progress
-        snapshot. Require terminal success and a non-empty primary media URL or content, not just a cover
-        image or an empty data array. Use the fields for the selected action only; retain the returned
-        task_id and retrieve the original task.'
-      operationId: getTaskResults
+                  count:
+                    type: integer
+                    minimum: 0
+      externalDocs:
+        url: https://platform.acedata.cloud/documents/acemusic-tasks
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        description: Bind your own Ace Data Cloud credential privately as Bearer YOUR_API_TOKEN in Authorization.
+          Usage is billed to your account. Never place a token in chat or shared examples.
+        schema:
+          type: string
+  /acemusic/assets:
+    post:
+      operationId: manageReferenceAssets
+      summary: Import and retrieve ACE Music reference assets
+      description: 'Where the assets endpoint is available, import a MIDI or video reference from HTTPS
+        for use in idea generation. A gateway response reporting no matching route means this endpoint
+        is not available at that entry point. A successful import is charged once. New image imports and
+        new image-based song requests temporarily return HTTP 503. Reading an owned asset by ID or listing
+        owned assets is free, including existing images. Previously accepted tasks remain readable. Full
+        input requirements: https://platform.acedata.cloud/documents/acemusic-assets Upload: save the
+        task ID. Retrieve: use id for one asset or omit id for free paginated history.'
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -568,59 +704,152 @@ paths:
               required:
               - action
               properties:
+                action:
+                  type: string
+                  enum:
+                  - upload
+                  - retrieve
+                  description: Import a source or read owned asset metadata.
+                type:
+                  type: string
+                  enum:
+                  - midi
+                  - image
+                  - video
+                  description: Use midi for a standard MIDI file or video for an MP4 up to 60 seconds.
+                    Existing image assets can be retrieved by ID or filtered using type=image.
+                url:
+                  type: string
+                  minLength: 1
+                  maxLength: 20000
+                  pattern: ^https://
+                  description: A publicly downloadable HTTPS source URL. Local files can first be uploaded
+                    to the platform file service.
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 20000
+                  description: Optional asset display name.
+                async:
+                  type: boolean
+                  description: Return a persistent task ID; query /acemusic/tasks for the result.
+                callback_url:
+                  type: string
+                  description: Optional HTTPS callback for the final result. Implies asynchronous execution.
+                  maxLength: 20000
+                  minLength: 1
                 id:
                   type: string
-                ids:
-                  type: array
-                  items:
-                    type: string
-                  maxItems: 100
-                  minItems: 1
+                  format: uuid
+                  description: The platform asset ID from a successful import owned by this caller.
                 page:
                   type: integer
+                  minimum: 1
                   default: 1
                   maximum: 10001
-                  minimum: 1
-                type:
-                  enum:
-                  - audios
-                  - lyrics
-                  type: string
-                  description: Optional history type filter.
-                limit:
-                  type: integer
-                  maximum: 100
-                  minimum: 1
-                  description: Alternative history page size; use page/page_size or limit/offset consistently.
-                action:
-                  enum:
-                  - retrieve
-                  - retrieve_batch
-                  - list
-                  type: string
-                offset:
-                  type: integer
-                  maximum: 10000
-                  minimum: 0
                 page_size:
                   type: integer
-                  default: 20
-                  maximum: 100
                   minimum: 1
-                created_at_max:
-                  type: number
-                  minimum: 0
-                  description: Inclusive creation-time upper bound, Unix seconds.
-                created_at_min:
-                  type: number
-                  minimum: 0
-                  description: Inclusive creation-time lower bound, Unix seconds.
-              description: Page and page_size cannot be mixed with limit or offset. The resulting offset
-                must not exceed 10000. Missing or foreign task IDs return 404 on retrieve and are omitted
-                from batch results.
-        required: true
+                  maximum: 100
+                  default: 20
+              description: A page offset cannot exceed 10000 entries. Import sources must fit within 32
+                MiB.
+      responses:
+        '200':
+          description: Synchronous upload delivery, an owned asset, or a paginated list of owned assets.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  task_id:
+                    type: string
+                  trace_id:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - succeeded
+                    - failed
+                  data:
+                    type: object
+                    required:
+                    - id
+                    - type
+                    - name
+                    - status
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: The platform asset ID from a successful import owned by this caller.
+                      type:
+                        type: string
+                        enum:
+                        - midi
+                        - image
+                        - video
+                        description: Reference asset type. It must match the imported asset.
+                      name:
+                        type: string
+                      status:
+                        type: string
+                        enum:
+                        - available
+                        - expired
+                      expires_at:
+                        type: number
+                        minimum: 0
+                        description: Unix time in seconds when known.
+                      duration_seconds:
+                        type: number
+                        exclusiveMinimum: true
+                        minimum: 0
+                        description: Verified input video duration in seconds when available.
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - id
+                      - type
+                      - name
+                      - status
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          description: The platform asset ID from a successful import owned by this caller.
+                        type:
+                          type: string
+                          enum:
+                          - midi
+                          - image
+                          - video
+                          description: Reference asset type. It must match the imported asset.
+                        name:
+                          type: string
+                        status:
+                          type: string
+                          enum:
+                          - available
+                          - expired
+                        expires_at:
+                          type: number
+                          minimum: 0
+                          description: Unix time in seconds when known.
+                        duration_seconds:
+                          type: number
+                          exclusiveMinimum: true
+                          minimum: 0
+                          description: Verified input video duration in seconds when available.
+                  count:
+                    type: integer
+                    minimum: 0
       externalDocs:
-        url: https://platform.acedata.cloud/documents/acemusic-tasks
+        url: https://platform.acedata.cloud/documents/acemusic-assets
       parameters:
       - name: Authorization
         in: header

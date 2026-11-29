@@ -28,8 +28,12 @@ class AceMusicCandidateTests(unittest.TestCase):
         self.assertEqual(spec, yaml.safe_load((coze / 'imports/acemusic.yaml').read_text()))
         validate_spec(spec)
         operations = {path: methods['post'] for path, methods in spec['paths'].items()}
-        self.assertEqual({op['operationId'] for op in operations.values()}, {'generateMusic', 'generateLyrics', 'getTaskResults'})
+        self.assertEqual({op['operationId'] for op in operations.values()}, {'generateMusic', 'generateLyrics', 'getTaskResults', 'manageReferenceAssets'})
+        fields = operations['/acemusic/assets']['requestBody']['content']['application/json']['schema']['properties']
+        self.assertTrue({'action', 'id', 'type', 'url', 'page', 'page_size'} <= set(fields))
+        self.assertNotIn('default', fields['async'])
         for op in operations.values():
+            self.assertNotIn('Idempotency-Key', [param['name'] for param in op['parameters']])
             auth, = [param for param in op['parameters'] if param['name'] == 'Authorization']
             self.assertTrue(auth['required'])
             self.assertNotIn('default', auth['schema'])

@@ -220,7 +220,7 @@ def tool_name(path, method):
         '/suno/mashup-lyrics':'blendLyrics','/suno/style':'refineMusicStyle',
         '/suno/vox':'extractVocalStem','/suno/timing':'getLyricTiming',
         '/suno/mp3':'exportMp3','/suno/mp4':'exportMusicVideo','/suno/midi':'exportMidi',
-        '/producer/videos':'createMusicVideo',
+        '/producer/videos':'createMusicVideo', '/acemusic/assets':'manageReferenceAssets',
         '/kling/talking-photo':'createTalkingPhoto','/kling/motion':'controlVideoMotion',
         '/kling/lip-sync':'syncVideoLips','/kling/goods-studio':'createProductMedia',
         '/kling/video-commerce':'createCommerceVideo',
@@ -272,7 +272,10 @@ def build_operation(a,path,method,source):
             props['stream']['description']='Omit this field for Seedream Pro. Streaming is unavailable in this JSON-only plugin.'
         if path=='/flux/images':
             props['size']['description']='Flux 2 uses an aspect ratio such as 1:1 or 16:9. Pixel-size strings such as 1024x1024 fail for Flux 2. Check model-specific requirements before changing the model.'
-        if 'async' in props:
+        if path == '/acemusic/assets':
+            props.get('async', {}).pop('default', None)
+            op['description'] += ' Upload: save the task ID. Retrieve: use id for one asset or omit id for free paginated history.'
+        elif 'async' in props:
             props['async']['default']=True
             op['description']+=' Submit once with async=true. Retain task_id and poll the matching task tool; a task ID is not a completed result. Do not resubmit while pending.'
         # Callback delivery is optional; polling has no public receiver to configure.
@@ -378,6 +381,7 @@ def main():
                             if pr and ('default' in pr or k=='model'):ex[k]=sample(pr,k)
                         if path.endswith('/chat/completions'):ex['messages']=[{'role':'user','content':'Explain why the sky appears blue in two sentences.'}]
                         if path=='/acemusic/audios':ex={'action':'generate','model':'acemusic-v1.1','custom':False,'prompt':'A folk song about the night train','async':True}
+                        if path=='/acemusic/assets':ex={'action':'retrieve','page':1,'page_size':20}
                         if path=='/acemusic/tasks':ex={'action':'retrieve','id':'YOUR_EXISTING_TASK_ID'}
                         if path=='/shorturl':ex={'content':'https://platform.acedata.cloud/?from=coze'}
                         if path=='/serp/google':ex={'query':'Ace Data Cloud API documentation','type':'search','number':3}

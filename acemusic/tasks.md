@@ -26,3 +26,6 @@ curl --request POST 'https://api.acedata.cloud/acemusic/tasks' \
 建议数秒间隔轮询并逐步退避，达到终态后停止。界面刷新或连接中断后继续查询原任务。平台恢复处理不会主动创建新的收费生成；受理状态不明确时可能需要进一步核查，不能仅凭等待时间判定可以重发。
 
 播放使用 `response.data` 中已完成音轨的 `audio_url`，下载格式以实际返回文件为准。没有封面可继续播放；尚无音频地址的音轨仍未交付。
+
+
+素材导入任务也可按原 `task_id` 查询进度和终态。导入成功时 `response.data` 是素材对象。素材详情与分页历史统一走 [ACE Music Assets API](assets.md)，使用 `action=retrieve`。

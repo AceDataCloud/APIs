@@ -400,7 +400,8 @@ def main():
                 props.setdefault(name, definition)
             result['schema'].pop('required', None)
         op['responses'] = {'200': op['responses']['200']}
-        op['description'] += ' Use the fields for the selected action only; retain the returned task_id and retrieve the original task.'
+        if path != '/acemusic/assets':
+            op['description'] += ' Use the fields for the selected action only; retain the returned task_id and retrieve the original task.'
     doc = editor_formats(concrete_objects(doc), plain_urls=True)
     report[key] = list(notes) + [{'kind': 'editor_format', 'reason': 'Remove uri format and numeric format annotations rejected by Coze Studio; URLs remain string fields.'}, {'kind': 'conditional_constraints',
         'reason': 'The editor exposes individual fields. The full API validates required fields per selected song or retrieval action.'}]

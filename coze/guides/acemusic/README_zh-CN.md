@@ -1,6 +1,6 @@
 # 在扣子中使用 ACE Music
 
-将三个 HTTP 工具导入自己的扣子工作空间，即可创作歌曲、写歌词和查询原任务。支持远程 MCP 的客户端也可以使用专门的 MCP 工具。
+将四个 HTTP 工具导入自己的扣子工作空间，即可创作歌曲、写歌词和查询原任务。支持远程 MCP 的客户端也可以使用专门的 MCP 工具。
 
 ## 导入插件
 
@@ -12,6 +12,7 @@
 | --- | --- |
 | `generateMusic` | `action=generate` 支持灵感描述，或 `custom=true` 加标题 `title`、歌词 `lyric`、风格 `style`。可选 `acemusic-v1.1` 或 `acemusic-v1`；完整成功时返回两首候选。 |
 | `generateLyrics` | 输入主题 `prompt` 和可选风格 `style`，获得标题与可编辑歌词，按独立操作计费。 |
+| `manageReferenceAssets` | 用 `upload`、`type` 和 `url` 导入素材，用 `retrieve` 按 ID 或分页读取本人素材。类型开放后可用素材 ID 和类型进行 v1.1 灵感创作。 |
 | `getTaskResults` | `retrieve` 查一个 `id`，`retrieve_batch` 批量查 `ids`，`list` 浏览自己的历史。查询免费并需要授权。 |
 
 ## 使用参考音频和恢复任务
@@ -22,6 +23,6 @@
 
 ## 远程 MCP
 
-使用 [ACE Music MCP 配置](../../mcp-plugins/acemusic.json) 和自己的私有凭据连接 `https://acemusic.mcp.acedata.cloud/mcp`。HTTP 插件对应三个 API；托管 MCP 列出 11 个工具，包括模型查询、参考导入、翻唱和融合。连接后可先列出工具并运行 `acemusic_list_models`。[公开工具清单](https://acemusic.mcp.acedata.cloud/.well-known/mcp/server-card.json)
+使用 [ACE Music MCP 配置](../../mcp-plugins/acemusic.json) 和自己的私有凭据连接 `https://acemusic.mcp.acedata.cloud/mcp`。HTTP 插件对应四个 API；托管 MCP 的已开放工具以实际服务发现为准。连接后可先列出工具并运行 `acemusic_list_models`。[公开工具清单](https://acemusic.mcp.acedata.cloud/.well-known/mcp/server-card.json)
 
 [English](README.md) · [Coze Studio 导入验证](../../validation/studio_import/README.md)
