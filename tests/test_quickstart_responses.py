@@ -20,6 +20,36 @@ def response_blocks(text):
 
 
 class QuickstartResponsesTests(unittest.TestCase):
+    def test_responses_guide_uses_placeholders_and_valid_protocol_examples(self):
+        path = ROOT / "openai/docs/openai_responses_api_integration_guide.md"
+        text = path.read_text()
+        tokens = re.findall(r"(?i)Bearer\s+([^\s\"'\\\\]+)", text)
+        self.assertGreaterEqual(len(tokens), 5)
+        self.assertTrue(all(token == "YOUR_API_TOKEN" for token in tokens), "Authorization examples must contain only the reviewed placeholder")
+        self.assertTrue(response_blocks(text))
+        self.assertNotIn("/openai/chat/completions", text)
+        events = [json.loads(line[6:]) for line in text.splitlines() if line.startswith("data: ")]
+        self.assertTrue(events)
+        self.assertEqual(events[-1]["type"], "response.completed")
+        section = text.split("## Gemini 3.8 Flash and Gemini 4\n", 1)[1].split("\n## ", 1)[0]
+        request, = response_blocks(section)
+        self.assertEqual(request["model"], "gemini-4-neon")
+        self.assertTrue(request["input"])
+        self.assertIs(request["store"], False)
+        for field in ("previous_response_id", "function_call_output", "call_id", "response.output_text.delta"):
+            self.assertIn(field, section)
+
+    def test_messages_guide_keeps_required_fields_and_model_specific_tool_results(self):
+        text = (ROOT / "claude/docs/claude_messages_api_integration_guide.md").read_text()
+        for title, model in (("Gemini 3.8 Flash and Gemini 4", "gemini-3.8-flash"), ("Grok", "grok-4.7")):
+            section = text.split("## " + title + "\n", 1)[1].split("\n## ", 1)[0]
+            request, = response_blocks(section)
+            self.assertEqual(request["model"], model)
+            self.assertGreater(request["max_tokens"], 0)
+            self.assertTrue(request["messages"])
+        for field in ("message_stop", "tool_result", "tool_use_id", "200,000 tokens or more"):
+            self.assertIn(field, text)
+
     def test_all_api_quickstarts_include_response_json_after_the_request(self):
         mappings = yaml.safe_load((ROOT / "sync.yaml").read_text())["mappings"]
         paths = [ROOT / "README.md"] + [

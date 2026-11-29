@@ -85,6 +85,8 @@ python coze/update_openai_models.py --backend-dir /path/to/PlatformBackend \
 
 Select operation-specific targets for models that have different protocol contracts: `claude-chat`, `gemini-chat`, `gemini-native`, `glm`, `nano-banana`, or `openai-embeddings`. The Gemini native target updates its URL `model` parameter, not a JSON body field. These targets do not move a Messages-only model into Chat Completions or mix embedding/image models into chat lists.
 
+Use `--service openai-responses` or `--service claude-messages` for models added only to Responses or Messages. These targets leave Chat Completions and Count Tokens unchanged. For example, add the current Gemini models to these two operations with `--model gemini-3.8-flash --model gemini-4-argon --model gemini-4-carbon --model gemini-4-hydrogen --model gemini-4-neon`. Add `grok-4.7`, `grok-4.5`, `grok-4` and `grok-3` with `--service claude-messages` only. In Responses, Gemini requires client-managed history: omit `store` or set it to `false`, omit `previous_response_id`, and send history in `input`. The prepared form does not default `store` to `true`.
+
 Use `--service gpt-image` for model additions to both image generation and editing contracts. It regenerates the full endpoint enum in the standalone GPT Image and existing OpenAI JSON/YAML definitions; compatible aliases are not filtered by name.
 
 Choose `--service deepseek` to refresh the two AI Dialogue source contracts
@@ -107,7 +109,7 @@ publication steps.
 
 ![Copy the API key from General Application](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
 
-3. Use the raw key in your client's credential field. HTTP requests add `Bearer ` in the Authorization header. To limit which APIs the key can call, open [Manage Keys](https://platform.acedata.cloud/console/credentials?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen).
+3. Use the raw key in your client's credential field. HTTP requests add `Bearer ` in the Authorization header. See the [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en). To limit which APIs the key can call, open [Manage Keys](https://platform.acedata.cloud/console/credentials?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen).
 
 ## Trial account concurrency
 
