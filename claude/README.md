@@ -17,6 +17,8 @@ Generate text and build conversations with Claude models through Ace Data Cloud.
 export ACEDATACLOUD_API_KEY='YOUR_API_KEY'
 ```
 
+[Detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en) · [Current pricing](https://platform.acedata.cloud/services/claude?lang=en)
+
 ## Quickstart
 
 ### Request
@@ -72,8 +74,12 @@ Explore the supported endpoints and integration guides for Claude.
 | API | Path | Integration Guidance |
 | ---- | ---- | ------------ |
 | [Claude Chat Completion API](https://platform.acedata.cloud/documents/claude-chat-completions?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/v1/chat/completions` | [Claude Chat Completion API Integration Guide](docs/claude_chat_completions_api_integration_guide.md) |
-| [Claude Messages API](https://platform.acedata.cloud/documents/claude-chat-completions?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/v1/messages` | [Claude Messages API Integration Guide](docs/claude_messages_api_integration_guide.md) |
+| [Claude Messages API](https://platform.acedata.cloud/documents/claude-messages?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/v1/messages` | [Claude Messages API Integration Guide](docs/claude_messages_api_integration_guide.md) |
 | [Claude Messages Count Tokens API](https://platform.acedata.cloud/documents/claude-messages-count-tokens?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/v1/messages/count_tokens` | [Claude Messages Count Tokens API Integration Guide](docs/claude_messages_count_tokens_api_integration_guide.md) |
+
+## Gemini and Grok on Messages
+
+The shared `/v1/messages` endpoint also accepts `gemini-3.8-flash`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen`, `gemini-4-neon`, `grok-4.7`, `grok-4.5`, `grok-4` and `grok-3`. Keep `messages` and the required `max_tokens`; read text from `content` blocks rather than `choices`. Follow the [Messages guide](docs/claude_messages_api_integration_guide.md#gemini-38-flash-and-gemini-4) for history, streaming and tool results. This does not add these models to Count Tokens.
 
 ## GPT-6.2 on Messages
 

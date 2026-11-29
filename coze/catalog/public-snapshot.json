@@ -7315,7 +7315,16 @@
                     "claude-3-haiku-20240307",
                     "claude-3-sonnet-20240229",
                     "gpt-6.2-astra",
-                    "gpt-6.2-sol"
+                    "gpt-6.2-sol",
+                    "gemini-3.8-flash",
+                    "gemini-4-argon",
+                    "gemini-4-carbon",
+                    "gemini-4-hydrogen",
+                    "gemini-4-neon",
+                    "grok-4.7",
+                    "grok-4.5",
+                    "grok-4",
+                    "grok-3"
                   ],
                   "type": "string",
                   "description": "Used to complete the model you prompted."
@@ -7529,6 +7538,31 @@
             "gpt-6.2-sol"
           ],
           "scope": "request model enum additions only; no live publication claim"
+        },
+        {
+          "revision": "3bcd38b7b179a875be46f1cc65d0a6951c11c22b",
+          "source_file": "openapi/a43a98fc-f833-4cfb-8596-8066faad2c42.json",
+          "source_file_sha256": "b1e16687d24e91c3690b0ccfb990a275d776e3da753cfb24fad0cdc34c32b4a8",
+          "models_added": [
+            "gemini-3.8-flash",
+            "gemini-4-argon",
+            "gemini-4-carbon",
+            "gemini-4-hydrogen",
+            "gemini-4-neon"
+          ],
+          "scope": "request model enum changes only; no live publication claim"
+        },
+        {
+          "revision": "3bcd38b7b179a875be46f1cc65d0a6951c11c22b",
+          "source_file": "openapi/a43a98fc-f833-4cfb-8596-8066faad2c42.json",
+          "source_file_sha256": "b1e16687d24e91c3690b0ccfb990a275d776e3da753cfb24fad0cdc34c32b4a8",
+          "models_added": [
+            "grok-4.7",
+            "grok-4.5",
+            "grok-4",
+            "grok-3"
+          ],
+          "scope": "request model enum changes only; no live publication claim"
         }
       ]
     },
@@ -14651,7 +14685,12 @@
                             "o4-mini-high-all",
                             "gpt-6.2-astra",
                             "gpt-6.2-sol",
-                            "gpt-5-all"
+                            "gpt-5-all",
+                            "gemini-3.8-flash",
+                            "gemini-4-argon",
+                            "gemini-4-carbon",
+                            "gemini-4-hydrogen",
+                            "gemini-4-neon"
                           ],
                           "rank": 0,
                           "type": "string",
@@ -14660,7 +14699,7 @@
                         "store": {
                           "rank": 15,
                           "type": "boolean",
-                          "default": true,
+                          "description": "Server-side response storage depends on the selected model. For Gemini 3.8 Flash and Gemini 4 Argon, Carbon, Hydrogen and Neon, omit store or set it to false, omit previous_response_id, and pass conversation history in input.",
                           "nullable": true
                         },
                         "tools": {
@@ -15431,6 +15470,19 @@
           "source_file_sha256": "a1af666937dfad65c03dc31d6ac8cd2f43f7932cbaf48817058421c0c4f8f982",
           "models_added": [
             "gpt-5-all"
+          ],
+          "scope": "request model enum changes only; no live publication claim"
+        },
+        {
+          "revision": "3bcd38b7b179a875be46f1cc65d0a6951c11c22b",
+          "source_file": "openapi/ed972a38-ecef-4fcb-af33-750de42d25dc.json",
+          "source_file_sha256": "b3e8de1f83822431ac9a1d858cdbc2ce1cd84b5cc0585d6361e718410abda98c",
+          "models_added": [
+            "gemini-3.8-flash",
+            "gemini-4-argon",
+            "gemini-4-carbon",
+            "gemini-4-hydrogen",
+            "gemini-4-neon"
           ],
           "scope": "request model enum changes only; no live publication claim"
         }

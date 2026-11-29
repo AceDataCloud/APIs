@@ -1744,11 +1744,18 @@ paths:
                   - gpt-6.2-astra
                   - gpt-6.2-sol
                   - gpt-5-all
+                  - gemini-3.8-flash
+                  - gemini-4-argon
+                  - gemini-4-carbon
+                  - gemini-4-hydrogen
+                  - gemini-4-neon
                   type: string
                   description: Model ID to be used.
                 store:
                   type: boolean
-                  default: true
+                  description: Server-side response storage depends on the selected model. For Gemini
+                    3.8 Flash and Gemini 4 Argon, Carbon, Hydrogen and Neon, omit store or set it to false,
+                    omit previous_response_id, and pass conversation history in input.
                   nullable: true
                 stream:
                   type: boolean

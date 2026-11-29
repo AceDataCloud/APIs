@@ -25,6 +25,12 @@ SERVICE_CONTRACTS = {
         "c9969b66-effb-4753-b504-a82c4d16f83f": "/openai/chat/completions",
         "ed972a38-ecef-4fcb-af33-750de42d25dc": "/openai/responses",
     },
+    "openai-responses": {
+        "ed972a38-ecef-4fcb-af33-750de42d25dc": "/openai/responses",
+    },
+    "claude-messages": {
+        "a43a98fc-f833-4cfb-8596-8066faad2c42": "/v1/messages",
+    },
     "claude-chat": {
         "6b2b437b-b6d5-466c-8750-b16650072593": "/v1/chat/completions",
     },
@@ -69,6 +75,8 @@ CONTRACTS = SERVICE_CONTRACTS["openai"]
 
 # These protocol targets share an existing plugin but have distinct model contracts.
 SERVICE_OUTPUTS = {
+    "openai-responses": ("plugins/openai", "imports/openai", "image"),
+    "claude-messages": ("plugins/claude", "imports/claude"),
     "claude-chat": ("plugins/claude", "imports/claude"),
     "gemini-chat": ("plugins/gemini", "imports/gemini-chat"),
     "gemini-native": ("plugins/gemini",),

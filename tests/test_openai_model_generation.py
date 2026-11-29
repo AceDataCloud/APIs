@@ -20,6 +20,67 @@ with patch.object(sys, "path", [str(COZE), *sys.path]):
 
 
 class OpenAIModelGenerationTests(unittest.TestCase):
+    def test_responses_and_messages_models_stay_in_their_protocols(self):
+        gemini = {
+            "gemini-3.8-flash", "gemini-4-argon", "gemini-4-carbon",
+            "gemini-4-hydrogen", "gemini-4-neon",
+        }
+        grok = {"grok-4.7", "grok-4.5", "grok-4", "grok-3"}
+        snapshot = json.loads((COZE / updater.OUTPUTS[0]).read_text())
+        for service, models in (("openai-responses", gemini), ("claude-messages", gemini | grok)):
+            contract, = updater.selected_contracts((service,)).items()
+            api_id, path = contract
+            expected = updater.model_enum(snapshot["contracts"][api_id]["definition"], path)
+            self.assertTrue(models <= set(expected))
+            for name in updater.selected_outputs((service,)):
+                if not name.endswith(".json") or name == updater.OUTPUTS[0]:
+                    continue
+                document = json.loads((COZE / name).read_text())
+                self.assertEqual(expected, updater.model_enum(document, path))
+                if service == "openai-responses":
+                    fields = document["paths"][path]["post"]["requestBody"]["content"]["application/json"]["schema"]["properties"]
+                    self.assertNotIn("default", fields["store"])
+                    self.assertIn("false", fields["store"]["description"])
+                    self.assertFalse(gemini & set(updater.model_enum(document, "/openai/chat/completions")))
+                else:
+                    self.assertFalse((gemini | grok) & set(updater.model_enum(document, "/v1/messages/count_tokens")))
+
+    def test_single_protocol_regeneration_changes_only_selected_models(self):
+        snapshot = json.loads((COZE / updater.OUTPUTS[0]).read_text())
+        for services in (("openai-responses",), ("claude-messages",)):
+            with self.subTest(services=services), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                for name in ("catalog", "plugins"):
+                    shutil.copytree(COZE / name, root / name)
+                for name in updater.selected_outputs(services):
+                    target = root / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(COZE / name, target)
+                before = {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+                (root / "openapi").mkdir()
+                for api_id, path in updater.selected_contracts(services).items():
+                    source = copy.deepcopy(snapshot["contracts"][api_id]["definition"])
+                    updater.model_enum(source, path).append("fixture-protocol-model")
+                    (root / "openapi" / f"{api_id}.json").write_text(json.dumps(source))
+                updated = updater.update_snapshot(snapshot, root, ["fixture-protocol-model"], "revision", services)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    updater.regenerate(root, updated, services)
+                after = {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+                changed = {str(name) for name in before if before[name] != after[name]}
+                self.assertEqual(changed, set(updater.selected_outputs(services)))
+                for name in updater.selected_outputs(services):
+                    if not name.endswith(".json") or name == updater.OUTPUTS[0]:
+                        continue
+                    document = json.loads((root / name).read_text())
+                    for api_id, path in updater.selected_contracts(services).items():
+                        self.assertEqual(updater.model_enum(document, path)[-1], "fixture-protocol-model")
+                    untouched = "/openai/chat/completions" if services == ("openai-responses",) else "/v1/messages/count_tokens"
+                    original = json.loads((COZE / name).read_text())
+                    self.assertEqual(document["paths"][untouched], original["paths"][untouched])
+                with contextlib.redirect_stdout(io.StringIO()):
+                    updater.regenerate(root, updated, services)
+                self.assertEqual(after, {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()})
+
     def test_operation_specific_targets_match_snapshot_model_contracts(self):
         expected = {
             "aichat-v2": ("gemini-4-neon",),
