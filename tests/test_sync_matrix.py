@@ -37,6 +37,12 @@ class SyncMatrixTests(unittest.TestCase):
         matrix = sync_matrix.build_matrix(self.mappings, ["scripts/sync_repository_metadata.py"])
         self.assertEqual([row["dir"] for row in matrix], list(self.mappings))
 
+    def test_workflow_maintenance_leaves_unaffected_mirrors_alone(self):
+        changed = [".github/workflows/sync-to-repos.yml", "scripts/sync_matrix.py"]
+        self.assertEqual(sync_matrix.build_matrix(self.mappings, changed), [])
+        changed.append("qwen-image/README.md")
+        self.assertEqual([row["dir"] for row in sync_matrix.build_matrix(self.mappings, changed)], ["qwen-image"])
+
     def test_every_public_mapping_has_valid_reviewed_metadata(self):
         mappings = sync_matrix.load_mappings(ROOT / "sync.yaml")
         self.assertTrue(all(config.get("metadata") for config in mappings.values()))

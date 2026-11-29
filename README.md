@@ -119,11 +119,11 @@ Ace Data Cloud provides [Model Context Protocol (MCP)](https://modelcontextproto
 
 This is the source-of-truth monorepo. Changes pushed to `main` are automatically synced to the standalone repos via GitHub Actions.
 
-The mapping between subdirectories and standalone repos is defined in [`sync.yaml`](sync.yaml).
+The mapping between subdirectories and standalone repos is defined in [`sync.yaml`](sync.yaml). To replay specific mirrors on main, run the **Sync to Sub-Repos** workflow with `directories` set to their comma-separated mapping names (for example `acemusic,coze`).
 
-Each mapping also owns the repository's English About description, platform homepage and topics. The sync workflow publishes these fields even when there is no README change. Update the mapping to change the public metadata; do not edit it separately on a mirror.
+Each mapping also owns the repository's English About description, platform homepage and topics. After syncing the files, the workflow publishes those fields, including when files are already current. A failed About update is reported separately. Update the mapping to change the public metadata; do not edit it separately on a mirror.
 
-The existing `SYNC_TOKEN` secret must have repository administration access for these About updates. Content mirroring continues to prefer `BOT_GITHUB_TOKEN` when configured.
+File mirroring uses the organization’s `BOT_GITHUB_TOKEN`. The separate About step uses the organization’s mirror publisher, `ADMIN_GITHUB_TOKEN`, for the reviewed repository description, homepage and topics.
 
 **Do not edit standalone repos directly** — all changes should be made here.
 

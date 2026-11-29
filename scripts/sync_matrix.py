@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-SYNC_FILES = {"sync.yaml", ".github/workflows/sync-to-repos.yml", "scripts/sync_matrix.py", "scripts/sync_repository_metadata.py"}
+SYNC_FILES = {"sync.yaml", "scripts/sync_repository_metadata.py"}
 
 
 def load_mappings(path):
@@ -65,16 +65,24 @@ def build_matrix(mappings, changed_paths, sync_all=False):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--all", action="store_true")
+    parser.add_argument("--directories", help="Comma-separated sync.yaml directory names to republish")
     args = parser.parse_args()
     mappings = load_mappings(ROOT / "sync.yaml")
-    before = os.environ.get("BEFORE_SHA", "")
-    sync_all = args.all or not before or set(before) == {"0"}
-    changed_paths = []
-    if not sync_all:
-        changed_paths = subprocess.check_output(
-            ["git", "diff", "--name-only", before, "HEAD"], cwd=ROOT, text=True
-        ).splitlines()
-    matrix = build_matrix(mappings, changed_paths, sync_all)
+    if args.directories:
+        directories = [directory.strip() for directory in args.directories.split(",")]
+        unknown = set(directories) - set(mappings)
+        if unknown:
+            parser.error(f"Unknown mirror directories: {', '.join(sorted(unknown))}")
+        matrix = build_matrix(mappings, directories)
+    else:
+        before = os.environ.get("BEFORE_SHA", "")
+        sync_all = args.all or not before or set(before) == {"0"}
+        changed_paths = []
+        if not sync_all:
+            changed_paths = subprocess.check_output(
+                ["git", "diff", "--name-only", before, "HEAD"], cwd=ROOT, text=True
+            ).splitlines()
+        matrix = build_matrix(mappings, changed_paths, sync_all)
     for entry in matrix:
         if not (ROOT / entry["dir"] / "README.md").is_file():
             raise ValueError(f"Missing README for {entry['dir']}")
