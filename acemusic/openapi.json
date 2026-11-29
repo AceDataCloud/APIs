@@ -409,7 +409,7 @@
       "post": {
         "operationId": "acemusic_audios",
         "summary": "ACE Music Audios",
-        "description": "Generate, cover or mash up one group of two song candidates, or import one MP3 audio reference from an HTTPS URL. Complete two-track groups and successful one-track imports have separate prices. Final failed or partial generation groups are free. Save the original task ID and query it instead of resubmitting. Where the assets endpoint is available, guide an acemusic-v1.1 idea with one imported MIDI or video asset by sending asset_id and asset_type together. New image-based song requests temporarily return HTTP 503. Existing image asset details, history, and previously accepted tasks remain readable.",
+        "description": "Generate, cover or mash up one group of two song candidates, or import one MP3 audio reference from an HTTPS URL. Complete two-track groups and successful one-track imports have separate prices. Final failed or partial generation groups are free. Save the original task ID and query it instead of resubmitting. Guide an acemusic-v1.1 idea with one imported MIDI or video asset by sending asset_id and asset_type together. New image-based song requests temporarily return HTTP 503. Existing image asset details, history, and previously accepted tasks remain readable.",
         "security": [
           {
             "bearerAuth": []
@@ -1575,7 +1575,7 @@
       "post": {
         "operationId": "acemusic_assets",
         "summary": "Import and retrieve ACE Music reference assets",
-        "description": "Where the assets endpoint is available, import a MIDI or video reference from HTTPS for use in idea generation. A gateway response reporting no matching route means this endpoint is not available at that entry point. A successful import is charged once. New image imports and new image-based song requests temporarily return HTTP 503. Reading an owned asset by ID or listing owned assets is free, including existing images. Previously accepted tasks remain readable.",
+        "description": "Import a MIDI or video reference from HTTPS for use in idea generation. A successful import is charged once. New image imports and new image-based song requests temporarily return HTTP 503. Reading an owned asset by ID or listing owned assets is free, including existing images. Previously accepted tasks remain readable.",
         "security": [
           {
             "bearerAuth": []
