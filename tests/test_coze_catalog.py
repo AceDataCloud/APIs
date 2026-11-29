@@ -756,18 +756,46 @@ class CozeCatalogTests(unittest.TestCase):
     def test_service_discovery_uses_independent_brands_and_known_store_ids(self):
         discovery = json.loads((ROOT / 'catalog/service-discovery.json').read_text())['services']
         listings = json.loads((ROOT / 'listings.json').read_text())
-        self.assertEqual({'acemusic', 'suno', 'seedance', 'happyhorse', 'gpt-image', 'nano-banana'}, set(discovery))
+        self.assertEqual({'acemusic', 'suno', 'seedance', 'happyhorse', 'gpt-image', 'nano-banana', 'midjourney'}, set(discovery))
         for key, prepared in discovery.items():
             listing = listings[key]
             self.assertEqual(prepared['service_name']+' by Ace Data Cloud', listing['name'])
             self.assertIn('Ace Data Cloud integration', listing['description'])
             self.assertEqual(prepared['category'], listing['category'])
-            if key in {'acemusic', 'seedance', 'happyhorse'}:
+            if key in {'acemusic', 'seedance', 'happyhorse', 'midjourney'}:
                 self.assertIsNone(prepared['plugin_id'])
                 self.assertIsNone(prepared['official_listing'])
             else:
                 self.assertTrue(prepared['official_listing'].endswith(prepared['plugin_id']))
         self.assertEqual(12, discovery['suno']['prepared_tools'])
+
+    def test_midjourney_import_preserves_async_requests_and_task_results(self):
+        import yaml
+        for folder in ('plugins', 'imports'):
+            definition = json.loads((ROOT / folder / 'midjourney.json').read_text())
+            self.assertEqual(definition, yaml.safe_load((ROOT / folder / 'midjourney.yaml').read_text()))
+            validate_spec(definition)
+        routes = definition['paths']
+        self.assertEqual({f'/midjourney/{name}' for name in
+                          ('imagine', 'edits', 'videos', 'tasks', 'describe', 'seed', 'shorten', 'translate')}, set(routes))
+        for name in ('imagine', 'edits', 'videos'):
+            route = f'/midjourney/{name}'
+            canonical = self.plugins['midjourney']['paths'][route]['post']
+            op = routes[route]['post']
+            self.assertEqual([p for p in canonical['parameters'] if p['name'] == 'Authorization'], op['parameters'])
+            body = op['requestBody']['content']['application/json']['schema']
+            self.assertNotIn('callback_url', body['properties'])
+            self.assertIn('async', body['required'])
+            self.assertEqual([True], body['properties']['async']['enum'])
+            self.assertIn('task_id', op['responses']['200']['content']['application/json']['schema']['properties'])
+        video = routes['/midjourney/videos']['post']['responses']['200']['content']['application/json']['schema']
+        self.assertEqual({'type': 'string'}, video['properties']['video_urls']['items'])
+        tasks = routes['/midjourney/tasks']['post']['responses']['200']['content']['application/json']['schema']['properties']
+        for record in (tasks, tasks['items']['items']['properties']):
+            self.assertEqual('number', record['finished_at']['type'])
+            result = record['response']['properties']
+            self.assertTrue({'image_id', 'image_url', 'sub_image_urls', 'video_id', 'video_urls'} <= set(result))
+            self.assertEqual({'code', 'message'}, set(result['error']['properties']))
 
     def test_full_nano_banana_form_preserves_image_task_results(self):
         import yaml

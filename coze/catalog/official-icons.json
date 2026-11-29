@@ -238,5 +238,11 @@
     "source": "https://platform.acedata.cloud/api/v1/services/acemusic/?lang=en",
     "service_id": "024e09b4-52cf-5e98-a91a-efedf43104c4",
     "transformation": "Contained on a plain 512px canvas only; no badge, caption or recoloring."
+  },
+  "midjourney": {
+    "url": "https://cdn.acedata.cloud/wto43b.png",
+    "source": "https://platform.acedata.cloud/api/v1/services/midjourney/?lang=en",
+    "service_id": "d87e5e99-b797-4ade-9e73-b896896b0461",
+    "transformation": "Contained on a plain 512px canvas only; no badge, caption or recoloring."
   }
 }

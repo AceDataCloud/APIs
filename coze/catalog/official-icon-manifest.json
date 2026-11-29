@@ -109,6 +109,11 @@
     "source_url": "https://cdn.acedata.cloud/df0e7b7eea.svg",
     "source": "Nexior/src/constants/maestro.ts"
   },
+  "midjourney": {
+    "sha256": "6fe0ba60d32bd4f6da7ead89c0a3d8d318261ad08e02a619bd87a91d2218cb92",
+    "source_url": "https://cdn.acedata.cloud/wto43b.png",
+    "source": "https://platform.acedata.cloud/api/v1/services/midjourney/?lang=en"
+  },
   "minimax": {
     "sha256": "154514d088b3a8d98d1279f6ede93fd5b593a21038f4530ea1bb551a8045ed02",
     "source_url": "https://cdn.acedata.cloud/2440b75bb8.png",

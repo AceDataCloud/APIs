@@ -2728,6 +2728,207 @@
     "special_authorization": true
   },
   {
+    "service": "midjourney",
+    "api_id": "62ec82bd-7de3-427f-b71a-ab3551ac7677",
+    "operation_id": "generateImage",
+    "method": "POST",
+    "path": "/midjourney/imagine",
+    "request": {
+      "headers": {
+        "Authorization": "Bearer YOUR_API_TOKEN"
+      },
+      "body": {
+        "action": "generate",
+        "prompt": "A gouache illustration of a lighthouse at dawn",
+        "async": true
+      }
+    },
+    "status": "not_run",
+    "fixture_kind": "draft_request_not_execution_evidence",
+    "acceptance": [
+      "Validate the request against the current model/action requirements.",
+      "Confirm a successful real response and expected result fields.",
+      "For async creation, poll the matching retrieval tool to a terminal result.",
+      "Inspect the returned media or content and reconcile billed Credits."
+    ],
+    "special_authorization": false
+  },
+  {
+    "service": "midjourney",
+    "api_id": "31835483-3336-4b69-8647-b8363a24b3aa",
+    "operation_id": "getImageSeed",
+    "method": "POST",
+    "path": "/midjourney/seed",
+    "request": {
+      "headers": {
+        "Authorization": "Bearer YOUR_API_TOKEN"
+      },
+      "body": {
+        "image_id": "REPLACE_IMAGE_ID"
+      }
+    },
+    "status": "not_run",
+    "fixture_kind": "draft_request_not_execution_evidence",
+    "acceptance": [
+      "Validate the request against the current model/action requirements.",
+      "Confirm a successful real response and expected result fields.",
+      "For async creation, poll the matching retrieval tool to a terminal result.",
+      "Inspect the returned media or content and reconcile billed Credits."
+    ],
+    "special_authorization": false
+  },
+  {
+    "service": "midjourney",
+    "api_id": "9c392b44-071e-47e6-b08e-f254fe98fd22",
+    "operation_id": "editImage",
+    "method": "POST",
+    "path": "/midjourney/edits",
+    "request": {
+      "headers": {
+        "Authorization": "Bearer YOUR_API_TOKEN"
+      },
+      "body": {
+        "action": "generate",
+        "prompt": "Low clouds drift across the scene",
+        "image_url": "https://example.com/authorized-image.png",
+        "async": true
+      }
+    },
+    "status": "not_run",
+    "fixture_kind": "draft_request_not_execution_evidence",
+    "acceptance": [
+      "Validate the request against the current model/action requirements.",
+      "Confirm a successful real response and expected result fields.",
+      "For async creation, poll the matching retrieval tool to a terminal result.",
+      "Inspect the returned media or content and reconcile billed Credits."
+    ],
+    "special_authorization": false
+  },
+  {
+    "service": "midjourney",
+    "api_id": "269be0f1-c0e8-4c41-83d9-f0c107e553ae",
+    "operation_id": "generateVideo",
+    "method": "POST",
+    "path": "/midjourney/videos",
+    "request": {
+      "headers": {
+        "Authorization": "Bearer YOUR_API_TOKEN"
+      },
+      "body": {
+        "action": "generate",
+        "prompt": "Low clouds drift across the scene",
+        "image_url": "https://example.com/authorized-image.png",
+        "async": true
+      }
+    },
+    "status": "not_run",
+    "fixture_kind": "draft_request_not_execution_evidence",
+    "acceptance": [
+      "Validate the request against the current model/action requirements.",
+      "Confirm a successful real response and expected result fields.",
+      "For async creation, poll the matching retrieval tool to a terminal result.",
+      "Inspect the returned media or content and reconcile billed Credits."
+    ],
+    "special_authorization": false
+  },
+  {
+    "service": "midjourney",
+    "api_id": "362de49d-80f1-4844-9f50-1f751e010dfe",
+    "operation_id": "describeImage",
+    "method": "POST",
+    "path": "/midjourney/describe",
+    "request": {
+      "headers": {
+        "Authorization": "Bearer YOUR_API_TOKEN"
+      },
+      "body": {
+        "image_url": "https://example.com/authorized-test-input"
+      }
+    },
+    "status": "not_run",
+    "fixture_kind": "draft_request_not_execution_evidence",
+    "acceptance": [
+      "Validate the request against the current model/action requirements.",
+      "Confirm a successful real response and expected result fields.",
+      "For async creation, poll the matching retrieval tool to a terminal result.",
+      "Inspect the returned media or content and reconcile billed Credits."
+    ],
+    "special_authorization": false
+  },
+  {
+    "service": "midjourney",
+    "api_id": "934e643d-d4af-43a1-b5cd-3f9d19302aa6",
+    "operation_id": "shortenPrompt",
+    "method": "POST",
+    "path": "/midjourney/shorten",
+    "request": {
+      "headers": {
+        "Authorization": "Bearer YOUR_API_TOKEN"
+      },
+      "body": {
+        "prompt": "A calm sunrise over a mountain lake."
+      }
+    },
+    "status": "not_run",
+    "fixture_kind": "draft_request_not_execution_evidence",
+    "acceptance": [
+      "Validate the request against the current model/action requirements.",
+      "Confirm a successful real response and expected result fields.",
+      "For async creation, poll the matching retrieval tool to a terminal result.",
+      "Inspect the returned media or content and reconcile billed Credits."
+    ],
+    "special_authorization": false
+  },
+  {
+    "service": "midjourney",
+    "api_id": "45761477-634a-4b7f-99c3-eaca4aaea716",
+    "operation_id": "translatePrompt",
+    "method": "POST",
+    "path": "/midjourney/translate",
+    "request": {
+      "headers": {
+        "Authorization": "Bearer YOUR_API_TOKEN"
+      },
+      "body": {
+        "content": "海边晨曦中的灯塔插画"
+      }
+    },
+    "status": "not_run",
+    "fixture_kind": "draft_request_not_execution_evidence",
+    "acceptance": [
+      "Validate the request against the current model/action requirements.",
+      "Confirm a successful real response and expected result fields.",
+      "For async creation, poll the matching retrieval tool to a terminal result.",
+      "Inspect the returned media or content and reconcile billed Credits."
+    ],
+    "special_authorization": false
+  },
+  {
+    "service": "midjourney",
+    "api_id": "ec8445de-463c-4843-868e-5fb5ed516150",
+    "operation_id": "getTaskResults",
+    "method": "POST",
+    "path": "/midjourney/tasks",
+    "request": {
+      "headers": {
+        "Authorization": "Bearer YOUR_API_TOKEN"
+      },
+      "body": {
+        "action": "retrieve",
+        "id": "YOUR_EXISTING_TASK_ID"
+      }
+    },
+    "status": "not_run",
+    "fixture_kind": "draft_request_not_execution_evidence",
+    "acceptance": [
+      "Validate the request against the current model/action requirements.",
+      "Confirm a successful real response and expected result fields.",
+      "For async creation, poll the matching retrieval tool to a terminal result.",
+      "Inspect the returned media or content and reconcile billed Credits."
+    ],
+    "special_authorization": false
+  },
+  {
     "service": "gpt-image",
     "api_id": "8f01fe72-8a3e-4872-8d8d-330cde179b3a",
     "operation_id": "generateImage",

@@ -123,7 +123,6 @@
                   },
                   "asset_id": {
                     "type": "string",
-                    "format": "uuid",
                     "description": "The platform asset ID from a successful import owned by this caller."
                   },
                   "asset_type": {
@@ -505,7 +504,6 @@
                         },
                         "asset_id": {
                           "type": "string",
-                          "format": "uuid",
                           "description": "The platform asset ID from a successful import owned by this caller."
                         },
                         "asset_type": {
@@ -721,7 +719,6 @@
                               },
                               "asset_id": {
                                 "type": "string",
-                                "format": "uuid",
                                 "description": "The platform asset ID from a successful import owned by this caller."
                               },
                               "asset_type": {
@@ -937,7 +934,6 @@
                   },
                   "id": {
                     "type": "string",
-                    "format": "uuid",
                     "description": "The platform asset ID from a successful import owned by this caller."
                   },
                   "page": {
@@ -993,7 +989,6 @@
                       "properties": {
                         "id": {
                           "type": "string",
-                          "format": "uuid",
                           "description": "The platform asset ID from a successful import owned by this caller."
                         },
                         "type": {
@@ -1041,7 +1036,6 @@
                         "properties": {
                           "id": {
                             "type": "string",
-                            "format": "uuid",
                             "description": "The platform asset ID from a successful import owned by this caller."
                           },
                           "type": {

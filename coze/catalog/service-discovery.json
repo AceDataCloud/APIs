@@ -158,6 +158,32 @@
       "status_date": "2026-11-22",
       "guide_en": "guides/acemusic/README.md",
       "guide_zh": "guides/acemusic/README_zh-CN.md"
+    },
+    "midjourney": {
+      "service_name": "Midjourney",
+      "listing_name": "Midjourney by Ace Data Cloud",
+      "brief": "Midjourney images, video and prompt tools",
+      "description": "Ace Data Cloud integration for Midjourney. Generate or edit images, animate a first frame, prepare prompts, and retrieve the original task.",
+      "category": "Photography",
+      "scenarios": [
+        "Generate an image and refine an owned result",
+        "animate an authorized first frame",
+        "retrieve a completed image or video task."
+      ],
+      "search_terms": [
+        "Midjourney",
+        "Midjourney by Ace Data Cloud"
+      ],
+      "keywords_field": "not_assumed_supported; use natural service names in title, brief and scenarios",
+      "plugin_id": null,
+      "official_listing": null,
+      "listing_state_as_of": "workspace_import_prepared",
+      "current_store_state": "no_verified_listing",
+      "submitted_enabled_tools": 0,
+      "prepared_tools": 8,
+      "status_date": "2026-11-30",
+      "guide_en": "guides/midjourney/README.md",
+      "guide_zh": "guides/midjourney/README_zh-CN.md"
     }
   }
 }

@@ -640,5 +640,24 @@
       "retention": "Verify current published privacy terms; no retention promise is made in this draft.",
       "sensitive_inputs": false
     }
+  },
+  "midjourney": {
+    "name": "Midjourney by Ace Data Cloud",
+    "brief": "Midjourney images, video and prompt tools",
+    "description": "Ace Data Cloud integration for Midjourney. Generate or edit images, animate a first frame, prepare prompts, and retrieve the original task.",
+    "scenarios": [
+      "Generate an image and refine an owned result",
+      "animate an authorized first frame",
+      "retrieve a completed image or video task."
+    ],
+    "icon": "icons/midjourney.png",
+    "category": "Photography",
+    "about": "Ace Data Cloud integration for Midjourney. Generate or edit images, animate a first frame, prepare prompts, and retrieve the original task.\n\nBind Authorization using Reference to your private adc_auth variable (Bearer YOUR_API_TOKEN). Keep shared defaults and prompts empty. Your account is billed.\nGet started: https://platform.acedata.cloud/services/d87e5e99-b797-4ade-9e73-b896896b0461?from=coze&utm_source=coze&utm_medium=referral&utm_campaign=evergreen",
+    "privacy_review": {
+      "data_sent": "User-selected prompts, content, URLs and request parameters; Authorization carries the caller credential.",
+      "recipient": "Ace Data Cloud API",
+      "retention": "Verify current published privacy terms; no retention promise is made in this draft.",
+      "sensitive_inputs": false
+    }
   }
 }

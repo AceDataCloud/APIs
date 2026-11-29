@@ -426,5 +426,17 @@
       "cover or combine owned reference tracks",
       "recover the original task and listen to completed audio."
     ]
+  },
+  "midjourney": {
+    "name": "Midjourney",
+    "display_name": "Midjourney",
+    "group": "Image",
+    "brief": "Midjourney images, video and prompt tools",
+    "description": "Generate and refine images, edit an image, animate a first frame, and retrieve results by task ID. Describe an image, look up an image seed, or prepare prompts.",
+    "scenarios": [
+      "Generate an image and refine an owned result",
+      "animate an authorized first frame",
+      "retrieve a completed image or video task."
+    ]
   }
 }
