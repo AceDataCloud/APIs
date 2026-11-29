@@ -1,6 +1,6 @@
 # ACE Music 参考素材 API
 
-已接通素材入口的环境支持通过 `POST https://api.acedata.cloud/acemusic/assets` 导入 MIDI 或视频，再用自己的素材 ID 引导灵感创作。若请求返回网关的路由未找到（HTTP 404），该入口尚未接通，请待开放后再导入。新导入图片和使用图片生成新歌曲暂时返回 HTTP 503。已导入图片的详情和历史仍可免费查询，已受理的任务可用原任务 ID 查询。上传 MP3 作为翻唱或融合音轨时，使用歌曲接口已有的 `action=upload`。[歌曲接入指南](https://platform.acedata.cloud/documents/acemusic-audios-integration)
+通过 `POST https://api.acedata.cloud/acemusic/assets` 导入 MIDI 或视频，再用自己的素材 ID 引导灵感创作。新导入图片和使用图片生成新歌曲暂时返回 HTTP 503。已导入图片的详情和历史仍可免费查询，已受理的任务可用原任务 ID 查询。上传 MP3 作为翻唱或融合音轨时，使用歌曲接口已有的 `action=upload`。[歌曲接入指南](https://platform.acedata.cloud/documents/acemusic-audios-integration)
 
 ## 凭据与费用
 

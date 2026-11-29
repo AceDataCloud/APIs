@@ -16,13 +16,13 @@ paths:
       description: 'Generate, cover or mash up one group of two song candidates, or import one MP3 audio
         reference from an HTTPS URL. Complete two-track groups and successful one-track imports have separate
         prices. Final failed or partial generation groups are free. Save the original task ID and query
-        it instead of resubmitting. Where the assets endpoint is available, guide an acemusic-v1.1 idea
-        with one imported MIDI or video asset by sending asset_id and asset_type together. New image-based
-        song requests temporarily return HTTP 503. Existing image asset details, history, and previously
-        accepted tasks remain readable. Full input requirements: https://platform.acedata.cloud/documents/acemusic-audios
-        Submit once with async=true. Retain task_id and poll the matching task tool; a task ID is not
-        a completed result. Do not resubmit while pending. Use the fields for the selected action only;
-        retain the returned task_id and retrieve the original task.'
+        it instead of resubmitting. Guide an acemusic-v1.1 idea with one imported MIDI or video asset
+        by sending asset_id and asset_type together. New image-based song requests temporarily return
+        HTTP 503. Existing image asset details, history, and previously accepted tasks remain readable.
+        Full input requirements: https://platform.acedata.cloud/documents/acemusic-audios Submit once
+        with async=true. Retain task_id and poll the matching task tool; a task ID is not a completed
+        result. Do not resubmit while pending. Use the fields for the selected action only; retain the
+        returned task_id and retrieve the original task.'
       requestBody:
         required: true
         content:
@@ -688,13 +688,11 @@ paths:
     post:
       operationId: manageReferenceAssets
       summary: Import and retrieve ACE Music reference assets
-      description: 'Where the assets endpoint is available, import a MIDI or video reference from HTTPS
-        for use in idea generation. A gateway response reporting no matching route means this endpoint
-        is not available at that entry point. A successful import is charged once. New image imports and
-        new image-based song requests temporarily return HTTP 503. Reading an owned asset by ID or listing
-        owned assets is free, including existing images. Previously accepted tasks remain readable. Full
-        input requirements: https://platform.acedata.cloud/documents/acemusic-assets Upload: save the
-        task ID. Retrieve: use id for one asset or omit id for free paginated history.'
+      description: 'Import a MIDI or video reference from HTTPS for use in idea generation. A successful
+        import is charged once. New image imports and new image-based song requests temporarily return
+        HTTP 503. Reading an owned asset by ID or listing owned assets is free, including existing images.
+        Previously accepted tasks remain readable. Full input requirements: https://platform.acedata.cloud/documents/acemusic-assets
+        Upload: save the task ID. Retrieve: use id for one asset or omit id for free paginated history.'
       requestBody:
         required: true
         content:

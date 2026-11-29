@@ -59447,7 +59447,7 @@
             "post": {
               "operationId": "acemusic_audios",
               "summary": "ACE Music Audios",
-              "description": "Generate, cover or mash up one group of two song candidates, or import one MP3 audio reference from an HTTPS URL. Complete two-track groups and successful one-track imports have separate prices. Final failed or partial generation groups are free. Save the original task ID and query it instead of resubmitting. Where the assets endpoint is available, guide an acemusic-v1.1 idea with one imported MIDI or video asset by sending asset_id and asset_type together. New image-based song requests temporarily return HTTP 503. Existing image asset details, history, and previously accepted tasks remain readable.",
+              "description": "Generate, cover or mash up one group of two song candidates, or import one MP3 audio reference from an HTTPS URL. Complete two-track groups and successful one-track imports have separate prices. Final failed or partial generation groups are free. Save the original task ID and query it instead of resubmitting. Guide an acemusic-v1.1 idea with one imported MIDI or video asset by sending asset_id and asset_type together. New image-based song requests temporarily return HTTP 503. Existing image asset details, history, and previously accepted tasks remain readable.",
               "security": [
                 {
                   "bearerAuth": []
@@ -60525,12 +60525,12 @@
           }
         }
       },
-      "source_definition_sha256": "c2e241f4344235fe337d8028bc207f4809d12e6a3c953d86a71c78c4f03f1ae5",
+      "source_definition_sha256": "adfa8f812843e373acf0b8690c24bb18a9bfe5e5bc47020a8c63064cc47cbaaf",
       "verified_url": "https://platform.acedata.cloud/api/v1/apis/4c52eae4-e361-5ccb-9af4-1892e918649f/?lang=en",
       "verified_date": "2026-11-22",
       "contract_source": "PlatformBackend/openapi/4c52eae4-e361-5ccb-9af4-1892e918649f.json",
       "source_status": "prepared_pending_backend_release",
-      "source_revision": "0a00e8e1868645e17c5f9a03137325ba221a95ee"
+      "source_revision": "f47c6ae70205c32ce60abe76a24ca417ebc264c9"
     },
     "b3637223-92ae-5e2f-8536-6df3ef16c509": {
       "id": "b3637223-92ae-5e2f-8536-6df3ef16c509",
@@ -61852,7 +61852,7 @@
             "post": {
               "operationId": "acemusic_assets",
               "summary": "Import and retrieve ACE Music reference assets",
-              "description": "Where the assets endpoint is available, import a MIDI or video reference from HTTPS for use in idea generation. A gateway response reporting no matching route means this endpoint is not available at that entry point. A successful import is charged once. New image imports and new image-based song requests temporarily return HTTP 503. Reading an owned asset by ID or listing owned assets is free, including existing images. Previously accepted tasks remain readable.",
+              "description": "Import a MIDI or video reference from HTTPS for use in idea generation. A successful import is charged once. New image imports and new image-based song requests temporarily return HTTP 503. Reading an owned asset by ID or listing owned assets is free, including existing images. Previously accepted tasks remain readable.",
               "security": [
                 {
                   "bearerAuth": []
@@ -62377,10 +62377,10 @@
           }
         }
       },
-      "source_definition_sha256": "2aec33d2221410fedcf6f44a791f71b1b16d7e9e80e5790341a259520b40ab0f",
+      "source_definition_sha256": "5194be85c6ac974a145af7f0d3f235bc40eb35fcec75f6235ecb9b63cbdcb1f3",
       "contract_source": "PlatformBackend/openapi/64b99ab2-e475-5229-bc45-4f291c2e9fc2.json",
       "source_status": "prepared_pending_backend_release",
-      "source_revision": "0a00e8e1868645e17c5f9a03137325ba221a95ee"
+      "source_revision": "f47c6ae70205c32ce60abe76a24ca417ebc264c9"
     }
   },
   "rechecked_at": "2026-10-05T03:21:22+08:00"
