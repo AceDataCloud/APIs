@@ -795,7 +795,7 @@ class CozeCatalogTests(unittest.TestCase):
         request = {
             'action': 'generate_track', 'id': 'owned-project', 'version_id': 'current-version',
             'source_audio_id': 'owned-source', 'render_audio_id': 'owned-render',
-            'model': 'chirp-v4', 'start_seconds': 0, 'end_seconds': 8,
+            'model': 'chirp-v6', 'start_seconds': 0, 'end_seconds': 8,
             'stem_control_tags': 'add Piano',
         }
         OAS30Validator(branch).validate(request)

@@ -424,7 +424,7 @@ paths:
                 lyric:
                   type: string
                   description: Lyrics for custom generation, up to 5000 characters. For replace_section,
-                    provide the new lyrics for the selected interval and repeat them in prompt.
+                    provide local new lyrics for the selected interval and repeat them in prompt.
                 model:
                   enum:
                   - chirp-v6

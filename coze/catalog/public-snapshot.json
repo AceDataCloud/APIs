@@ -40399,7 +40399,6 @@
                               "state": "succeeded",
                               "duration": 47.6,
                               "audio_url": "https://cdn.acedata2.cloud/suno/3f8c1800-7a96-4a2b-811f-5fee716a9e32.mp3",
-                              "image_url": "https://cdn2.suno.ai/image_3f8c1800-7a96-4a2b-811f-5fee716a9e32.jpeg",
                               "lyric": "[Verse]\nWindow lights across the bay\nGuide the boats that drift away\n[Chorus]\nBring the morning home to me\nFold the stars into the sea",
                               "style": "Soft acoustic folk, fingerpicked guitar and brushed drums",
                               "created_at": "2026-11-30T17:50:09.196Z"
@@ -40411,7 +40410,6 @@
                               "state": "succeeded",
                               "duration": 43.32,
                               "audio_url": "https://cdn.acedata2.cloud/suno/ebafbeeb-9bdb-4b28-9c03-6a09734ba6df.mp3",
-                              "image_url": "https://cdn2.suno.ai/image_ebafbeeb-9bdb-4b28-9c03-6a09734ba6df.jpeg",
                               "lyric": "[Verse]\nWindow lights across the bay\nGuide the boats that drift away\n[Chorus]\nBring the morning home to me\nFold the stars into the sea",
                               "style": "Soft acoustic folk, fingerpicked guitar and brushed drums",
                               "created_at": "2026-11-30T17:50:09.196Z"
@@ -40851,7 +40849,7 @@
                         "lyric": {
                           "rank": 60,
                           "type": "string",
-                          "description": "Lyrics for custom generation, up to 5000 characters. For replace_section, provide the new lyrics for the selected interval and repeat them in prompt."
+                          "description": "Lyrics for custom generation, up to 5000 characters. For replace_section, provide local new lyrics for the selected interval and repeat them in prompt."
                         },
                         "model": {
                           "enum": [
@@ -41165,11 +41163,11 @@
           }
         }
       },
-      "source_definition_sha256": "527572a054cd6e651e38298b45f427320e20ddb1bf12334c2a04e7aac247e7b6",
+      "source_definition_sha256": "83d767f3f24ebad21f1e2d9f0c7c22bc127fa11241c9555dea9c4963bfe7c456",
       "backend_update": {
-        "revision": "699d0f8c73ed051138b60b130d5d67652d7db891",
+        "revision": "6c472e9d338c6414baaa6de43ed1484541288f32",
         "source_file": "openapi/09a26295-5972-4392-9318-dcd9b218f90d.json",
-        "source_file_sha256": "6ad7c81f6e742e7c1b38bf7b62b7addefbcc03dd2950d60a85ffec0beb40c72e"
+        "source_file_sha256": "3a44a53f1f008d36933dd0f9dd2262e60dec230eaf3a3c65aaa98ff92b835fac"
       }
     },
     "1aece23f-07b3-4c21-8b2b-d93ce9bf0e84": {

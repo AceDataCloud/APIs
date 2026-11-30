@@ -41,7 +41,30 @@ In **Advanced**, use `custom: true` and pass `lyric`, `style` and an optional `t
 | Create → Sounds | `sounds` takes `sound` and `sound_type` (`one-shot` or `loop`). |
 | Advanced → Voice | A style Persona from `/suno/persona` uses `artist_consistency`. A cloned Voice from `/suno/voices` uses its own `persona_id` with `generate` or `artist_consistency_vox`. |
 
+## Replace Section
+
+In Suno, open **Edit → Replace section** and select a whole lyric phrase on the waveform. Use seconds for the selected interval, and put the same local new lyrics in `lyric` and `prompt`.
+
+```json
+{
+  "action": "replace_section",
+  "model": "chirp-v6",
+  "audio_id": "YOUR_COMPLETED_AUDIO_ID",
+  "replace_section_start": 8.5,
+  "replace_section_end": 16.5,
+  "lyric": "Blue boats glide beyond the bay",
+  "prompt": "Blue boats glide beyond the bay",
+  "replace_section_result_mode": "full_song",
+  "async": true
+}
+```
+
+Read the two results in `response.data`. In `full_song` mode they are already concatenated. Listen to both before choosing a result: the lyric metadata is not an audio transcript. A whole-song result does not mean equal length, and the interval cannot lock replacement length. Before another edit, use the chosen output ID and recheck its duration and interval.
+
+
 ## Read the result
+
+Standard generation costs 0.56 Credits when successful. Applicable discounts appear on the bill, and failed requests are not charged.
 
 An asynchronous submission returns `task_id`. Submit `{"action":"retrieve","id":"<TASK_ID>"}` to `POST /suno/tasks`. Check `response.success` for the terminal outcome. Then read `response.data[].id`, `audio_url` and `duration`. Synchronous responses put those fields under `data`.
 
