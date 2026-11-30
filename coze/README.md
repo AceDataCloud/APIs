@@ -23,6 +23,9 @@ installation.
 | Suno by Ace Data Cloud | [Suno](https://www.coze.com/store/plugin/7695633467463286837) | [Guide](guides/suno/README.md) / [教程](guides/suno/README_zh-CN.md) | Submitted 2026-10-12; 12 enabled tools; current approval unknown |
 | Seedance by Ace Data Cloud | No verified listing yet | [Guide](guides/seedance/README.md) / [教程](guides/seedance/README_zh-CN.md) | Prepared text-only two-tool import; not submitted or host-verified |
 | HappyHorse by Ace Data Cloud | No verified listing yet | [Guide](guides/happyhorse/README.md) / [教程](guides/happyhorse/README_zh-CN.md) | Prepared two-tool import; not submitted or host-verified |
+| Seedream Task Query by Ace Data Cloud | Existing workspace draft | [Guide](guides/seedream/README.md) / [教程](guides/seedream/README_zh-CN.md) | Task-only import supports lookup by one ID or a list of IDs |
+| Veo by Ace Data Cloud | Existing workspace draft | [Guide](guides/veo/README.md) / [教程](guides/veo/README_zh-CN.md) | Independent generation and task query import |
+| Wan by Ace Data Cloud | Existing workspace draft | [Guide](guides/wan/README.md) / [教程](guides/wan/README_zh-CN.md) | Independent generation and task query import |
 | GPT Image by Ace Data Cloud | [GPT Image](https://www.coze.com/store/plugin/7695652131059187765) | [Guide](guides/gpt-image/README.md) / [教程](guides/gpt-image/README_zh-CN.md) | Submitted 2026-10-12; three enabled tools; current approval unknown |
 | Nano Banana by Ace Data Cloud | [Nano Banana](https://www.coze.com/store/plugin/7693585509326815285) | [Guide](guides/nano-banana/README.md) / [教程](guides/nano-banana/README_zh-CN.md) | Older version installed/tested 2026-10-11; description update under review 2026-10-12 |
 
