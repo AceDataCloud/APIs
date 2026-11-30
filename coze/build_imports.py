@@ -184,6 +184,34 @@ def main():
         report[key+'-task']=[{'field':'POST '+uri+'/response/data/items/'+media_field,'kind':'declared_output','reason':'Coze drops undeclared media URLs from dynamic task results.'}]
         (target/f'{key}-task.json').write_text(json.dumps(doc,ensure_ascii=False,indent=2)+'\n')
         (target/f'{key}-task.yaml').write_text(yaml.safe_dump(doc,allow_unicode=True,sort_keys=False,width=100))
+
+    # Seedream records the generation result inside each task record.
+    doc = json.loads((ROOT / 'plugins/seedream.json').read_text())
+    image_responses = doc['paths']['/seedream/images']['post']['responses']
+    result_fields = copy.deepcopy(image_responses['200']['content']['application/json']['schema']['properties'])
+    result_fields['error'] = image_responses['500']['content']['application/json']['schema']['properties']['error']
+    uri = '/seedream/tasks'
+    op = doc['paths'][uri]['post']
+    op['responses'] = {'200': op['responses']['200']}
+    schema = op['responses']['200']['content']['application/json']['schema']
+    for shape in (schema, *schema['oneOf']):
+        fields = shape.get('properties', {})
+        if 'response' in fields:
+            fields['response']['properties'] = copy.deepcopy(result_fields)
+        if 'items' in fields:
+            batch_fields = fields['items']['items']['properties']
+            batch_fields['response']['properties'] = copy.deepcopy(result_fields)
+    doc['paths'] = {uri: doc['paths'][uri]}
+    doc = editor_formats(doc)
+    report['seedream-task'] = [
+        {'kind': 'declared_output', 'reason':
+         'Keep image results and error fields visible inside the original single and batch task response objects.'},
+        {'kind': 'editor_format', 'reason':
+         'Coze Studio imports the 200 response and rejects double format annotations. Task timestamps remain numbers.'},
+    ]
+    (target / 'seedream-task.json').write_text(json.dumps(doc, ensure_ascii=False, indent=2) + '\n')
+    (target / 'seedream-task.yaml').write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False, width=100))
+
     doc=json.loads((ROOT/'plugins/fish.json').read_text())
     voice_doc=copy.deepcopy(doc)
     voice_doc['paths']={'/fish/model':{'get':voice_doc['paths']['/fish/model']['get']}}

@@ -533,6 +533,16 @@
       "reason": "Coze drops undeclared media URLs from dynamic task results."
     }
   ],
+  "seedream-task": [
+    {
+      "kind": "declared_output",
+      "reason": "Keep image results and error fields visible inside the original single and batch task response objects."
+    },
+    {
+      "kind": "editor_format",
+      "reason": "Coze Studio imports the 200 response and rejects double format annotations. Task timestamps remain numbers."
+    }
+  ],
   "fish-voices": [
     {
       "field": "GET /fish/model/response/items",

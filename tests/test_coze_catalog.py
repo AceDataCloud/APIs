@@ -989,6 +989,45 @@ class CozeCatalogTests(unittest.TestCase):
             self.assertEqual({f'/{key}/tasks'}, set(projected['paths']))
             validate_spec(projected)
 
+    def test_seedream_task_editor_preserves_single_batch_and_empty_records(self):
+        import yaml
+
+        projected = json.loads((ROOT / 'imports/seedream-task.json').read_text())
+        self.assertEqual(projected, yaml.safe_load((ROOT / 'imports/seedream-task.yaml').read_text()))
+        validate_spec(projected)
+        route = '/seedream/tasks'
+        self.assertEqual({route}, set(projected['paths']))
+        canonical = self.plugins['seedream']['paths'][route]['post']
+        operation = projected['paths'][route]['post']
+        self.assertEqual('getTaskResults', operation['operationId'])
+        self.assertEqual(canonical['parameters'], operation['parameters'])
+        self.assertEqual(canonical['requestBody'], operation['requestBody'])
+        self.assertIn('401', canonical['responses'])
+        self.assertEqual({'200'}, set(operation['responses']))
+
+        raw_schema = canonical['responses']['200']['content']['application/json']['schema']
+        schema = operation['responses']['200']['content']['application/json']['schema']
+        for fields in (schema['properties'], schema['properties']['items']['items']['properties']):
+            self.assertEqual('number', fields['finished_at']['type'])
+            self.assertNotIn('format', fields['finished_at'])
+            self.assertTrue(fields['response']['additionalProperties'])
+            result = fields['response']['properties']
+            image = result['data']['items']['properties']
+            self.assertTrue({'image_url', 'b64_json', 'size', 'error'} <= set(image))
+            self.assertEqual({'code', 'message'}, set(result['error']['properties']))
+
+        record = {'id': 'example-task', 'type': 'images', 'trace_id': 'example-trace',
+                  'created_at': 10.25, 'request': {'model': 'doubao-seedream-5-0-lite-260128'}}
+        success = {**record, 'finished_at': 12.5,
+                   'response': {'success': True, 'task_id': record['id'],
+                                'data': [{'image_url': 'https://example.com/result.png'}, {'b64_json': 'aQ=='}],
+                                'extra_result_field': True}}
+        failure = {**record, 'finished_at': 11.5,
+                   'response': {'success': False, 'error': {'code': 'example', 'message': 'Example error'}}}
+        for payload in ({}, record, success, failure, {'items': [success, failure], 'count': 2}):
+            OAS30Validator(raw_schema).validate(payload)
+            OAS30Validator(schema).validate(payload)
+
     def test_error_union_accepts_a_real_error_shape(self):
         operation=self.plugins['shorturl']['paths']['/shorturl']['post']
         schema=operation['responses']['401']['content']['application/json']['schema']

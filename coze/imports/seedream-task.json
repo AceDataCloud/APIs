@@ -1,0 +1,1056 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Seedream",
+    "version": "2.0.0",
+    "description": "Generate images, edit references and use supported layer or transparency options with Seedream. Choose model-specific settings and retrieve completed tasks. Bind your own Ace Data Cloud credential privately as Bearer YOUR_API_TOKEN in Authorization. Usage is billed to your account. Never place a token in chat or shared examples. Start: https://platform.acedata.cloud/services/a0a296f0-22de-422b-943d-1c623a73b8dd?from=coze&utm_source=coze&utm_medium=referral&utm_campaign=evergreen"
+  },
+  "servers": [
+    {
+      "url": "https://api.acedata.cloud"
+    }
+  ],
+  "paths": {
+    "/seedream/tasks": {
+      "post": {
+        "summary": "Seedream Image Generation Task Query API",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "type",
+                        "created_at",
+                        "trace_id",
+                        "request"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "Task ID."
+                        },
+                        "type": {
+                          "type": "string",
+                          "description": "Task type."
+                        },
+                        "api_id": {
+                          "type": "string",
+                          "description": "API Identifier."
+                        },
+                        "elapsed": {
+                          "type": "number",
+                          "minimum": 0,
+                          "nullable": true,
+                          "description": "Processing duration (seconds)."
+                        },
+                        "request": {
+                          "type": "object",
+                          "description": "Create the request body recorded for the API operation of this task; the fields depend on the specific operation and action.",
+                          "additionalProperties": true
+                        },
+                        "user_id": {
+                          "type": "string",
+                          "description": "The account to which the task belongs."
+                        },
+                        "response": {
+                          "type": "object",
+                          "description": "Create the final response recorded for the API operation of this task; the fields follow the structure of successful or error responses in the operation documentation.",
+                          "additionalProperties": true,
+                          "properties": {
+                            "data": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "description": "The layer names identified by the model."
+                                  },
+                                  "size": {
+                                    "type": "string",
+                                    "description": "The actual width and height of the output image, in the format <width>x<height>."
+                                  },
+                                  "error": {
+                                    "type": "object",
+                                    "properties": {
+                                      "code": {
+                                        "type": "string"
+                                      },
+                                      "message": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "description": "The error when a single output fails in the Lite group image; other successful outputs will still be retained."
+                                  },
+                                  "prompt": {
+                                    "type": "string",
+                                    "description": "Prompt words used for generation"
+                                  },
+                                  "z_index": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "description": "Layer stacking order; the base map is 0, and the larger the value, the higher it is."
+                                  },
+                                  "b64_json": {
+                                    "type": "string",
+                                    "description": "Base64 image returned when response_format=b64_json."
+                                  },
+                                  "image_url": {
+                                    "type": "string",
+                                    "description": "URL of the cover or preview image"
+                                  },
+                                  "description": {
+                                    "type": "string",
+                                    "description": "Description of the content of the layers generated by the model."
+                                  },
+                                  "bounding_box": {
+                                    "type": "object",
+                                    "properties": {
+                                      "absolute": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "integer"
+                                        },
+                                        "maxItems": 4,
+                                        "minItems": 4
+                                      },
+                                      "normalized": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "integer",
+                                          "maximum": 1000,
+                                          "minimum": 0
+                                        },
+                                        "maxItems": 4,
+                                        "minItems": 4
+                                      }
+                                    },
+                                    "description": "The absolute pixel coordinates of the layer in the base map and the normalized coordinates."
+                                  },
+                                  "output_format": {
+                                    "enum": [
+                                      "jpeg",
+                                      "png"
+                                    ],
+                                    "type": "string",
+                                    "description": "The output image format. The split layers are always in PNG."
+                                  }
+                                }
+                              },
+                              "description": "List of output images generated or edited based on the prompt words."
+                            },
+                            "tools": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "enum": [
+                                      "web_search"
+                                    ],
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "description": "The list of tools actually called in this request."
+                            },
+                            "usage": {
+                              "type": "object",
+                              "properties": {
+                                "tool_usage": {
+                                  "type": "object",
+                                  "properties": {
+                                    "web_search": {
+                                      "type": "integer",
+                                      "minimum": 0
+                                    }
+                                  }
+                                },
+                                "input_images": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "total_tokens": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "output_tokens": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "generated_images": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                }
+                              },
+                              "description": "The final credit amount for this request only counts the successfully generated images in generated_images."
+                            },
+                            "success": {
+                              "type": "boolean",
+                              "description": "A boolean flag indicating whether this request was successful."
+                            },
+                            "task_id": {
+                              "type": "string",
+                              "description": "The task ID for this request."
+                            },
+                            "trace_id": {
+                              "type": "string",
+                              "description": "The tracking ID for this request."
+                            },
+                            "error": {
+                              "type": "object",
+                              "properties": {
+                                "code": {
+                                  "type": "string",
+                                  "description": "Response error code."
+                                },
+                                "message": {
+                                  "type": "string",
+                                  "description": "Error message of the response."
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "trace_id": {
+                          "type": "string",
+                          "description": "Request tracking ID."
+                        },
+                        "created_at": {
+                          "type": "number",
+                          "description": "Task creation time, Unix timestamp (seconds)."
+                        },
+                        "started_at": {
+                          "type": "number",
+                          "description": "Process start time, Unix timestamp (seconds)."
+                        },
+                        "finished_at": {
+                          "type": "number",
+                          "nullable": true,
+                          "description": "Processing completion time, Unix timestamp (seconds)."
+                        },
+                        "actor_user_id": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "The account for executing the authorization request."
+                        },
+                        "credential_id": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Credentials used to start tasks."
+                        },
+                        "application_id": {
+                          "type": "string",
+                          "description": "Application for billing."
+                        },
+                        "authorization_id": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Authorization used when starting the task."
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "items",
+                        "count"
+                      ],
+                      "properties": {
+                        "count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Total number of matching tasks."
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "type",
+                              "created_at",
+                              "trace_id",
+                              "request"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "description": "Task ID."
+                              },
+                              "type": {
+                                "type": "string",
+                                "description": "Task type."
+                              },
+                              "api_id": {
+                                "type": "string",
+                                "description": "API Identifier."
+                              },
+                              "elapsed": {
+                                "type": "number",
+                                "minimum": 0,
+                                "nullable": true,
+                                "description": "Processing duration (seconds)."
+                              },
+                              "request": {
+                                "type": "object",
+                                "description": "Create the request body recorded for the API operation of this task; the fields depend on the specific operation and action.",
+                                "additionalProperties": true
+                              },
+                              "user_id": {
+                                "type": "string",
+                                "description": "The account to which the task belongs."
+                              },
+                              "response": {
+                                "type": "object",
+                                "description": "Create the final response recorded for the API operation of this task; the fields follow the structure of successful or error responses in the operation documentation.",
+                                "additionalProperties": true,
+                                "properties": {
+                                  "data": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "name": {
+                                          "type": "string",
+                                          "description": "The layer names identified by the model."
+                                        },
+                                        "size": {
+                                          "type": "string",
+                                          "description": "The actual width and height of the output image, in the format <width>x<height>."
+                                        },
+                                        "error": {
+                                          "type": "object",
+                                          "properties": {
+                                            "code": {
+                                              "type": "string"
+                                            },
+                                            "message": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "description": "The error when a single output fails in the Lite group image; other successful outputs will still be retained."
+                                        },
+                                        "prompt": {
+                                          "type": "string",
+                                          "description": "Prompt words used for generation"
+                                        },
+                                        "z_index": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "description": "Layer stacking order; the base map is 0, and the larger the value, the higher it is."
+                                        },
+                                        "b64_json": {
+                                          "type": "string",
+                                          "description": "Base64 image returned when response_format=b64_json."
+                                        },
+                                        "image_url": {
+                                          "type": "string",
+                                          "description": "URL of the cover or preview image"
+                                        },
+                                        "description": {
+                                          "type": "string",
+                                          "description": "Description of the content of the layers generated by the model."
+                                        },
+                                        "bounding_box": {
+                                          "type": "object",
+                                          "properties": {
+                                            "absolute": {
+                                              "type": "array",
+                                              "items": {
+                                                "type": "integer"
+                                              },
+                                              "maxItems": 4,
+                                              "minItems": 4
+                                            },
+                                            "normalized": {
+                                              "type": "array",
+                                              "items": {
+                                                "type": "integer",
+                                                "maximum": 1000,
+                                                "minimum": 0
+                                              },
+                                              "maxItems": 4,
+                                              "minItems": 4
+                                            }
+                                          },
+                                          "description": "The absolute pixel coordinates of the layer in the base map and the normalized coordinates."
+                                        },
+                                        "output_format": {
+                                          "enum": [
+                                            "jpeg",
+                                            "png"
+                                          ],
+                                          "type": "string",
+                                          "description": "The output image format. The split layers are always in PNG."
+                                        }
+                                      }
+                                    },
+                                    "description": "List of output images generated or edited based on the prompt words."
+                                  },
+                                  "tools": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "enum": [
+                                            "web_search"
+                                          ],
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "description": "The list of tools actually called in this request."
+                                  },
+                                  "usage": {
+                                    "type": "object",
+                                    "properties": {
+                                      "tool_usage": {
+                                        "type": "object",
+                                        "properties": {
+                                          "web_search": {
+                                            "type": "integer",
+                                            "minimum": 0
+                                          }
+                                        }
+                                      },
+                                      "input_images": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                      },
+                                      "total_tokens": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                      },
+                                      "output_tokens": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                      },
+                                      "generated_images": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                      }
+                                    },
+                                    "description": "The final credit amount for this request only counts the successfully generated images in generated_images."
+                                  },
+                                  "success": {
+                                    "type": "boolean",
+                                    "description": "A boolean flag indicating whether this request was successful."
+                                  },
+                                  "task_id": {
+                                    "type": "string",
+                                    "description": "The task ID for this request."
+                                  },
+                                  "trace_id": {
+                                    "type": "string",
+                                    "description": "The tracking ID for this request."
+                                  },
+                                  "error": {
+                                    "type": "object",
+                                    "properties": {
+                                      "code": {
+                                        "type": "string",
+                                        "description": "Response error code."
+                                      },
+                                      "message": {
+                                        "type": "string",
+                                        "description": "Error message of the response."
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "trace_id": {
+                                "type": "string",
+                                "description": "Request tracking ID."
+                              },
+                              "created_at": {
+                                "type": "number",
+                                "description": "Task creation time, Unix timestamp (seconds)."
+                              },
+                              "started_at": {
+                                "type": "number",
+                                "description": "Process start time, Unix timestamp (seconds)."
+                              },
+                              "finished_at": {
+                                "type": "number",
+                                "nullable": true,
+                                "description": "Processing completion time, Unix timestamp (seconds)."
+                              },
+                              "actor_user_id": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The account for executing the authorization request."
+                              },
+                              "credential_id": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Credentials used to start tasks."
+                              },
+                              "application_id": {
+                                "type": "string",
+                                "description": "Application for billing."
+                              },
+                              "authorization_id": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Authorization used when starting the task."
+                              }
+                            }
+                          },
+                          "description": "Matching task list."
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "description": "Return when the requested task does not exist.",
+                      "additionalProperties": false
+                    }
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Task ID."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Task type."
+                    },
+                    "api_id": {
+                      "type": "string",
+                      "description": "API Identifier."
+                    },
+                    "elapsed": {
+                      "type": "number",
+                      "minimum": 0,
+                      "nullable": true,
+                      "description": "Processing duration (seconds)."
+                    },
+                    "request": {
+                      "type": "object",
+                      "description": "Create the request body recorded for the API operation of this task; the fields depend on the specific operation and action.",
+                      "additionalProperties": true
+                    },
+                    "user_id": {
+                      "type": "string",
+                      "description": "The account to which the task belongs."
+                    },
+                    "response": {
+                      "type": "object",
+                      "description": "Create the final response recorded for the API operation of this task; the fields follow the structure of successful or error responses in the operation documentation.",
+                      "additionalProperties": true,
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "description": "The layer names identified by the model."
+                              },
+                              "size": {
+                                "type": "string",
+                                "description": "The actual width and height of the output image, in the format <width>x<height>."
+                              },
+                              "error": {
+                                "type": "object",
+                                "properties": {
+                                  "code": {
+                                    "type": "string"
+                                  },
+                                  "message": {
+                                    "type": "string"
+                                  }
+                                },
+                                "description": "The error when a single output fails in the Lite group image; other successful outputs will still be retained."
+                              },
+                              "prompt": {
+                                "type": "string",
+                                "description": "Prompt words used for generation"
+                              },
+                              "z_index": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "Layer stacking order; the base map is 0, and the larger the value, the higher it is."
+                              },
+                              "b64_json": {
+                                "type": "string",
+                                "description": "Base64 image returned when response_format=b64_json."
+                              },
+                              "image_url": {
+                                "type": "string",
+                                "description": "URL of the cover or preview image"
+                              },
+                              "description": {
+                                "type": "string",
+                                "description": "Description of the content of the layers generated by the model."
+                              },
+                              "bounding_box": {
+                                "type": "object",
+                                "properties": {
+                                  "absolute": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "integer"
+                                    },
+                                    "maxItems": 4,
+                                    "minItems": 4
+                                  },
+                                  "normalized": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "integer",
+                                      "maximum": 1000,
+                                      "minimum": 0
+                                    },
+                                    "maxItems": 4,
+                                    "minItems": 4
+                                  }
+                                },
+                                "description": "The absolute pixel coordinates of the layer in the base map and the normalized coordinates."
+                              },
+                              "output_format": {
+                                "enum": [
+                                  "jpeg",
+                                  "png"
+                                ],
+                                "type": "string",
+                                "description": "The output image format. The split layers are always in PNG."
+                              }
+                            }
+                          },
+                          "description": "List of output images generated or edited based on the prompt words."
+                        },
+                        "tools": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "enum": [
+                                  "web_search"
+                                ],
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "description": "The list of tools actually called in this request."
+                        },
+                        "usage": {
+                          "type": "object",
+                          "properties": {
+                            "tool_usage": {
+                              "type": "object",
+                              "properties": {
+                                "web_search": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                }
+                              }
+                            },
+                            "input_images": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "total_tokens": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "output_tokens": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "generated_images": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "description": "The final credit amount for this request only counts the successfully generated images in generated_images."
+                        },
+                        "success": {
+                          "type": "boolean",
+                          "description": "A boolean flag indicating whether this request was successful."
+                        },
+                        "task_id": {
+                          "type": "string",
+                          "description": "The task ID for this request."
+                        },
+                        "trace_id": {
+                          "type": "string",
+                          "description": "The tracking ID for this request."
+                        },
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "description": "Response error code."
+                            },
+                            "message": {
+                              "type": "string",
+                              "description": "Error message of the response."
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "description": "Request tracking ID."
+                    },
+                    "created_at": {
+                      "type": "number",
+                      "description": "Task creation time, Unix timestamp (seconds)."
+                    },
+                    "started_at": {
+                      "type": "number",
+                      "description": "Process start time, Unix timestamp (seconds)."
+                    },
+                    "finished_at": {
+                      "type": "number",
+                      "nullable": true,
+                      "description": "Processing completion time, Unix timestamp (seconds)."
+                    },
+                    "actor_user_id": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "The account for executing the authorization request."
+                    },
+                    "credential_id": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Credentials used to start tasks."
+                    },
+                    "application_id": {
+                      "type": "string",
+                      "description": "Application for billing."
+                    },
+                    "authorization_id": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Authorization used when starting the task."
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Total number of matching tasks."
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "type",
+                          "created_at",
+                          "trace_id",
+                          "request"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "Task ID."
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "Task type."
+                          },
+                          "api_id": {
+                            "type": "string",
+                            "description": "API Identifier."
+                          },
+                          "elapsed": {
+                            "type": "number",
+                            "minimum": 0,
+                            "nullable": true,
+                            "description": "Processing duration (seconds)."
+                          },
+                          "request": {
+                            "type": "object",
+                            "description": "Create the request body recorded for the API operation of this task; the fields depend on the specific operation and action.",
+                            "additionalProperties": true
+                          },
+                          "user_id": {
+                            "type": "string",
+                            "description": "The account to which the task belongs."
+                          },
+                          "response": {
+                            "type": "object",
+                            "description": "Create the final response recorded for the API operation of this task; the fields follow the structure of successful or error responses in the operation documentation.",
+                            "additionalProperties": true,
+                            "properties": {
+                              "data": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "description": "The layer names identified by the model."
+                                    },
+                                    "size": {
+                                      "type": "string",
+                                      "description": "The actual width and height of the output image, in the format <width>x<height>."
+                                    },
+                                    "error": {
+                                      "type": "object",
+                                      "properties": {
+                                        "code": {
+                                          "type": "string"
+                                        },
+                                        "message": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "description": "The error when a single output fails in the Lite group image; other successful outputs will still be retained."
+                                    },
+                                    "prompt": {
+                                      "type": "string",
+                                      "description": "Prompt words used for generation"
+                                    },
+                                    "z_index": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "description": "Layer stacking order; the base map is 0, and the larger the value, the higher it is."
+                                    },
+                                    "b64_json": {
+                                      "type": "string",
+                                      "description": "Base64 image returned when response_format=b64_json."
+                                    },
+                                    "image_url": {
+                                      "type": "string",
+                                      "description": "URL of the cover or preview image"
+                                    },
+                                    "description": {
+                                      "type": "string",
+                                      "description": "Description of the content of the layers generated by the model."
+                                    },
+                                    "bounding_box": {
+                                      "type": "object",
+                                      "properties": {
+                                        "absolute": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "integer"
+                                          },
+                                          "maxItems": 4,
+                                          "minItems": 4
+                                        },
+                                        "normalized": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "integer",
+                                            "maximum": 1000,
+                                            "minimum": 0
+                                          },
+                                          "maxItems": 4,
+                                          "minItems": 4
+                                        }
+                                      },
+                                      "description": "The absolute pixel coordinates of the layer in the base map and the normalized coordinates."
+                                    },
+                                    "output_format": {
+                                      "enum": [
+                                        "jpeg",
+                                        "png"
+                                      ],
+                                      "type": "string",
+                                      "description": "The output image format. The split layers are always in PNG."
+                                    }
+                                  }
+                                },
+                                "description": "List of output images generated or edited based on the prompt words."
+                              },
+                              "tools": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "type": {
+                                      "enum": [
+                                        "web_search"
+                                      ],
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "description": "The list of tools actually called in this request."
+                              },
+                              "usage": {
+                                "type": "object",
+                                "properties": {
+                                  "tool_usage": {
+                                    "type": "object",
+                                    "properties": {
+                                      "web_search": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                      }
+                                    }
+                                  },
+                                  "input_images": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "total_tokens": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "output_tokens": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "generated_images": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  }
+                                },
+                                "description": "The final credit amount for this request only counts the successfully generated images in generated_images."
+                              },
+                              "success": {
+                                "type": "boolean",
+                                "description": "A boolean flag indicating whether this request was successful."
+                              },
+                              "task_id": {
+                                "type": "string",
+                                "description": "The task ID for this request."
+                              },
+                              "trace_id": {
+                                "type": "string",
+                                "description": "The tracking ID for this request."
+                              },
+                              "error": {
+                                "type": "object",
+                                "properties": {
+                                  "code": {
+                                    "type": "string",
+                                    "description": "Response error code."
+                                  },
+                                  "message": {
+                                    "type": "string",
+                                    "description": "Error message of the response."
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "trace_id": {
+                            "type": "string",
+                            "description": "Request tracking ID."
+                          },
+                          "created_at": {
+                            "type": "number",
+                            "description": "Task creation time, Unix timestamp (seconds)."
+                          },
+                          "started_at": {
+                            "type": "number",
+                            "description": "Process start time, Unix timestamp (seconds)."
+                          },
+                          "finished_at": {
+                            "type": "number",
+                            "nullable": true,
+                            "description": "Processing completion time, Unix timestamp (seconds)."
+                          },
+                          "actor_user_id": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "The account for executing the authorization request."
+                          },
+                          "credential_id": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "Credentials used to start tasks."
+                          },
+                          "application_id": {
+                            "type": "string",
+                            "description": "Application for billing."
+                          },
+                          "authorization_id": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "Authorization used when starting the task."
+                          }
+                        }
+                      },
+                      "description": "Matching task list."
+                    }
+                  }
+                }
+              }
+            },
+            "description": "Operation executed successfully."
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "accept",
+            "schema": {
+              "enum": [
+                "application/json"
+              ],
+              "type": "string"
+            },
+            "required": false,
+            "description": "Specify the response format returned by the server."
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "description": "Bind your own Ace Data Cloud credential privately as Bearer YOUR_API_TOKEN in Authorization. Usage is billed to your account. Never place a token in chat or shared examples.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "operationId": "getTaskResults",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Seedream task ID."
+                  },
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "List of IDs for multiple Seedream tasks."
+                  },
+                  "action": {
+                    "enum": [
+                      "retrieve",
+                      "retrieve_batch"
+                    ],
+                    "type": "string",
+                    "default": "retrieve",
+                    "description": "Operation type. Use `retrieve` to get a single task, and use `retrieve_batch` to batch retrieve multiple tasks."
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "description": "Seedream Image Generation Task Query API Full input requirements: https://platform.acedata.cloud/documents/seedream-tasks A non-null response can be a progress snapshot. Require terminal success and a non-empty primary media URL or content, not just a cover image or an empty data array.",
+        "externalDocs": {
+          "url": "https://platform.acedata.cloud/documents/seedream-tasks"
+        }
+      }
+    }
+  }
+}
