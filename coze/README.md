@@ -182,7 +182,7 @@ and usage guidance all count.
 | Web Extractor | 5 | 3 | [Contract](plugins/webextrator.yaml) |
 | Producer | 18 | 6 | [Contract](plugins/producer.yaml) |
 | Nano Banana | 4 | 2 | [Contract](plugins/nano-banana.yaml) |
-| Wan | 8 | 2 | [Contract](plugins/wan.yaml) |
+| Wan | 8 | 2 | [Contract](plugins/wan.yaml) · [Editor import](imports/wan.yaml) |
 | Suno | 42 | 18 | [Contract](plugins/suno.yaml) |
 | HappyHorse | 7 | 2 | [Contract](plugins/happyhorse.yaml) |
 | Kling | 15 | 7 | [Contract](plugins/kling.yaml) |

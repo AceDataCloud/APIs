@@ -403,6 +403,53 @@ class CozeCatalogTests(unittest.TestCase):
         self.assertEqual({'id', 'ids', 'action'}, set(tasks['properties']))
         self.assertEqual(['retrieve', 'retrieve_batch'], tasks['properties']['action']['enum'])
 
+    def test_wan_editor_import_retains_generation_and_task_wire_fields(self):
+        import yaml
+
+        document = json.loads((ROOT / 'imports/wan.json').read_text())
+        canonical = self.plugins['wan']
+        self.assertEqual(document, yaml.safe_load((ROOT / 'imports/wan.yaml').read_text()))
+        validate_spec(document)
+        self.assertEqual(canonical['servers'], document['servers'])
+        self.assertEqual(canonical['paths'].keys(), document['paths'].keys())
+        for route, methods in document['paths'].items():
+            self.assertEqual({'post'}, set(methods))
+            original = canonical['paths'][route]['post']
+            operation = methods['post']
+            for key in ('operationId', 'summary', 'description', 'parameters'):
+                self.assertEqual(original[key], operation[key])
+            self.assertIn('401', original['responses'])
+            self.assertEqual({'200'}, set(operation['responses']))
+
+        create = document['paths']['/wan/videos']['post']
+        public_create = canonical['paths']['/wan/videos']['post']
+        create_body = create['requestBody']['content']['application/json']['schema']
+        public_body = public_create['requestBody']['content']['application/json']['schema']
+        self.assertEqual(public_body['required'], create_body['required'])
+        self.assertEqual(public_body['properties'].keys(), create_body['properties'].keys())
+        self.assertEqual(public_body['properties']['model'], create_body['properties']['model'])
+        self.assertEqual({'type': 'string'}, create_body['properties']['reference_video_urls']['items'])
+        self.assertEqual('uri', public_body['properties']['reference_video_urls']['items']['format'])
+        self.assertEqual(public_create['responses']['200'], create['responses']['200'])
+
+        task = document['paths']['/wan/tasks']['post']
+        public_task = canonical['paths']['/wan/tasks']['post']
+        self.assertEqual(public_task['requestBody'], task['requestBody'])
+        result = task['responses']['200']['content']['application/json']['schema']
+        public_result = public_task['responses']['200']['content']['application/json']['schema']
+        single = {'id': 'example-task', 'type': 'wan', 'trace_id': 'example-trace',
+                  'created_at': 10.25, 'finished_at': 12.5,
+                  'request': {'model': 'wan2.6-t2v'},
+                  'response': {'success': True, 'state': 'completed',
+                               'video_url': 'https://example.com/result.mp4'}}
+        for payload in (single, {'items': [single], 'count': 1}):
+            OAS30Validator(public_result).validate(payload)
+            OAS30Validator(result).validate(payload)
+        for fields in (result['properties'], result['properties']['items']['items']['properties']):
+            self.assertEqual('number', fields['finished_at']['type'])
+            self.assertNotIn('format', fields['finished_at'])
+            self.assertTrue(fields['response']['additionalProperties'])
+
     def test_suno_action_scope_guidance_survives_projection(self):
         projected = json.loads((ROOT / 'imports/suno.json').read_text())
         for document in (self.plugins['suno'], projected):

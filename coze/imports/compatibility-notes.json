@@ -640,6 +640,16 @@
       "reason": "Remove only numeric format annotations rejected by the official Studio parameter mapper; retain number/integer types, values and media fields."
     }
   ],
+  "wan": [
+    {
+      "kind": "single_response_status",
+      "reason": "Coze Studio imports only the 200 response. The full API contract declares the error statuses."
+    },
+    {
+      "kind": "editor_format",
+      "reason": "Remove the URI and numeric format annotations rejected by Coze Studio. URL strings and number fields retain their wire types."
+    }
+  ],
   "acemusic": [
     {
       "field": "POST /acemusic/tasks/response/response/data",
