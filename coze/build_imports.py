@@ -378,6 +378,23 @@ def main():
             'Remove only numeric format annotations rejected by the official Studio parameter mapper; retain number/integer types, values and media fields.'})
         (target/f'{key}.json').write_text(json.dumps(doc,ensure_ascii=False,indent=2)+'\n')
         (target/f'{key}.yaml').write_text(yaml.safe_dump(doc,allow_unicode=True,sort_keys=False,width=100))
+
+    # Studio accepts only the 200 response and treats formats as editor hints.
+    key = 'wan'
+    doc = json.loads((ROOT / 'plugins/wan.json').read_text())
+    for methods in doc['paths'].values():
+        for operation in methods.values():
+            operation['responses'] = {'200': operation['responses']['200']}
+    doc = editor_formats(doc, plain_urls=True)
+    report[key] = [
+        {'kind': 'single_response_status', 'reason':
+         'Coze Studio imports only the 200 response. The full API contract declares the error statuses.'},
+        {'kind': 'editor_format', 'reason':
+         'Remove the URI and numeric format annotations rejected by Coze Studio. URL strings and number fields retain their wire types.'},
+    ]
+    (target / 'wan.json').write_text(json.dumps(doc, ensure_ascii=False, indent=2) + '\n')
+    (target / 'wan.yaml').write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False, width=100))
+
     # ACE Music declares conditional request contracts. Coze edits individual
     # fields, while the API validates each selected action against the full schema.
     key = 'acemusic'

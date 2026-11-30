@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -51,6 +52,17 @@ func fieldPaths(params []*common.APIParameter, prefix string) []string {
 	}
 	return paths
 }
+
+func hasFields(params []*common.APIParameter, fields ...string) bool {
+	paths := fieldPaths(params, "")
+	for _, field := range fields {
+		if !slices.Contains(paths, field) {
+			return false
+		}
+	}
+	return true
+}
+
 func assert(row *Result, key string, ok bool, detail string) {
 	if ok {
 		row.Checks[key] = "PASS: " + detail
@@ -128,7 +140,16 @@ func main() {
 				}
 				assert(&row, op.OperationID+"_reference_mapping", bindingOK, "official mapper preserves private variable name; no credential value stored")
 				auth.Schema.Value.Extensions = nil
-				if op.OperationID == "getTaskResults" && resperr == nil {
+				if service == "wan" && reqerr == nil && resperr == nil {
+					if op.OperationID == "getTaskResults" {
+						assert(&row, "wan_task_input", hasFields(req, "action", "id", "ids[]"), "both original task lookups")
+						assert(&row, "wan_task_output", hasFields(resp, "id", "finished_at", "response", "count", "items[].id", "items[].finished_at", "items[].response"), "single and batch task metadata with original response objects")
+					} else {
+						assert(&row, "wan_video_input", hasFields(req, "model", "action", "prompt", "async", "media[].type", "media[].url", "reference_video_urls[]"), "model, text and reference inputs")
+						assert(&row, "wan_video_output", hasFields(resp, "task_id", "state", "success", "video_url"), "async task ID and direct result wire fields")
+					}
+				}
+				if service != "wan" && op.OperationID == "getTaskResults" && resperr == nil {
 					paths := fieldPaths(resp, "")
 					joined := "|" + strings.Join(paths, "|") + "|"
 					media := "response.data[].video_url"
@@ -163,6 +184,8 @@ func main() {
 						body = map[string]interface{}{"model": "happyhorse-1.1-t2v", "action": "generate", "prompt": "Schema fixture only.", "async": true}
 					case "nano-banana":
 						body = map[string]interface{}{"model": "nano-banana-2", "action": "generate", "prompt": "Schema fixture only.", "async": true}
+					case "wan":
+						body = map[string]interface{}{"model": "wan2.6-t2v", "action": "text2video", "prompt": "Schema fixture only.", "async": true}
 					}
 				}
 				router, err := legacy.NewRouter(doc)
@@ -185,11 +208,21 @@ func main() {
 				}
 				assert(&row, op.OperationID+"_missing_auth_rejected", validate(false, body) != nil, "no-key request rejected by required-header validation; no API request")
 				assert(&row, op.OperationID+"_schema_request_accepted", validate(true, body) == nil, "invalid public marker used only in memory, not sent")
+				if service == "wan" && op.OperationID == "getTaskResults" {
+					batch := map[string]interface{}{"action": "retrieve_batch", "ids": []string{"OWNED_TASK_ID_1", "OWNED_TASK_ID_2"}}
+					assert(&row, "wan_batch_request_accepted", validate(true, batch) == nil, "original task IDs are accepted as an array")
+				}
+				if service == "wan" && op.OperationID == "generateVideo" {
+					reference := map[string]interface{}{"model": "wan2.6-r2v", "prompt": "Schema fixture only.", "reference_video_urls": []string{"https://example.com/reference.mp4"}, "async": true}
+					assert(&row, "wan_reference_request_accepted", validate(true, reference) == nil, "reference-video URLs retain the array-of-strings wire representation")
+				}
 			}
 		}
 		sort.Strings(row.Tools)
 		if service == "acemusic" {
 			assert(&row, "three_tools", strings.Join(row.Tools, ",") == "generateLyrics,generateMusic,getTaskResults", "three ACE Music HTTP tools")
+		} else if service == "wan" {
+			assert(&row, "two_tools", slices.Equal(row.Tools, []string{"generateVideo", "getTaskResults"}), "exact Wan generation and task tools")
 		} else {
 			assert(&row, "two_tools", len(row.Tools) == 2, "exact two-tool import")
 		}

@@ -18,10 +18,13 @@ COZE = HERE.parents[1]
 
 
 def main():
+    default_services = ('seedance', 'happyhorse', 'nano-banana', 'acemusic')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--archive', type=Path, required=True,
                         help='Official coze-studio source tarball at the manifest SHA.')
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--service', choices=(*default_services, 'wan'),
+                        help='Verify one service instead of the default batch.')
     parser.add_argument('--go', default='go', help='Go 1.24 executable or auto-toolchain entry point.')
     parser.add_argument('--goproxy', help='Optional Go module proxy for dependency downloads.')
     parser.add_argument('--intel-link-workaround', action='store_true',
@@ -60,8 +63,9 @@ def main():
         # replaces HTTP transport and never sends fixtures to a service.
         subprocess.run([args.go, 'mod', 'download'], cwd=work, env=env, check=True)
         env['GOPROXY'] = 'off'
+        services = (args.service,) if args.service else default_services
         files = [str(COZE / 'imports' / f'{service}.{extension}')
-                 for service in ('seedance', 'happyhorse', 'nano-banana', 'acemusic')
+                 for service in services
                  for extension in ('json', 'yaml')]
         cmd = [args.go, 'run', '-mod=readonly']
         if args.intel_link_workaround:
