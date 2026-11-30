@@ -131,6 +131,16 @@ def pointer(doc, ref):
     return cur
 
 
+def english_localized_text(value):
+    """Select English from serialized locale dictionaries in the public snapshot."""
+    if not isinstance(value, str) or not value.startswith("{'zh-cn':"):
+        return value
+    try:
+        return ast.literal_eval(value).get('en', value)
+    except (ValueError, SyntaxError):
+        return value
+
+
 def resolve(value, doc, stack=()):
     if isinstance(value,list): return [resolve(v,doc,stack) for v in value]
     if not isinstance(value,dict): return value
@@ -140,9 +150,8 @@ def resolve(value, doc, stack=()):
         base=copy.deepcopy(pointer(doc,ref));base.update({k:v for k,v in value.items() if k!='$ref'})
         return resolve(base,doc,stack+(ref,))
     result={k:resolve(v,doc,stack) for k,v in value.items() if k not in ['$schema','examples','example','prefixItems'] and not (k == 'rank' and isinstance(v,(int,float)))}
-    if isinstance(result.get('description'),str) and result['description'].startswith("{'zh-cn':"):
-        try:result['description']=ast.literal_eval(result['description']).get('en',result['description'])
-        except (ValueError,SyntaxError):pass
+    if 'description' in result:
+        result['description'] = english_localized_text(result['description'])
     # Many public error variants differ only by examples. After examples are
     # removed, keep a single equivalent branch so oneOf still accepts errors.
     for kind in ['oneOf','anyOf']:
@@ -245,7 +254,11 @@ def build_operation(a,path,method,source):
     op['operationId']=tool_name(path,method)
     if method=='post' and path in {'/seedream/images','/flux/images','/serp/google','/shorturl'}:
         op['operationId']={'/seedream/images':'generateImage','/flux/images':'generateImage','/serp/google':'searchGoogle','/shorturl':'createShortLink'}[path]
-    op['summary']=(op.get('summary') or a['path']).split('\n')[0][:160]
+    summary = english_localized_text(op.get('summary')) or a['path']
+    if path == '/wan/tasks':
+        # The task schema exposes single and batch retrieval.
+        summary = 'Retrieve one asynchronous Wan video task or multiple tasks in a batch.'
+    op['summary'] = summary.split('\n')[0][:160]
     detail=(op.get('description') or op['summary']).strip()
     op['description']=detail[:1000]+' Full input requirements: '+a['document_url']
     if path=='/maestro/tasks':
