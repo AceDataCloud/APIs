@@ -227,7 +227,7 @@ For async actions, `async=false` does not make them synchronous. Poll `POST /sun
 - For new-track commits, optional `name`, nonnegative `gain` (default 1), and non-overlapping `start_beats` / `end_beats` control placement. Defaults use the source clip's start and the candidate's actual duration. Replacement commits target the original track containing the unique source clip and must omit `start_beats` and `end_beats`.
 - Rendering accepts `lyrics` (default `[Instrumental]`), `tags`, and an optional beat range. Without a range it uses the earliest and latest audible clips; muted clips are excluded and solo tracks take precedence. An empty or inaudible project cannot be rendered.
 
-The generation model enums are `chirp-v3-5`, `chirp-v4`, `chirp-v4-5`, `chirp-v4-5-plus`, `chirp-v5`, `chirp-v5-5`, `chirp-v6`, `chirp-v6-wild`, and `chirp-v6-mini`. Passing validation does not guarantee that the model supports the selected operation; check the terminal task result. There is no automatic model substitution.
+The supported generation models are `chirp-v6`, `chirp-v6-wild`, and `chirp-v6-mini`. Passing validation does not guarantee that the model supports the selected operation; check the terminal task result. There is no automatic model substitution.
 
 ### Beta limitations and recovery
 

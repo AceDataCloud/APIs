@@ -423,38 +423,26 @@ paths:
                   default: true
                 lyric:
                   type: string
-                  description: Lyrics for generating music under custom mode (`custom` is `true`). `chirp-v3-5`
-                    and `chirp-v4` have a maximum of 3000 characters; `chirp-v4-5` and above (including
-                    `chirp-v5`, `chirp-v5-5`) have a maximum of 5000 characters. For replace_section,
-                    supply only the local new lyrics for the selected interval, not the entire song. Prefer
-                    the same local lyrics in prompt; full-song output does not require full-song lyric
-                    input.
+                  description: Lyrics for custom generation, up to 5000 characters. For replace_section,
+                    provide the new lyrics for the selected interval and repeat them in prompt.
                 model:
                   enum:
                   - chirp-v6
                   - chirp-v6-wild
                   - chirp-v6-mini
-                  - chirp-v5-5
-                  - chirp-v5
-                  - chirp-v4-5-plus
-                  - chirp-v4-5
-                  - chirp-v4
-                  - chirp-v3-5
-                  - chirp-v3-0
                   type: string
-                  description: The model used for generating music has a default value of `chirp-v4`.
+                  description: Suno song generation model. Defaults to chirp-v6. Omit for remastering.
+                  default: chirp-v6
                 sound:
                   type: string
                   description: The sound effect description to be generated, required when `action` is
                     `sounds`.
                 style:
                   type: string
-                  description: Music style description. `chirp-v3-5` and `chirp-v4` up to 200 characters;
-                    `chirp-v4-5` and above (including `chirp-v5`, `chirp-v5-5`) up to 1000 characters.
+                  description: Music style description, up to 1000 characters.
                 title:
                   type: string
-                  description: Music Title (Custom Mode). `chirp-v3-5` and `chirp-v4` up to 80 characters;
-                    `chirp-v4-5` and above (including `chirp-v5`, `chirp-v5-5`) up to 100 characters.
+                  description: Custom song title, up to 100 characters.
                 action:
                   enum:
                   - generate
@@ -632,10 +620,7 @@ paths:
                   - f
                   - m
                   type: string
-                  description: Voice gender preference, selectable values are `'m'` (male voice) or `'f'`
-                    (female voice). Models `chirp-v4-5` and above are effective; this parameter is a preference
-                    item that can increase the probability of the target gender, but it does not guarantee
-                    strict adherence.
+                  description: Vocal gender preference, 'm' or 'f'.
                 negative_tags:
                   type: string
                   description: Music styles or genres to exclude when `custom` is `true`, or for replace_section.
@@ -681,8 +666,7 @@ paths:
                   - normal
                   - subtle
                   type: string
-                  description: '`variation_category` only supports version v5 and above, with only three
-                    optional values: `high`, `normal`, `subtle`.'
+                  description: Remaster variation intensity, with normal as the default.
                 replace_section_end:
                   type: number
                   description: Required replace_section end time in seconds, greater than the start and
@@ -5438,12 +5422,6 @@ paths:
                     default: true
                   model:
                     enum:
-                    - chirp-v3-5
-                    - chirp-v4
-                    - chirp-v4-5
-                    - chirp-v4-5-plus
-                    - chirp-v5
-                    - chirp-v5-5
                     - chirp-v6
                     - chirp-v6-wild
                     - chirp-v6-mini
@@ -5496,12 +5474,6 @@ paths:
                     type: boolean
                   model:
                     enum:
-                    - chirp-v3-5
-                    - chirp-v4
-                    - chirp-v4-5
-                    - chirp-v4-5-plus
-                    - chirp-v5
-                    - chirp-v5-5
                     - chirp-v6
                     - chirp-v6-wild
                     - chirp-v6-mini
@@ -5709,12 +5681,6 @@ paths:
                   type: string
                 model:
                   enum:
-                  - chirp-v3-5
-                  - chirp-v4
-                  - chirp-v4-5
-                  - chirp-v4-5-plus
-                  - chirp-v5
-                  - chirp-v5-5
                   - chirp-v6
                   - chirp-v6-wild
                   - chirp-v6-mini

@@ -2009,7 +2009,7 @@
       "body": {
         "action": "create",
         "title": "REPLACE_TITLE",
-        "model": "chirp-v3-5",
+        "model": "chirp-v6",
         "async": true
       }
     },
