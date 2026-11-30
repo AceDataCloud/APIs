@@ -630,6 +630,20 @@
       "reason": "Explicitly retain error code/message inside recorded single/batch task responses using the public API error shape; do not mistake empty media for a retryable success."
     }
   ],
+  "veo": [
+    {
+      "kind": "single_response_status",
+      "reason": "Coze Studio imports only the 200 response. The full API contract retains the other statuses."
+    },
+    {
+      "kind": "editor_format",
+      "reason": "Remove URI, UUID, and numeric format annotations rejected by Coze Studio. Wire strings and numbers retain their types."
+    },
+    {
+      "kind": "declared_output",
+      "reason": "Keep video URLs and terminal error fields visible in the original single and batch task responses."
+    }
+  ],
   "seedance": [
     {
       "kind": "prepared_not_host_verified",

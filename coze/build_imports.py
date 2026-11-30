@@ -22,14 +22,23 @@ def concrete_objects(value):
     return value
 
 
-def editor_formats(value, *, plain_urls=False):
+def editor_formats(value, *, plain_urls=False, plain_uuids=False):
     """Coze Studio treats schema formats as file/media assist types only."""
     if isinstance(value, dict):
-        omit = ((value.get('type') in ('number', 'integer') and value.get('format') in ('double', 'float', 'int32', 'int64'))
-                or (plain_urls and value.get('type') == 'string' and value.get('format') == 'uri'))
-        return {k: editor_formats(v, plain_urls=plain_urls) for k, v in value.items() if not (omit and k == 'format')}
+        schema_type = value.get('type')
+        schema_format = value.get('format')
+        omit = (
+            (schema_type in ('number', 'integer') and schema_format in ('double', 'float', 'int32', 'int64'))
+            or (plain_urls and schema_type == 'string' and schema_format == 'uri')
+            or (plain_uuids and schema_type == 'string' and schema_format == 'uuid')
+        )
+        return {
+            key: editor_formats(child, plain_urls=plain_urls, plain_uuids=plain_uuids)
+            for key, child in value.items()
+            if not (omit and key == 'format')
+        }
     if isinstance(value, list):
-        return [editor_formats(v, plain_urls=plain_urls) for v in value]
+        return [editor_formats(child, plain_urls=plain_urls, plain_uuids=plain_uuids) for child in value]
     return value
 
 def kind(s):
@@ -358,6 +367,30 @@ def main():
         'Explicitly retain error code/message inside recorded single/batch task responses using the public API error shape; do not mistake empty media for a retryable success.'})
     (target/'nano-banana.json').write_text(json.dumps(doc,ensure_ascii=False,indent=2)+'\n')
     (target/'nano-banana.yaml').write_text(yaml.safe_dump(doc,allow_unicode=True,sort_keys=False,width=100))
+
+    # Veo retains the full API contract in plugins/. Its editor uses one
+    # success response and explicit fields for both recorded task outcomes.
+    doc = json.loads((ROOT / 'plugins/veo.json').read_text())
+    notes.clear()
+    for uri, methods in doc['paths'].items():
+        operation = methods['post']
+        location = 'POST ' + uri
+        request = operation['requestBody']['content']['application/json']
+        request['schema'] = project(request['schema'], location + '/request')
+        operation['responses'] = {'200': operation['responses']['200']}
+        response = operation['responses']['200']['content']['application/json']
+        response['schema'] = project(response['schema'], location + '/response')
+    doc = editor_formats(concrete_objects(doc), plain_urls=True, plain_uuids=True)
+    report['veo'] = copy.deepcopy(notes) + [
+        {'kind': 'single_response_status', 'reason':
+         'Coze Studio imports only the 200 response. The full API contract retains the other statuses.'},
+        {'kind': 'editor_format', 'reason':
+         'Remove URI, UUID, and numeric format annotations rejected by Coze Studio. Wire strings and numbers retain their types.'},
+        {'kind': 'declared_output', 'reason':
+         'Keep video URLs and terminal error fields visible in the original single and batch task responses.'},
+    ]
+    (target / 'veo.json').write_text(json.dumps(doc, ensure_ascii=False, indent=2) + '\n')
+    (target / 'veo.yaml').write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False, width=100))
 
     # Prepared video store forms. These are not evidence of host import or a
     # successful generation; retain the caller's explicit model and task IDs.
