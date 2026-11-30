@@ -110,6 +110,56 @@ class QuickstartResponsesTests(unittest.TestCase):
                 self.assertTrue(output(blocks[-1]).startswith("https://"))
 
 
+    def test_aichat_management_examples_keep_endpoint_specific_contracts(self):
+        rows = (
+            ("aichat/README.md", {"retrieve", "retrieve_batch", "update", "delete", "share", "unshare"}),
+            ("aichat/docs/aichat_conversations_api_integration_guide.md", {"retrieve", "retrieve_batch", "update", "delete"}),
+        )
+        sections = []
+        for filename, actions in rows:
+            text = (ROOT / filename).read_text()
+            section = text.split("## Conversation management and billing\n", 1)[1].split("\n## ", 1)[0]
+            sections.append(section)
+            requests = [json.loads(body) for body in re.findall(r"`(\{\"action\":.*?\})`", section)]
+            with self.subTest(guide=filename):
+                self.assertEqual({body["action"] for body in requests}, actions)
+                self.assertEqual(len(requests), len(actions))
+                self.assertIn("0 Credits", section)
+                self.assertIn("case-sensitive", section)
+                for body in requests:
+                    self.assertNotIn("model", body)
+                    self.assertNotIn("question", body)
+                    if body["action"] != "retrieve_batch":
+                        self.assertEqual(body["id"], "CONVERSATION_ID")
+                self.assertIn("platform-credential-create?lang=en", text)
+                self.assertIn("get-api-key-en.png", text)
+        v2, v1 = sections
+        self.assertIn("public read-only snapshot", v2)
+        self.assertIn("`share_id` and `shared_at`", v2)
+        self.assertIn("`total` is the matching count", v2)
+        self.assertIn("`success: true`", v2)
+        self.assertIn("`count` is the result count", v1)
+        self.assertIn("`deleted: true`", v1)
+        self.assertIn("`id`, `title` and `messages`", v1)
+        batch, = [json.loads(body) for body in re.findall(r"`(\{\"action\":.*?\})`", v1)
+                  if json.loads(body)["action"] == "retrieve_batch"]
+        self.assertEqual(batch["ids"], ["CONVERSATION_ID"])
+
+    def test_gemini_native_pricing_and_public_models_are_documented(self):
+        guide = (ROOT / "gemini/docs/gemini_generate_content_api_integration_guide.md").read_text()
+        pricing = guide.split("### Native pricing\n", 1)[1].split("\n### ", 1)[0]
+        for model in ("gemini-4-argon", "gemini-4-carbon", "gemini-4-hydrogen", "gemini-4-neon"):
+            self.assertIn(f"`{model}`", pricing)
+            self.assertIn(f"| `{model}` |", guide)
+        for requirement in ("70%", "Google Gemini API Standard", "maximum-package Credits exchange rate",
+                            "thinking tokens", "cache-read rate", "Tool-use prompt tokens",
+                            "2026-11-30", "optional preview", "finalized bill"):
+            self.assertIn(requirement, pricing)
+        self.assertNotIn("native Generate Content is temporarily unavailable", guide)
+        readme = (ROOT / "gemini/README.md").read_text()
+        self.assertIn("gemini_generate_content_api_integration_guide.md#native-pricing", readme)
+        self.assertIn("/v1beta", readme)
+
     def test_model_specific_task_states_and_seedance_output_variants_are_documented(self):
         maestro = quickstart((ROOT / "maestro/README.md").read_text())
         _, pending, completed = response_blocks(maestro)

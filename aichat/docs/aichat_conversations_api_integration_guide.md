@@ -2,15 +2,16 @@
 
 The AI Chat Conversations API provided by Ace Data Cloud simplifies integration compared to raw chat completion APIs (such as OpenAI's Chat Completions API). You do not need to manage the `messages` array or handle token-limit issues yourself — the API handles context internally. It also supports multi-turn stateful conversations, conversation querying, and modification, making integration straightforward.
 
-## Application Process
+## Get an API key
 
-To use the API, visit the [AI Chat API](https://platform.acedata.cloud/documents/59fb1199-6694-4afb-a222-3554d7f7d05a) page and click the "Acquire" button.
+1. Open [Applications](https://platform.acedata.cloud/console/applications?lang=en) and sign in or register.
+2. Find **General Application** and click the copy button marked **1**. If needed, select **Initialize General Application** first. Confirm service access and sufficient balance.
 
-![](https://cdn.acedata.cloud/q6ytrc.png)
+![Copy the API key from General Application using the button marked 1](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
 
-If you are not yet logged in or registered, you will be redirected to the login page. After logging in, you will be returned to this page automatically.
+3. Use the copied key as `{token}` in the examples. Keep it on your server.
 
-First-time applicants receive a free usage quota.
+[Detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en) · [API reference](https://platform.acedata.cloud/documents/aichat-conversations?lang=en) · [Current pricing](https://platform.acedata.cloud/services/aichat?lang=en)
 
 ## Basic Usage
 
@@ -72,12 +73,16 @@ The `answer` field contains the model's reply.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `model` | string | ✅ | The model to use (see supported models below) |
-| `question` | string | ✅ | The prompt or question to answer |
-| `id` | string | ❌ | Conversation ID for multi-turn conversations |
-| `stateful` | boolean | ❌ | Enable stateful (multi-turn) conversation mode |
-| `preset` | string | ❌ | System-level preset (equivalent to `system_prompt`) |
-| `references` | array of strings | ❌ | Image URLs for vision/image-recognition requests |
+| `action` | string | No | Defaults to `chat`; also accepts `retrieve`, `retrieve_batch`, `update`, `delete` |
+| `model` | string | For chat | The model to use (see supported models below) |
+| `question` | string | For chat | The prompt or question to answer |
+| `id` | string | For retrieve/update/delete | Saved conversation ID; optional for continuing a stateful chat |
+| `stateful` | boolean | No | Enable stateful (multi-turn) conversation mode |
+| `preset` | string | No | System-level preset (equivalent to `system_prompt`) |
+| `references` | array of strings | No | Image URLs for vision/image-recognition requests |
+| `ids` | array of strings | For batch by ID | Conversation IDs for `retrieve_batch` |
+| `title` | string | No | New title for `update` |
+| `messages` | array of objects | No | Replacement full message history for `update`, using the format returned by `retrieve` |
 
 ### Supported Models
 
@@ -139,6 +144,23 @@ Response:
 ```
 
 The API automatically maintains context across turns.
+
+## Conversation management and billing
+
+On `POST /aichat/conversations`, omitting `action` or sending `"action":"chat"` requires `question` and `model` and is billed at the selected model's rate. The four case-sensitive management actions below cost **0 Credits** and require neither `question` nor `model`.
+
+Use the same endpoint, authorization and JSON headers as above. Replace `CONVERSATION_ID` with the `id` returned by your stateful conversation:
+
+| Action | JSON request body | Result |
+| --- | --- | --- |
+| Retrieve | `{"action":"retrieve","id":"CONVERSATION_ID"}` | Saved conversation, including message history. |
+| Retrieve batch | `{"action":"retrieve_batch","ids":["CONVERSATION_ID"]}` | `items` contains the matching conversations; `count` is the result count. |
+| Update | `{"action":"update","id":"CONVERSATION_ID","title":"Project discussion"}` | Returns `id`, `title` and `messages`. Supply `messages` to replace the entire history, or send both fields. |
+| Delete | `{"action":"delete","id":"CONVERSATION_ID"}` | Returns `id` and `deleted: true`. |
+
+Batch retrieval requires at least one of `ids`, `user_id` or `application_id`; the example uses explicit IDs. For history replacement, use the same `messages` format returned by `retrieve`. Deletion is irreversible.
+
+These are the original endpoint's actions and response fields. Sharing and unsharing are v2-only, and v2 batch results use `total` rather than `count`; see the [AI Chat v2 guide](https://platform.acedata.cloud/documents/aichat2-conversations-integration?lang=en) before switching endpoints.
 
 ## Streaming Responses
 
@@ -299,6 +321,8 @@ Response:
 ## Response Schema
 
 ### Success (200)
+
+For `chat`, the response fields are listed below. Management actions return the action-specific fields described in [Conversation management and billing](#conversation-management-and-billing).
 
 | Field | Type | Description |
 | --- | --- | --- |
