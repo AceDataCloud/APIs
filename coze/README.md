@@ -190,7 +190,7 @@ and usage guidance all count.
 | Fish | 6 | 5 | [Contract](plugins/fish.yaml) |
 | MiniMax | 10 | 2 | [Contract](plugins/minimax.yaml) |
 | GLM | 3 | 1 | [Contract](plugins/glm.yaml) |
-| Seedream | 7 | 2 | [Contract](plugins/seedream.yaml) |
+| Seedream | 7 | 2 | [Contract](plugins/seedream.yaml) · [Task editor import](imports/seedream-task.yaml) |
 | FLUX | 7 | 3 | [Contract](plugins/flux.yaml) |
 
 `catalog/mcp-parity.json` preserves source and live metadata provenance.
