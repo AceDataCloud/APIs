@@ -17,6 +17,8 @@ Build model conversations and agent workflows with the AI Chat v2 API.
 export ACEDATACLOUD_API_KEY='YOUR_API_KEY'
 ```
 
+[Detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en) · [Current pricing](https://platform.acedata.cloud/services/aichat?lang=en)
+
 ## Quickstart
 
 ### Request
@@ -53,7 +55,27 @@ Explore the supported endpoints and integration guides for AI Chat.
 
 | API | Path | Integration Guidance |
 | ---- | ---- | ------------ |
+| [AI Chat v2 Conversations API](https://platform.acedata.cloud/documents/aichat2-conversations?lang=en) | `/aichat2/conversations` | [AI Chat v2 Integration Guide](https://platform.acedata.cloud/documents/aichat2-conversations-integration?lang=en) |
 | [AI Chat Conversations API](https://platform.acedata.cloud/documents/aichat-conversations?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/aichat/conversations` | [AI Chat Conversations API Integration Guide](docs/aichat_conversations_api_integration_guide.md) |
+
+## Conversation management and billing
+
+On `POST /aichat2/conversations`, the following case-sensitive actions cost **0 Credits** and do not require `model` or a new question. Omitting `action` or sending `"action":"chat"` generates a reply and is billed at the selected model's rate.
+
+To save a conversation for management, set `stateful: true` on a chat request and retain its returned `id`. Send the following bodies with the same URL, authorization and JSON headers as the Quickstart, replacing `CONVERSATION_ID` with that saved ID:
+
+| Action | Request body | Result |
+| --- | --- | --- |
+| Retrieve | `{"action":"retrieve","id":"CONVERSATION_ID"}` | Full conversation document, including `messages`. |
+| List | `{"action":"retrieve_batch","limit":20,"offset":0}` | `items` contains summaries without message history; `total` is the matching count. Optional filters: `user_id`, `application_id`, `model_group`, `model`. |
+| Update | `{"action":"update","id":"CONVERSATION_ID","title":"Project discussion"}` | `id` and `success: true`. |
+| Delete | `{"action":"delete","id":"CONVERSATION_ID"}` | `id` and `success: true`; deletion is irreversible. |
+| Share | `{"action":"share","id":"CONVERSATION_ID"}` | Creates or refreshes a public read-only snapshot; returns `id`, `share_id` and `shared_at`. |
+| Unshare | `{"action":"unshare","id":"CONVERSATION_ID"}` | Revokes the public snapshot; returns `id` and `success: true`. |
+
+`update` can also replace `messages`; preserve the message format returned by `retrieve`, as invalid history is rejected. Retrieve the full conversation before editing it. Missing conversation IDs return `404 not_found` for retrieve, update, delete, share and unshare.
+
+The original `/aichat/conversations` endpoint has only four free management actions: `retrieve`, `retrieve_batch`, `update` and `delete`. Its batch result uses `count`, not v2's `total`; update returns `id`, `title` and `messages`, and delete returns `id` and `deleted: true`. See the [original API guide](docs/aichat_conversations_api_integration_guide.md#conversation-management-and-billing) for its request bodies. Do not send v2 sharing actions to the original endpoint.
 
 ## Gemini 4 Neon with AI Chat v2
 
