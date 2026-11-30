@@ -373,6 +373,36 @@ class CozeCatalogTests(unittest.TestCase):
             self.assertIn('inherits source duration', fields['duration']['description'])
             self.assertIn('combined input and output', fields['duration']['description'])
 
+    def test_wan_operations_use_english_copy_in_both_formats(self):
+        import yaml
+
+        document = self.plugins['wan']
+        self.assertEqual(document, yaml.safe_load((ROOT / 'plugins/wan.yaml').read_text()))
+        fixtures = (
+            ('/wan/videos', '6a4ecdbf-b219-4505-8277-5ec4b1ac14f8', 'generateVideo',
+             'Use Wan to generate videos, supporting text, first and last frames, as well as '
+             'reference materials such as images, videos, and audio.'),
+            ('/wan/tasks', '25e349c9-a490-4ae5-9a96-e5952d2dbcf7', 'getTaskResults',
+             'Retrieve one asynchronous Wan video task or multiple tasks in a batch.'),
+        )
+        for route, contract_id, operation_id, summary in fixtures:
+            with self.subTest(route=route):
+                contract = self.source['contracts'][contract_id]
+                source = contract['definition']['paths'][route]['post']
+                operation = document['paths'][route]['post']
+                self.assertEqual(operation, builder.build_operation(contract, route, 'post', source))
+                self.assertEqual(operation_id, operation['operationId'])
+                self.assertEqual(summary, operation['summary'])
+                self.assertTrue(operation['description'].startswith(
+                    f"{summary} Full input requirements: {contract['document_url']}"))
+
+        video = document['paths']['/wan/videos']['post']['requestBody']['content']['application/json']['schema']
+        tasks = document['paths']['/wan/tasks']['post']['requestBody']['content']['application/json']['schema']
+        self.assertIn('model', video['required'])
+        self.assertEqual('Prompts for generating videos.', video['properties']['prompt']['description'])
+        self.assertEqual({'id', 'ids', 'action'}, set(tasks['properties']))
+        self.assertEqual(['retrieve', 'retrieve_batch'], tasks['properties']['action']['enum'])
+
     def test_suno_action_scope_guidance_survives_projection(self):
         projected = json.loads((ROOT / 'imports/suno.json').read_text())
         for document in (self.plugins['suno'], projected):
