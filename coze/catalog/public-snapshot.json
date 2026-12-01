@@ -40387,6 +40387,34 @@
                             },
                             "description": "Only `extract_stem` returns. Each item pairs the target audio track with the complementary result after removing that audio track."
                           }
+                        },
+                        "example": {
+                          "success": true,
+                          "task_id": "f87a3222-b5f6-4bc6-8324-1923e8349478",
+                          "data": [
+                            {
+                              "id": "3f8c1800-7a96-4a2b-811f-5fee716a9e32",
+                              "title": "Window Lights",
+                              "model": "chirp-v6",
+                              "state": "succeeded",
+                              "duration": 47.6,
+                              "audio_url": "https://cdn.acedata2.cloud/suno/3f8c1800-7a96-4a2b-811f-5fee716a9e32.mp3",
+                              "lyric": "[Verse]\nWindow lights across the bay\nGuide the boats that drift away\n[Chorus]\nBring the morning home to me\nFold the stars into the sea",
+                              "style": "Soft acoustic folk, fingerpicked guitar and brushed drums",
+                              "created_at": "2026-11-30T17:50:09.196Z"
+                            },
+                            {
+                              "id": "ebafbeeb-9bdb-4b28-9c03-6a09734ba6df",
+                              "title": "Window Lights",
+                              "model": "chirp-v6",
+                              "state": "succeeded",
+                              "duration": 43.32,
+                              "audio_url": "https://cdn.acedata2.cloud/suno/ebafbeeb-9bdb-4b28-9c03-6a09734ba6df.mp3",
+                              "lyric": "[Verse]\nWindow lights across the bay\nGuide the boats that drift away\n[Chorus]\nBring the morning home to me\nFold the stars into the sea",
+                              "style": "Soft acoustic folk, fingerpicked guitar and brushed drums",
+                              "created_at": "2026-11-30T17:50:09.196Z"
+                            }
+                          ]
                         }
                       }
                     }
@@ -40821,7 +40849,7 @@
                         "lyric": {
                           "rank": 60,
                           "type": "string",
-                          "description": "Lyrics for generating music under custom mode (`custom` is `true`). `chirp-v3-5` and `chirp-v4` have a maximum of 3000 characters; `chirp-v4-5` and above (including `chirp-v5`, `chirp-v5-5`) have a maximum of 5000 characters. For replace_section, supply only the local new lyrics for the selected interval, not the entire song. Prefer the same local lyrics in prompt; full-song output does not require full-song lyric input."
+                          "description": "Lyrics for custom generation, up to 5000 characters. For replace_section, provide local new lyrics for the selected interval and repeat them in prompt."
                         },
                         "model": {
                           "enum": [
@@ -40838,7 +40866,18 @@
                           ],
                           "rank": 20,
                           "type": "string",
-                          "description": "The model used for generating music has a default value of `chirp-v4`."
+                          "description": "Choose a V6 song model for new requests. Defaults to chirp-v6. Existing IDs keep their original price. Remaster can omit the model.",
+                          "default": "chirp-v6",
+                          "example": "chirp-v6",
+                          "x-deprecated-enum": [
+                            "chirp-v5-5",
+                            "chirp-v5",
+                            "chirp-v4-5-plus",
+                            "chirp-v4-5",
+                            "chirp-v4",
+                            "chirp-v3-5",
+                            "chirp-v3-0"
+                          ]
                         },
                         "sound": {
                           "rank": 95,
@@ -40848,12 +40887,12 @@
                         "style": {
                           "rank": 90,
                           "type": "string",
-                          "description": "Music style description. `chirp-v3-5` and `chirp-v4` up to 200 characters; `chirp-v4-5` and above (including `chirp-v5`, `chirp-v5-5`) up to 1000 characters."
+                          "description": "Music style description, up to 1000 characters."
                         },
                         "title": {
                           "rank": 80,
                           "type": "string",
-                          "description": "Music Title (Custom Mode). `chirp-v3-5` and `chirp-v4` up to 80 characters; `chirp-v4-5` and above (including `chirp-v5`, `chirp-v5-5`) up to 100 characters."
+                          "description": "Custom song title, up to 100 characters."
                         },
                         "action": {
                           "enum": [
@@ -41030,7 +41069,7 @@
                           ],
                           "rank": 92,
                           "type": "string",
-                          "description": "Voice gender preference, selectable values are `'m'` (male voice) or `'f'` (female voice). Models `chirp-v4-5` and above are effective; this parameter is a preference item that can increase the probability of the target gender, but it does not guarantee strict adherence."
+                          "description": "Vocal gender preference, 'm' or 'f'."
                         },
                         "negative_tags": {
                           "rank": 91,
@@ -41087,7 +41126,7 @@
                           ],
                           "rank": 90,
                           "type": "string",
-                          "description": "`variation_category` only supports version v5 and above, with only three optional values: `high`, `normal`, `subtle`."
+                          "description": "Remaster variation intensity, with normal as the default."
                         },
                         "replace_section_end": {
                           "rank": 96,
@@ -41140,11 +41179,11 @@
           }
         }
       },
-      "source_definition_sha256": "30f3c287086efbd67e105628065cb750457032525dc6059cb667090f485bdae4",
+      "source_definition_sha256": "17508918dedbb5c8ac4d0328fc56e57cdf4981a2518e854460f354bd8cfeee6e",
       "backend_update": {
-        "revision": "a2d8303cf1c22c78e880dc7411fea5b1c044e99c",
+        "revision": "90e6bcc47578e2dc7e391cf4fdb6bbfed995b6e9",
         "source_file": "openapi/09a26295-5972-4392-9318-dcd9b218f90d.json",
-        "source_file_sha256": "519e3e7d295f25b364f38b6c2950e9d551289067f6d7fb7b5980f60fa1f7d60c"
+        "source_file_sha256": "97555a94b9f04c9625b62f44f000d19a041901b15c9c874d42950a5493923747"
       }
     },
     "1aece23f-07b3-4c21-8b2b-d93ce9bf0e84": {
@@ -48076,17 +48115,27 @@
                 },
                 "model": {
                   "enum": [
-                    "chirp-v3-5",
-                    "chirp-v4",
-                    "chirp-v4-5",
-                    "chirp-v4-5-plus",
-                    "chirp-v5",
-                    "chirp-v5-5",
                     "chirp-v6",
                     "chirp-v6-wild",
-                    "chirp-v6-mini"
+                    "chirp-v6-mini",
+                    "chirp-v5-5",
+                    "chirp-v5",
+                    "chirp-v4-5-plus",
+                    "chirp-v4-5",
+                    "chirp-v4",
+                    "chirp-v3-5",
+                    "chirp-v3-0"
                   ],
-                  "type": "string"
+                  "type": "string",
+                  "x-deprecated-enum": [
+                    "chirp-v5-5",
+                    "chirp-v5",
+                    "chirp-v4-5-plus",
+                    "chirp-v4-5",
+                    "chirp-v4",
+                    "chirp-v3-5",
+                    "chirp-v3-0"
+                  ]
                 },
                 "title": {
                   "type": "string"
@@ -48205,17 +48254,27 @@
                 },
                 "model": {
                   "enum": [
-                    "chirp-v3-5",
-                    "chirp-v4",
-                    "chirp-v4-5",
-                    "chirp-v4-5-plus",
-                    "chirp-v5",
-                    "chirp-v5-5",
                     "chirp-v6",
                     "chirp-v6-wild",
-                    "chirp-v6-mini"
+                    "chirp-v6-mini",
+                    "chirp-v5-5",
+                    "chirp-v5",
+                    "chirp-v4-5-plus",
+                    "chirp-v4-5",
+                    "chirp-v4",
+                    "chirp-v3-5",
+                    "chirp-v3-0"
                   ],
-                  "type": "string"
+                  "type": "string",
+                  "x-deprecated-enum": [
+                    "chirp-v5-5",
+                    "chirp-v5",
+                    "chirp-v4-5-plus",
+                    "chirp-v4-5",
+                    "chirp-v4",
+                    "chirp-v3-5",
+                    "chirp-v3-0"
+                  ]
                 },
                 "title": {
                   "type": "string"
@@ -48369,11 +48428,11 @@
           }
         }
       },
-      "source_definition_sha256": "62c440b434956220a7d06b12974ab1cd3d83f8ea10955807cf8b2951b715528d",
+      "source_definition_sha256": "dbf973085c02b6ea6a0cc812a29a5b979ddf46097d1b9afb08041d06c9c109a8",
       "backend_update": {
-        "revision": "5cc7fc72b7d1eb9abfaec60dc69d5c2bfe5a1e57",
+        "revision": "90e6bcc47578e2dc7e391cf4fdb6bbfed995b6e9",
         "source_file": "openapi/ea455d55-7129-44ae-80a3-bf71aae074d8.json",
-        "source_file_sha256": "e601a65c0850ce04148abec765d838d77387a57c7601fb31b379e45f0fdf44a9"
+        "source_file_sha256": "4a95c4c9b3142e705a26cbaab34454a1201073537d546600dc149edfb9bdcaf3"
       }
     },
     "f1143f0b-8146-4fc0-b02c-ac8db969392d": {
