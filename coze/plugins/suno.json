@@ -569,11 +569,27 @@
                     "enum": [
                       "chirp-v6",
                       "chirp-v6-wild",
-                      "chirp-v6-mini"
+                      "chirp-v6-mini",
+                      "chirp-v5-5",
+                      "chirp-v5",
+                      "chirp-v4-5-plus",
+                      "chirp-v4-5",
+                      "chirp-v4",
+                      "chirp-v3-5",
+                      "chirp-v3-0"
                     ],
                     "type": "string",
-                    "description": "Suno song generation model. Defaults to chirp-v6. Omit for remastering.",
-                    "default": "chirp-v6"
+                    "description": "Choose a V6 song model for new requests. Defaults to chirp-v6. Existing IDs keep their original price. Remaster can omit the model.",
+                    "default": "chirp-v6",
+                    "x-deprecated-enum": [
+                      "chirp-v5-5",
+                      "chirp-v5",
+                      "chirp-v4-5-plus",
+                      "chirp-v4-5",
+                      "chirp-v4",
+                      "chirp-v3-5",
+                      "chirp-v3-0"
+                    ]
                   },
                   "sound": {
                     "type": "string",
@@ -7733,9 +7749,25 @@
                         "enum": [
                           "chirp-v6",
                           "chirp-v6-wild",
-                          "chirp-v6-mini"
+                          "chirp-v6-mini",
+                          "chirp-v5-5",
+                          "chirp-v5",
+                          "chirp-v4-5-plus",
+                          "chirp-v4-5",
+                          "chirp-v4",
+                          "chirp-v3-5",
+                          "chirp-v3-0"
                         ],
-                        "type": "string"
+                        "type": "string",
+                        "x-deprecated-enum": [
+                          "chirp-v5-5",
+                          "chirp-v5",
+                          "chirp-v4-5-plus",
+                          "chirp-v4-5",
+                          "chirp-v4",
+                          "chirp-v3-5",
+                          "chirp-v3-0"
+                        ]
                       },
                       "title": {
                         "type": "string"
@@ -7806,9 +7838,25 @@
                         "enum": [
                           "chirp-v6",
                           "chirp-v6-wild",
-                          "chirp-v6-mini"
+                          "chirp-v6-mini",
+                          "chirp-v5-5",
+                          "chirp-v5",
+                          "chirp-v4-5-plus",
+                          "chirp-v4-5",
+                          "chirp-v4",
+                          "chirp-v3-5",
+                          "chirp-v3-0"
                         ],
-                        "type": "string"
+                        "type": "string",
+                        "x-deprecated-enum": [
+                          "chirp-v5-5",
+                          "chirp-v5",
+                          "chirp-v4-5-plus",
+                          "chirp-v4-5",
+                          "chirp-v4",
+                          "chirp-v3-5",
+                          "chirp-v3-0"
+                        ]
                       },
                       "title": {
                         "type": "string"
@@ -8146,9 +8194,25 @@
                     "enum": [
                       "chirp-v6",
                       "chirp-v6-wild",
-                      "chirp-v6-mini"
+                      "chirp-v6-mini",
+                      "chirp-v5-5",
+                      "chirp-v5",
+                      "chirp-v4-5-plus",
+                      "chirp-v4-5",
+                      "chirp-v4",
+                      "chirp-v3-5",
+                      "chirp-v3-0"
                     ],
-                    "type": "string"
+                    "type": "string",
+                    "x-deprecated-enum": [
+                      "chirp-v5-5",
+                      "chirp-v5",
+                      "chirp-v4-5-plus",
+                      "chirp-v4-5",
+                      "chirp-v4",
+                      "chirp-v3-5",
+                      "chirp-v3-0"
+                    ]
                   },
                   "prompt": {
                     "type": "string"

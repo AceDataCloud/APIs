@@ -10,6 +10,8 @@ Use `POST https://api.acedata.cloud/suno/audios` to create songs, edit existing 
 | v6-wild | `chirp-v6-wild` |
 | v6-mini | `chirp-v6-mini` |
 
+Existing integrations can continue sending their original model IDs and retain their existing rates.
+
 ## Create a song
 
 In Suno's **Simple** form, describe a song. Use `action: "generate"` and `prompt`, with up to 500 characters. Enable `instrumental` for a track without vocals.
