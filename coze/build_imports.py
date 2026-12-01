@@ -294,7 +294,7 @@ def main():
             op['responses']={'200':op['responses']['200']}
             for media in op['responses']['200'].get('content',{}).values():
                 media['schema']=project(media['schema'],loc+'/response')
-    doc['paths']['/suno/midi']['post']['description']='Retrieve MIDI note data from supported audio. Submit once and poll getTaskResults. The completed response contains instruments and note events, not a downloadable MIDI file. If a generated audio ID is unsupported, upload audio you own and use the returned audio_id.'
+    doc['paths']['/suno/midi']['post']['description']='First run all_stems on authorized source audio and wait for completion. Select one completed stem from data[].id as audio_id, not the original full song or separation task ID. Submit once and poll getTaskResults. The completed response contains instruments and note events, not a downloadable MIDI file.'
     doc['paths']['/suno/timing']['post']['description']='Return aligned lyric words and their start/end times for supported audio. If a generated ID is unsupported, upload audio you own and use the returned audio_id. The store example is a short excerpt of a real 38-word response.'
     # Fresh Coze calls return objects for default lyrics and style expansion,
     # unlike the older array shapes in the public snapshot.

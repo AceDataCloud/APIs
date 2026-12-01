@@ -450,6 +450,45 @@ class CozeCatalogTests(unittest.TestCase):
             self.assertNotIn('format', fields['finished_at'])
             self.assertTrue(fields['response']['additionalProperties'])
 
+    def test_suno_v6_defaults_and_compatible_models_survive_projection(self):
+        import yaml
+        current = ['chirp-v6', 'chirp-v6-wild', 'chirp-v6-mini']
+        previous = ['chirp-v5-5', 'chirp-v5', 'chirp-v4-5-plus', 'chirp-v4-5',
+                    'chirp-v4', 'chirp-v3-5', 'chirp-v3-0']
+        projected = json.loads((ROOT / 'imports/suno.json').read_text())
+        for document, filename in ((self.plugins['suno'], 'plugins/suno.yaml'),
+                                   (self.plugins['suno'], 'suno.yaml'),
+                                   (projected, 'imports/suno.yaml')):
+            self.assertEqual(document, yaml.safe_load((ROOT / filename).read_text()))
+            fields = document['paths']['/suno/audios']['post']['requestBody']['content']['application/json']['schema']['properties']
+            model = fields['model']
+            self.assertEqual(current + previous, model['enum'])
+            self.assertEqual('chirp-v6', model['default'])
+            self.assertEqual(previous, model['x-deprecated-enum'])
+            self.assertIn('Omit model for source-based remastering', model['description'])
+            for field, limit in (('lyric', '5000'), ('style', '1000'), ('title', '100')):
+                self.assertIn(limit, fields[field]['description'])
+        projects = self.plugins['suno']['paths']['/suno/projects']['post']['requestBody']['content']['application/json']['schema']
+        for action in ('generate_track', 'replace_section'):
+            branch = next(item for item in projects['oneOf']
+                          if item['properties']['action']['enum'] == [action])
+            model = branch['properties']['model']
+            self.assertEqual(current + previous, model['enum'])
+            self.assertEqual(previous, model['x-deprecated-enum'])
+            for alias in previous:
+                OAS30Validator(model).validate(alias)
+        self.assertNotIn('/suno/projects', projected['paths'])
+        self.assertEqual(12, len(projected['paths']))
+        midi = projected['paths']['/suno/midi']['post']['description']
+        self.assertIn('all_stems', midi)
+        self.assertIn('data[].id', midi)
+        self.assertIn('not the original full song or separation task ID', midi)
+        for api_id in ('09a26295-5972-4392-9318-dcd9b218f90d',
+                       'ea455d55-7129-44ae-80a3-bf71aae074d8'):
+            update = self.source['contracts'][api_id]['backend_schema_metadata_updates'][-1]
+            self.assertEqual('70207bb145c10dae13aa98bb0401b214168d965b', update['revision'])
+            self.assertIn('no live publication claim', update['scope'])
+
     def test_suno_action_scope_guidance_survives_projection(self):
         projected = json.loads((ROOT / 'imports/suno.json').read_text())
         for document in (self.plugins['suno'], projected):
