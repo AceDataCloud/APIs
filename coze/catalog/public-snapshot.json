@@ -40821,7 +40821,7 @@
                         "lyric": {
                           "rank": 60,
                           "type": "string",
-                          "description": "Lyrics for generating music under custom mode (`custom` is `true`). `chirp-v3-5` and `chirp-v4` have a maximum of 3000 characters; `chirp-v4-5` and above (including `chirp-v5`, `chirp-v5-5`) have a maximum of 5000 characters. For replace_section, supply only the local new lyrics for the selected interval, not the entire song. Prefer the same local lyrics in prompt; full-song output does not require full-song lyric input."
+                          "description": "Custom lyrics, up to 5000 characters. For replace_section, supply only the local new lyrics for the selected interval, not the entire song. Prefer the same local lyrics in prompt; full-song output does not require full-song lyric input."
                         },
                         "model": {
                           "enum": [
@@ -40838,7 +40838,17 @@
                           ],
                           "rank": 20,
                           "type": "string",
-                          "description": "The model used for generating music has a default value of `chirp-v4`."
+                          "description": "Use chirp-v6, chirp-v6-wild or chirp-v6-mini for new integrations; the default is chirp-v6. Existing integrations may keep previous model aliases and rates. Omit model for source-based remastering.",
+                          "default": "chirp-v6",
+                          "x-deprecated-enum": [
+                            "chirp-v5-5",
+                            "chirp-v5",
+                            "chirp-v4-5-plus",
+                            "chirp-v4-5",
+                            "chirp-v4",
+                            "chirp-v3-5",
+                            "chirp-v3-0"
+                          ]
                         },
                         "sound": {
                           "rank": 95,
@@ -40848,12 +40858,12 @@
                         "style": {
                           "rank": 90,
                           "type": "string",
-                          "description": "Music style description. `chirp-v3-5` and `chirp-v4` up to 200 characters; `chirp-v4-5` and above (including `chirp-v5`, `chirp-v5-5`) up to 1000 characters."
+                          "description": "Music style description, up to 1000 characters. Also accepted for add_stem."
                         },
                         "title": {
                           "rank": 80,
                           "type": "string",
-                          "description": "Music Title (Custom Mode). `chirp-v3-5` and `chirp-v4` up to 80 characters; `chirp-v4-5` and above (including `chirp-v5`, `chirp-v5-5`) up to 100 characters."
+                          "description": "Custom song title, up to 100 characters. Optional for add_stem; required for adjust_speed."
                         },
                         "action": {
                           "enum": [
@@ -41145,7 +41155,15 @@
         "revision": "a2d8303cf1c22c78e880dc7411fea5b1c044e99c",
         "source_file": "openapi/09a26295-5972-4392-9318-dcd9b218f90d.json",
         "source_file_sha256": "519e3e7d295f25b364f38b6c2950e9d551289067f6d7fb7b5980f60fa1f7d60c"
-      }
+      },
+      "backend_schema_metadata_updates": [
+        {
+          "revision": "70207bb145c10dae13aa98bb0401b214168d965b",
+          "source_file": "openapi/09a26295-5972-4392-9318-dcd9b218f90d.json",
+          "source_file_sha256": "97555a94b9f04c9625b62f44f000d19a041901b15c9c874d42950a5493923747",
+          "scope": "Request model default/deprecation and lyric/style/title descriptions only; no live publication claim"
+        }
+      ]
     },
     "1aece23f-07b3-4c21-8b2b-d93ce9bf0e84": {
       "id": "1aece23f-07b3-4c21-8b2b-d93ce9bf0e84",
@@ -48076,17 +48094,27 @@
                 },
                 "model": {
                   "enum": [
-                    "chirp-v3-5",
-                    "chirp-v4",
-                    "chirp-v4-5",
-                    "chirp-v4-5-plus",
-                    "chirp-v5",
-                    "chirp-v5-5",
                     "chirp-v6",
                     "chirp-v6-wild",
-                    "chirp-v6-mini"
+                    "chirp-v6-mini",
+                    "chirp-v5-5",
+                    "chirp-v5",
+                    "chirp-v4-5-plus",
+                    "chirp-v4-5",
+                    "chirp-v4",
+                    "chirp-v3-5",
+                    "chirp-v3-0"
                   ],
-                  "type": "string"
+                  "type": "string",
+                  "x-deprecated-enum": [
+                    "chirp-v5-5",
+                    "chirp-v5",
+                    "chirp-v4-5-plus",
+                    "chirp-v4-5",
+                    "chirp-v4",
+                    "chirp-v3-5",
+                    "chirp-v3-0"
+                  ]
                 },
                 "title": {
                   "type": "string"
@@ -48205,17 +48233,27 @@
                 },
                 "model": {
                   "enum": [
-                    "chirp-v3-5",
-                    "chirp-v4",
-                    "chirp-v4-5",
-                    "chirp-v4-5-plus",
-                    "chirp-v5",
-                    "chirp-v5-5",
                     "chirp-v6",
                     "chirp-v6-wild",
-                    "chirp-v6-mini"
+                    "chirp-v6-mini",
+                    "chirp-v5-5",
+                    "chirp-v5",
+                    "chirp-v4-5-plus",
+                    "chirp-v4-5",
+                    "chirp-v4",
+                    "chirp-v3-5",
+                    "chirp-v3-0"
                   ],
-                  "type": "string"
+                  "type": "string",
+                  "x-deprecated-enum": [
+                    "chirp-v5-5",
+                    "chirp-v5",
+                    "chirp-v4-5-plus",
+                    "chirp-v4-5",
+                    "chirp-v4",
+                    "chirp-v3-5",
+                    "chirp-v3-0"
+                  ]
                 },
                 "title": {
                   "type": "string"
@@ -48374,7 +48412,15 @@
         "revision": "5cc7fc72b7d1eb9abfaec60dc69d5c2bfe5a1e57",
         "source_file": "openapi/ea455d55-7129-44ae-80a3-bf71aae074d8.json",
         "source_file_sha256": "e601a65c0850ce04148abec765d838d77387a57c7601fb31b379e45f0fdf44a9"
-      }
+      },
+      "backend_schema_metadata_updates": [
+        {
+          "revision": "70207bb145c10dae13aa98bb0401b214168d965b",
+          "source_file": "openapi/ea455d55-7129-44ae-80a3-bf71aae074d8.json",
+          "source_file_sha256": "4a95c4c9b3142e705a26cbaab34454a1201073537d546600dc149edfb9bdcaf3",
+          "scope": "GenerateTrackRequest and ReplaceSectionRequest model enum ordering, compatible chirp-v3-0 alias and deprecation metadata only; no live publication claim"
+        }
+      ]
     },
     "f1143f0b-8146-4fc0-b02c-ac8db969392d": {
       "id": "f1143f0b-8146-4fc0-b02c-ac8db969392d",

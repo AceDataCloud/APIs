@@ -298,7 +298,7 @@
                   },
                   "lyric": {
                     "type": "string",
-                    "description": "Lyrics for generating music under custom mode (`custom` is `true`). `chirp-v3-5` and `chirp-v4` have a maximum of 3000 characters; `chirp-v4-5` and above (including `chirp-v5`, `chirp-v5-5`) have a maximum of 5000 characters. For replace_section, supply only the local new lyrics for the selected interval, not the entire song. Prefer the same local lyrics in prompt; full-song output does not require full-song lyric input."
+                    "description": "Custom lyrics, up to 5000 characters. For replace_section, supply only the local new lyrics for the selected interval, not the entire song. Prefer the same local lyrics in prompt; full-song output does not require full-song lyric input."
                   },
                   "model": {
                     "enum": [
@@ -314,7 +314,17 @@
                       "chirp-v3-0"
                     ],
                     "type": "string",
-                    "description": "The model used for generating music has a default value of `chirp-v4`."
+                    "description": "Use chirp-v6, chirp-v6-wild or chirp-v6-mini for new integrations; the default is chirp-v6. Existing integrations may keep previous model aliases and rates. Omit model for source-based remastering.",
+                    "default": "chirp-v6",
+                    "x-deprecated-enum": [
+                      "chirp-v5-5",
+                      "chirp-v5",
+                      "chirp-v4-5-plus",
+                      "chirp-v4-5",
+                      "chirp-v4",
+                      "chirp-v3-5",
+                      "chirp-v3-0"
+                    ]
                   },
                   "sound": {
                     "type": "string",
@@ -322,11 +332,11 @@
                   },
                   "style": {
                     "type": "string",
-                    "description": "Music style description. `chirp-v3-5` and `chirp-v4` up to 200 characters; `chirp-v4-5` and above (including `chirp-v5`, `chirp-v5-5`) up to 1000 characters."
+                    "description": "Music style description, up to 1000 characters. Also accepted for add_stem."
                   },
                   "title": {
                     "type": "string",
-                    "description": "Music Title (Custom Mode). `chirp-v3-5` and `chirp-v4` up to 80 characters; `chirp-v4-5` and above (including `chirp-v5`, `chirp-v5-5`) up to 100 characters."
+                    "description": "Custom song title, up to 100 characters. Optional for add_stem; required for adjust_speed."
                   },
                   "action": {
                     "enum": [
@@ -1175,7 +1185,7 @@
           },
           "required": true
         },
-        "description": "Retrieve MIDI note data from supported audio. Submit once and poll getTaskResults. The completed response contains instruments and note events, not a downloadable MIDI file. If a generated audio ID is unsupported, upload audio you own and use the returned audio_id.",
+        "description": "First run all_stems on authorized source audio and wait for completion. Select one completed stem from data[].id as audio_id, not the original full song or separation task ID. Submit once and poll getTaskResults. The completed response contains instruments and note events, not a downloadable MIDI file.",
         "externalDocs": {
           "url": "https://platform.acedata.cloud/documents/suno-midi"
         }
