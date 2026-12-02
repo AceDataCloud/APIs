@@ -230,6 +230,9 @@ def tool_name(path, method):
         '/suno/vox':'extractVocalStem','/suno/timing':'getLyricTiming',
         '/suno/mp3':'exportMp3','/suno/mp4':'exportMusicVideo','/suno/midi':'exportMidi',
         '/producer/videos':'createMusicVideo', '/acemusic/assets':'manageReferenceAssets',
+        '/midjourney/imagine':'generateImage', '/midjourney/edits':'editImage',
+        '/midjourney/seed':'getImageSeed', '/midjourney/describe':'describeImage',
+        '/midjourney/shorten':'shortenPrompt', '/midjourney/translate':'translatePrompt',
         '/kling/talking-photo':'createTalkingPhoto','/kling/motion':'controlVideoMotion',
         '/kling/lip-sync':'syncVideoLips','/kling/goods-studio':'createProductMedia',
         '/kling/video-commerce':'createCommerceVideo',
@@ -258,6 +261,8 @@ def build_operation(a,path,method,source):
     if path == '/wan/tasks':
         # The task schema exposes single and batch retrieval.
         summary = 'Retrieve one asynchronous Wan video task or multiple tasks in a batch.'
+    elif path == '/midjourney/videos':
+        summary = 'Animate a first-frame image or extend a Midjourney video.'
     op['summary'] = summary.split('\n')[0][:160]
     detail=(op.get('description') or op['summary']).strip()
     op['description']=detail[:1000]+' Full input requirements: '+a['document_url']
@@ -265,7 +270,9 @@ def build_operation(a,path,method,source):
         op['description']+=' Maestro completion is status=succeeded with response.success=true and response.data.variants[].output_url.'
     if path=='/minimax/tasks':
         op['description']+=' MiniMax completion is task.status=succeeded with a non-empty task.content.url. Its result does not use the generic response wrapper.'
-    if path.endswith('/tasks'):
+    if path == '/midjourney/tasks':
+        op['description'] += ' Check finished_at and the recorded response for the result or error of the original task.'
+    elif path.endswith('/tasks'):
         op['description']+=' A non-null response can be a progress snapshot. Require terminal success and a non-empty primary media URL or content, not just a cover image or an empty data array.'
     op['externalDocs']={'url':a['document_url']}
     pars=op.setdefault('parameters',[])
@@ -298,7 +305,10 @@ def build_operation(a,path,method,source):
         if path=='/aichat2/conversations' and 'action' in props:
             props['action']['default']='chat'
         # OAS examples remain reference fixtures, never claimed to be real Coze runs.
-    op['responses']={k:v for k,v in op.get('responses',{}).items() if k in ['200','201','202','400','401','403','429','500','default']}
+    statuses = {'200', '201', '202', '400', '401', '403', '429', '500', 'default'}
+    if path.startswith('/midjourney/'):
+        statuses.add('504')
+    op['responses'] = {code: response for code, response in op.get('responses', {}).items() if code in statuses}
     for status,resp in op['responses'].items():
         for c in resp.get('content',{}).values():
             c.pop('example',None);c.pop('properties',None);c.pop('required',None)
@@ -396,6 +406,14 @@ def main():
                         if path=='/acemusic/audios':ex={'action':'generate','model':'acemusic-v1.1','custom':False,'prompt':'A folk song about the night train','async':True}
                         if path=='/acemusic/assets':ex={'action':'retrieve','page':1,'page_size':20}
                         if path=='/acemusic/tasks':ex={'action':'retrieve','id':'YOUR_EXISTING_TASK_ID'}
+                        if path == '/midjourney/imagine':
+                            ex = {'action': 'generate', 'prompt': 'A gouache illustration of a lighthouse at dawn', 'async': True}
+                        if path in {'/midjourney/edits', '/midjourney/videos'}:
+                            ex = {'action': 'generate', 'prompt': 'Low clouds drift across the scene', 'image_url': 'https://example.com/authorized-image.png', 'async': True}
+                        if path == '/midjourney/translate':
+                            ex = {'content': '海边晨曦中的灯塔插画'}
+                        if path == '/midjourney/tasks':
+                            ex = {'action': 'retrieve', 'id': 'YOUR_EXISTING_TASK_ID'}
                         if path=='/shorturl':ex={'content':'https://platform.acedata.cloud/?from=coze'}
                         if path=='/serp/google':ex={'query':'Ace Data Cloud API documentation','type':'search','number':3}
                     case={'service':key,'api_id':a['id'],'operation_id':op['operationId'],'method':method.upper(),'path':path,'request':{'headers':{'Authorization':'Bearer YOUR_API_TOKEN'},'body':ex if method!='get' else None},'status':'not_run','fixture_kind':'draft_request_not_execution_evidence','acceptance':['Validate the request against the current model/action requirements.','Confirm a successful real response and expected result fields.','For async creation, poll the matching retrieval tool to a terminal result.','Inspect the returned media or content and reconcile billed Credits.'],'special_authorization':method=='delete' or key in ['identity','turnstile','recaptcha','hcaptcha','image2text'] or any(w in path for w in ['voices','custom-models'])}

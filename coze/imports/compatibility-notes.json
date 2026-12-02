@@ -713,11 +713,25 @@
     },
     {
       "kind": "editor_format",
-      "reason": "Remove uri format and numeric format annotations rejected by Coze Studio; URLs remain string fields."
+      "reason": "Remove URI, UUID and numeric format annotations rejected by Coze Studio. URLs and asset IDs remain strings."
     },
     {
       "kind": "conditional_constraints",
       "reason": "The editor exposes individual fields. The full API validates required fields per selected song or retrieval action."
+    }
+  ],
+  "midjourney": [
+    {
+      "kind": "json_polling",
+      "reason": "Image and video actions submit asynchronously, then query the same task ID in JSON. NDJSON and callbacks remain in the full API contract."
+    },
+    {
+      "kind": "editor_format",
+      "reason": "Task timestamps retain numeric types with format annotations removed for Coze Studio."
+    },
+    {
+      "kind": "declared_task_media",
+      "reason": "Expose documented image and video results and terminal errors in both single and batch responses."
     }
   ]
 }

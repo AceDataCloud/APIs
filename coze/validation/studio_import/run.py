@@ -18,7 +18,7 @@ COZE = HERE.parents[1]
 
 
 def main():
-    default_services = ('seedance', 'happyhorse', 'nano-banana', 'acemusic')
+    default_services = ('seedance', 'happyhorse', 'nano-banana', 'acemusic', 'midjourney')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--archive', type=Path, required=True,
                         help='Official coze-studio source tarball at the manifest SHA.')

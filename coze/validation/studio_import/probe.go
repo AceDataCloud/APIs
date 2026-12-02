@@ -164,6 +164,12 @@ func main() {
 					if service == "nano-banana" {
 						media = "response.data[].image_url"
 					}
+					if service == "midjourney" {
+						media = "response.image_url"
+						for _, field := range []string{"finished_at", "response.image_id", "response.sub_image_urls[]", "response.video_id", "response.video_urls[]", "response.error.code", "response.error.message"} {
+							assert(&row, "task_field_"+field, strings.Contains(joined, "|"+field+"|") && strings.Contains(joined, "|items[]."+field+"|"), "preserves "+field+" in both single and batch task results")
+						}
+					}
 					assert(&row, "result_media_mapping", strings.Contains(joined, "|"+media+"|"), media)
 					assert(&row, "batch_media_mapping", strings.Contains(joined, "|items[]."+media+"|"), "same media field in batch items")
 					assert(&row, "terminal_error_mapping", strings.Contains(joined, "|response.error.message|") || strings.Contains(joined, "|response.error|"), "explicit terminal error field")
@@ -178,12 +184,17 @@ func main() {
 							body["action"] = "generate"
 							body["async"] = true
 						}
+						if op.OperationID == "manageReferenceAssets" {
+							body = map[string]interface{}{"action": "retrieve", "page": 1}
+						}
 					case "seedance":
 						body = map[string]interface{}{"model": "doubao-seedance-1-0-pro-fast-251015", "content": []interface{}{map[string]interface{}{"type": "text", "text": "A test description; no generation is sent."}}, "async": true}
 					case "happyhorse":
 						body = map[string]interface{}{"model": "happyhorse-1.1-t2v", "action": "generate", "prompt": "Schema fixture only.", "async": true}
 					case "nano-banana":
 						body = map[string]interface{}{"model": "nano-banana-2", "action": "generate", "prompt": "Schema fixture only.", "async": true}
+					case "midjourney":
+						body = midjourneyRequest(op.OperationID)
 					case "wan":
 						body = map[string]interface{}{"model": "wan2.6-t2v", "action": "text2video", "prompt": "Schema fixture only.", "async": true}
 					}
@@ -208,6 +219,10 @@ func main() {
 				}
 				assert(&row, op.OperationID+"_missing_auth_rejected", validate(false, body) != nil, "no-key request rejected by required-header validation; no API request")
 				assert(&row, op.OperationID+"_schema_request_accepted", validate(true, body) == nil, "invalid public marker used only in memory, not sent")
+				if service == "midjourney" && body["async"] == true {
+					body["async"] = false
+					assert(&row, op.OperationID+"_sync_rejected", validate(true, body) != nil, "this Coze form requires an asynchronous submission")
+				}
 				if service == "wan" && op.OperationID == "getTaskResults" {
 					batch := map[string]interface{}{"action": "retrieve_batch", "ids": []string{"OWNED_TASK_ID_1", "OWNED_TASK_ID_2"}}
 					assert(&row, "wan_batch_request_accepted", validate(true, batch) == nil, "original task IDs are accepted as an array")
@@ -219,11 +234,14 @@ func main() {
 			}
 		}
 		sort.Strings(row.Tools)
-		if service == "acemusic" {
-			assert(&row, "three_tools", strings.Join(row.Tools, ",") == "generateLyrics,generateMusic,getTaskResults", "three ACE Music HTTP tools")
-		} else if service == "wan" {
+		switch service {
+		case "acemusic":
+			assert(&row, "four_tools", strings.Join(row.Tools, ",") == "generateLyrics,generateMusic,getTaskResults,manageReferenceAssets", "four ACE Music HTTP tools")
+		case "midjourney":
+			assert(&row, "eight_tools", strings.Join(row.Tools, ",") == "describeImage,editImage,generateImage,generateVideo,getImageSeed,getTaskResults,shortenPrompt,translatePrompt", "eight Midjourney HTTP tools")
+		case "wan":
 			assert(&row, "two_tools", slices.Equal(row.Tools, []string{"generateVideo", "getTaskResults"}), "exact Wan generation and task tools")
-		} else {
+		default:
 			assert(&row, "two_tools", len(row.Tools) == 2, "exact two-tool import")
 		}
 		results = append(results, row)
@@ -234,6 +252,25 @@ func main() {
 		if len(r.Errors) > 0 {
 			os.Exit(1)
 		}
+	}
+}
+
+func midjourneyRequest(operation string) map[string]interface{} {
+	const image = "https://example.com/authorized-image.png"
+	const prompt = "Schema fixture only."
+	switch operation {
+	case "generateImage":
+		return map[string]interface{}{"action": "generate", "prompt": prompt, "async": true}
+	case "editImage", "generateVideo":
+		return map[string]interface{}{"action": "generate", "prompt": prompt, "image_url": image, "async": true}
+	case "describeImage":
+		return map[string]interface{}{"image_url": image}
+	case "getImageSeed":
+		return map[string]interface{}{"image_id": "OWNED_IMAGE_ID_PLACEHOLDER"}
+	case "translatePrompt":
+		return map[string]interface{}{"content": "一幅灯塔插画"}
+	default:
+		return map[string]interface{}{"prompt": prompt}
 	}
 }
 

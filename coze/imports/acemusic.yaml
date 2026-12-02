@@ -121,7 +121,6 @@ paths:
                   description: Audio reference strength for cover and mashup. Defaults to 60.
                 asset_id:
                   type: string
-                  format: uuid
                   description: The platform asset ID from a successful import owned by this caller.
                 asset_type:
                   type: string
@@ -411,7 +410,6 @@ paths:
                         description: Audio reference strength for cover and mashup. Defaults to 60.
                       asset_id:
                         type: string
-                        format: uuid
                         description: The platform asset ID from a successful import owned by this caller.
                       asset_type:
                         type: string
@@ -577,7 +575,6 @@ paths:
                                 60.
                             asset_id:
                               type: string
-                              format: uuid
                               description: The platform asset ID from a successful import owned by this
                                 caller.
                             asset_type:
@@ -738,7 +735,6 @@ paths:
                   minLength: 1
                 id:
                   type: string
-                  format: uuid
                   description: The platform asset ID from a successful import owned by this caller.
                 page:
                   type: integer
@@ -781,7 +777,6 @@ paths:
                     properties:
                       id:
                         type: string
-                        format: uuid
                         description: The platform asset ID from a successful import owned by this caller.
                       type:
                         type: string
@@ -818,7 +813,6 @@ paths:
                       properties:
                         id:
                           type: string
-                          format: uuid
                           description: The platform asset ID from a successful import owned by this caller.
                         type:
                           type: string

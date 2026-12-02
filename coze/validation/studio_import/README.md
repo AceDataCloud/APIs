@@ -36,12 +36,13 @@ limitation, not a portable Coze build result.
 
 ## What is exercised
 
-For ACE Music, Seedance, HappyHorse, Nano Banana and Wan (`--service wan`),
+For ACE Music, Seedance, HappyHorse, Nano Banana, Midjourney and Wan (`--service wan`),
 both JSON and YAML pass through kin-openapi parsing and official `Openapi3T.Validate`,
 `Openapi3Operation.ToEinoSchemaParameterInfo`, `ToolInfo.ToReqAPIParameter`
 and `ToolInfo.ToRespAPIParameter`.
 
-- The three ACE Music HTTP tools preserve required private Authorization binding, task IDs, audio track IDs, playable URLs, lyric text, batch results and terminal errors. Both JSON and YAML passed 21 checks each with the pinned mapper. See the [ACE Music results](acemusic-result.json).
+- The four ACE Music HTTP tools preserve private Authorization, task and track IDs, audio URLs, lyrics, batch results and terminal errors. Asset IDs remain strings in the Coze form, and the canonical schema retains its UUID format. The [historical ACE Music results](acemusic-result.json) cover the original three tools.
+- Both Midjourney formats passed 54 checks each. The eight HTTP tools preserve image and video URLs, image and video IDs, terminal errors and finish times in both single and batch task results. The probe checks asynchronous submissions using in-memory fixtures.
 - Existing two-tool image and video imports preserve their same-task retrieval fields and media paths.
 - Wan's two tools retain video models, reference URL arrays, direct result
   fields, and single and batch task records. The task `response` keeps the API's

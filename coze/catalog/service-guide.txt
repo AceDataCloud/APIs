@@ -282,6 +282,13 @@ URL: https://platform.acedata.cloud/services/024e09b4-52cf-5e98-a91a-efedf43104c
 COZE ENTRY: http_plugin
 NEXT STEP: Select the matching plugin once it is published, then privately configure your own Ace Data Cloud credential.
 
+SERVICE: Midjourney generation
+TYPE: Api
+DESCRIPTION: Generate and refine images, edit an image, animate a first frame, and retrieve results by task ID. Describe an image, look up an image seed, or prepare prompts.
+URL: https://platform.acedata.cloud/services/d87e5e99-b797-4ade-9e73-b896896b0461
+COZE ENTRY: http_plugin
+NEXT STEP: Select the matching plugin once it is published, then privately configure your own Ace Data Cloud credential.
+
 SERVICE: GPT Image
 TYPE: Api
 DESCRIPTION: Generate and edit images through the OpenAI-compatible image API, including GPT Image and supported DALL-E and Nano Banana aliases, then retrieve completed results.

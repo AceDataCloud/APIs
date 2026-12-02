@@ -2833,6 +2833,107 @@
       "schema": "plugins/acemusic.yaml"
     },
     {
+      "key": "midjourney",
+      "service_id": "d87e5e99-b797-4ade-9e73-b896896b0461",
+      "service_type": "Api",
+      "title": "Midjourney generation",
+      "description": "Generate and refine images, edit an image, animate a first frame, and retrieve results by task ID. Describe an image, look up an image seed, or prepare prompts.",
+      "source_url": "https://platform.acedata.cloud/services/d87e5e99-b797-4ade-9e73-b896896b0461",
+      "icon": "icons/midjourney.png",
+      "operations": [
+        {
+          "api_id": "62ec82bd-7de3-427f-b71a-ab3551ac7677",
+          "path": "/midjourney/imagine",
+          "method": "POST",
+          "stage": "Production",
+          "docs": "https://platform.acedata.cloud/documents/midjourney-imagine",
+          "operation_id": "generateImage",
+          "disposition": "schema_prepared"
+        },
+        {
+          "api_id": "31835483-3336-4b69-8647-b8363a24b3aa",
+          "path": "/midjourney/seed",
+          "method": "POST",
+          "stage": "Production",
+          "docs": "https://platform.acedata.cloud/documents/midjourney-seed",
+          "operation_id": "getImageSeed",
+          "disposition": "schema_prepared"
+        },
+        {
+          "api_id": "9c392b44-071e-47e6-b08e-f254fe98fd22",
+          "path": "/midjourney/edits",
+          "method": "POST",
+          "stage": "Production",
+          "docs": "https://platform.acedata.cloud/documents/midjourney-edits",
+          "operation_id": "editImage",
+          "disposition": "schema_prepared"
+        },
+        {
+          "api_id": "269be0f1-c0e8-4c41-83d9-f0c107e553ae",
+          "path": "/midjourney/videos",
+          "method": "POST",
+          "stage": "Production",
+          "docs": "https://platform.acedata.cloud/documents/midjourney-videos",
+          "operation_id": "generateVideo",
+          "disposition": "schema_prepared"
+        },
+        {
+          "api_id": "362de49d-80f1-4844-9f50-1f751e010dfe",
+          "path": "/midjourney/describe",
+          "method": "POST",
+          "stage": "Production",
+          "docs": "https://platform.acedata.cloud/documents/midjourney-describe",
+          "operation_id": "describeImage",
+          "disposition": "schema_prepared"
+        },
+        {
+          "api_id": "934e643d-d4af-43a1-b5cd-3f9d19302aa6",
+          "path": "/midjourney/shorten",
+          "method": "POST",
+          "stage": "Beta",
+          "docs": "https://platform.acedata.cloud/documents/midjourney-shorten",
+          "operation_id": "shortenPrompt",
+          "disposition": "schema_prepared"
+        },
+        {
+          "api_id": "45761477-634a-4b7f-99c3-eaca4aaea716",
+          "path": "/midjourney/translate",
+          "method": "POST",
+          "stage": "Beta",
+          "docs": "https://platform.acedata.cloud/documents/midjourney-translate",
+          "operation_id": "translatePrompt",
+          "disposition": "schema_prepared"
+        },
+        {
+          "api_id": "ec8445de-463c-4843-868e-5fb5ed516150",
+          "path": "/midjourney/tasks",
+          "method": "POST",
+          "stage": "Production",
+          "docs": "https://platform.acedata.cloud/documents/midjourney-tasks",
+          "operation_id": "getTaskResults",
+          "disposition": "schema_prepared"
+        }
+      ],
+      "blockers": [
+        "Expanded tool set requires Coze import verification and authorized real trials."
+      ],
+      "name": "Midjourney",
+      "brief": "Midjourney images, video and prompt tools",
+      "group": "Image",
+      "scenarios": [
+        "Generate an image and refine an owned result",
+        "animate an authorized first frame",
+        "retrieve a completed image or video task."
+      ],
+      "delivery": "http_plugin",
+      "tool_count": 8,
+      "readiness": "draft_assets_prepared",
+      "plugin_url": null,
+      "coze_state": "not_created",
+      "validation": "not_run",
+      "schema": "plugins/midjourney.yaml"
+    },
+    {
       "key": "gpt-image",
       "service_id": "06f2acb7-e4d4-43de-9909-76e27b4e2355",
       "service_type": "Api",

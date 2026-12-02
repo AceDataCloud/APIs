@@ -102,6 +102,55 @@ def project(s,location):
     return s
 
 
+def midjourney_import():
+    doc = json.loads((ROOT / 'plugins/midjourney.json').read_text())
+    operations = {path.rsplit('/', 1)[1]: methods['post'] for path, methods in doc['paths'].items()}
+    responses = {name: op['responses']['200']['content']['application/json']
+                 for name, op in operations.items()}
+    error_schema = operations['tasks']['responses']['500']['content']['application/json']['schema']
+    error_fields = project(error_schema, 'POST /midjourney/tasks/response/500')['properties']
+
+    # The published videos schema still shows image fields. The Midjourney
+    # Videos and Edits guides document the additional playable result fields.
+    url_list = {'type': 'array', 'items': {'type': 'string'}}
+    for name in ('imagine', 'edits'):
+        responses[name]['schema']['properties']['sub_image_urls'] = copy.deepcopy(url_list)
+    video_fields = responses['videos']['schema']['properties']
+    for name in ('actions', 'image_id', 'raw_image_url', 'raw_image_width', 'raw_image_height'):
+        video_fields.pop(name)
+    video_fields['video_id'] = {'type': 'string', 'description': 'Video ID for extending this clip.'}
+    video_fields['video_urls'] = {**copy.deepcopy(url_list), 'description': 'Playable video URLs.'}
+
+    task_schema = project(responses['tasks']['schema'], 'POST /midjourney/tasks/response/200')
+    single = task_schema['properties']
+    batch_schema = single['items']['items']
+    batch = batch_schema['properties']
+    fields = {}
+    for name, response in responses.items():
+        if name != 'tasks':
+            fields.update(response['schema']['properties'])
+    fields.update(error_fields)
+    for record in (single, batch):
+        for name in ('request', 'user_id', 'actor_user_id', 'credential_id', 'application_id', 'authorization_id'):
+            record.pop(name, None)
+        record['response'] = {'type': 'object', 'nullable': True, 'properties': copy.deepcopy(fields)}
+    batch_schema['required'] = [name for name in batch_schema['required'] if name in batch]
+    responses['tasks']['schema'] = task_schema
+
+    for name, op in operations.items():
+        # The short-lived Coze tool call uses JSON and polls by original task ID.
+        op['parameters'] = [p for p in op['parameters'] if p['name'].lower() != 'accept']
+        body = op['requestBody']['content']['application/json']['schema']
+        op['responses'] = {'200': op['responses']['200']}
+        if name in {'imagine', 'edits', 'videos'}:
+            body['properties'].pop('callback_url', None)
+            body['properties']['async'].update(enum=[True], description='Set true to return a task ID for polling.')
+            body.setdefault('required', []).append('async')
+        if name == 'translate':
+            body['properties']['content'].pop('default', None)
+    return editor_formats(concrete_objects(doc), plain_urls=True)
+
+
 def main():
     target=ROOT/'imports';target.mkdir(exist_ok=True);report={}
     overrides=json.loads((ROOT/'catalog/coze-compatibility-overrides.json').read_text())
@@ -480,11 +529,20 @@ def main():
         op['responses'] = {'200': op['responses']['200']}
         if path != '/acemusic/assets':
             op['description'] += ' Use the fields for the selected action only; retain the returned task_id and retrieve the original task.'
-    doc = editor_formats(concrete_objects(doc), plain_urls=True)
-    report[key] = list(notes) + [{'kind': 'editor_format', 'reason': 'Remove uri format and numeric format annotations rejected by Coze Studio; URLs remain string fields.'}, {'kind': 'conditional_constraints',
+    doc = editor_formats(concrete_objects(doc), plain_urls=True, plain_uuids=True)
+    report[key] = list(notes) + [{'kind': 'editor_format', 'reason': 'Remove URI, UUID and numeric format annotations rejected by Coze Studio. URLs and asset IDs remain strings.'}, {'kind': 'conditional_constraints',
         'reason': 'The editor exposes individual fields. The full API validates required fields per selected song or retrieval action.'}]
     (target / 'acemusic.json').write_text(json.dumps(doc, ensure_ascii=False, indent=2) + '\n')
     (target / 'acemusic.yaml').write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False, width=100))
+    notes.clear()
+    doc = midjourney_import()
+    report['midjourney'] = list(notes) + [
+        {'kind': 'json_polling', 'reason': 'Image and video actions submit asynchronously, then query the same task ID in JSON. NDJSON and callbacks remain in the full API contract.'},
+        {'kind': 'editor_format', 'reason': 'Task timestamps retain numeric types with format annotations removed for Coze Studio.'},
+        {'kind': 'declared_task_media', 'reason': 'Expose documented image and video results and terminal errors in both single and batch responses.'},
+    ]
+    (target / 'midjourney.json').write_text(json.dumps(doc, ensure_ascii=False, indent=2) + '\n')
+    (target / 'midjourney.yaml').write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False, width=100))
     (target/'compatibility-notes.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
     print('Built',len(report),'Coze import projections; review representation differences before use.')
 

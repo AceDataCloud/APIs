@@ -20,6 +20,7 @@ installation.
 | Independent service entry | Official international listing | English / 简体中文 | Latest dated evidence |
 |---|---|---|---|
 | ACE Music by Ace Data Cloud | Workspace import; no verified store listing | [Guide](guides/acemusic/README.md) / [教程](guides/acemusic/README_zh-CN.md) | Four HTTP tools in the prepared import; discover the hosted MCP tools from its public server card |
+| Midjourney by Ace Data Cloud | [Workspace import](imports/midjourney.yaml) | [Guide](guides/midjourney/README.md) / [教程](guides/midjourney/README_zh-CN.md) | Eight HTTP tools checked with the pinned Coze Studio importer. Store status unverified. |
 | Suno by Ace Data Cloud | [Suno](https://www.coze.com/store/plugin/7695633467463286837) | [Guide](guides/suno/README.md) / [教程](guides/suno/README_zh-CN.md) | Submitted 2026-10-12; 12 enabled tools; current approval unknown |
 | Seedance by Ace Data Cloud | No verified listing yet | [Guide](guides/seedance/README.md) / [教程](guides/seedance/README_zh-CN.md) | Prepared text-only two-tool import; not submitted or host-verified |
 | HappyHorse by Ace Data Cloud | No verified listing yet | [Guide](guides/happyhorse/README.md) / [教程](guides/happyhorse/README_zh-CN.md) | Prepared two-tool import; not submitted or host-verified |
@@ -60,13 +61,15 @@ discovery remain separate release goals.
 
 ## Developer catalog
 
-This launch review covers 33 API plugin entries across 32 services, including a
+This launch review covers 35 API plugin entries across 34 services, including a
 separate GPT Image entry, and seven developer/deployment guides.
 Names use the service brand, spaces instead of underscores, and `Resolver` for
 CAPTCHA services. Fish uses its short brand name. Datasets, Digital Human,
 Dreamina, AI Chat and the earlier cross-service Agent concepts are excluded by
 `catalog/launch-scope.json`. Historical source snapshots retain provenance and
 are not the active launch list.
+The Midjourney source uses the direct service endpoint and its eight documented
+operations. The platform marks the service unlisted in its public catalog.
 
 ### Regenerate model changes
 
