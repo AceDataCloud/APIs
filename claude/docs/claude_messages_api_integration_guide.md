@@ -2,6 +2,28 @@
 
 The Messages API uses the Anthropic Messages request and response format for messages, system prompts, content blocks, tool calls, thinking controls and streaming events. Choose a published model with `model` while keeping the same Messages data structures.
 
+## Gemini 3.8 Flash and Gemini 4
+
+Use `gemini-3.8-flash`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen` or `gemini-4-neon` on `POST /v1/messages`. Keep the Messages format, including the required `max_tokens` output budget:
+
+```json
+{"model":"gemini-3.8-flash","max_tokens":1024,"messages":[{"role":"user","content":"Reply only OK"}]}
+```
+
+Read `text` from `content` blocks with `type: "text"`, and token counts from `usage.input_tokens` and `usage.output_tokens`. Pass conversation history in `messages`. With `stream: true`, consume Messages events through `message_stop`.
+
+For function tools, retain the complete returned `content` array as the next assistant message. Append a user message containing `tool_result`, with `tool_use_id` set to the matching `tool_use.id`. Keep the Messages envelope when switching models; native Generate Content availability is a separate contract.
+
+## Grok
+
+Use `grok-4.7`, `grok-4.5`, `grok-4` or `grok-3` on `POST /v1/messages`, with a Messages request such as:
+
+```json
+{"model":"grok-4.7","max_tokens":256,"messages":[{"role":"user","content":"Reply only OK"}]}
+```
+
+Read ordinary text from the returned `content` array. Charges follow the requested model. For `grok-4.7`, combined ordinary input, cache-read and cache-write usage of **200,000 tokens or more** uses long-context rates. Check [current model pricing](https://platform.acedata.cloud/models?lang=en) and account access before calling.
+
 ## GPT-6.2 Astra and Sol
 
 Set `model` to `gpt-6.2-astra` or `gpt-6.2-sol` and keep Messages-format `messages` and `max_tokens`. Read text and usage from the Messages response structure. Check current prices, account access and model-specific feature support before switching models.
@@ -18,13 +40,12 @@ Set `model: "gpt-6.1-terra"` and continue to send Messages-format `messages` and
 
 ## Application Process
 
-To use the Claude Messages API, you can first visit the [Claude Messages API](https://platform.acedata.cloud/documents/280928a2-2dce-419c-adb5-1ea835e8183a) page and click the "Acquire" button to obtain the credentials needed for the request:
+1. Open [Applications](https://platform.acedata.cloud/console/applications?lang=en) and sign in or register.
+2. Find **General Application**, initialize it if needed, and click the copy button marked **1**. Confirm service access and enough balance.
 
-![](https://cdn.acedata.cloud/nyq0xz.png)
+![Copy the API key from General Application using the button marked 1](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
 
-If you are not logged in or registered, you will be automatically redirected to the login page inviting you to register and log in. After logging in or registering, you will be automatically returned to the current page.
-
-Upon first application, there will be a free quota provided, allowing you to use the API for free.
+Use the copied key as the Bearer token in the examples. See the [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en) and [Messages reference](https://platform.acedata.cloud/documents/claude-messages?lang=en).
 
 ## Basic Usage
 
@@ -34,7 +55,7 @@ Compatible model requests accepted by the platform are billed for the selected m
 
 We need to provide at least three required parameters:
 
-- `model`: Use a complete ID from this endpoint's published model list. In addition to the Claude models, this entry lists `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-sol`, `gpt-6-luna`, `gpt-6-astra`, `gpt-5.6-sol-fast`, `gpt-5.6-sol`, `glm-5.3`, `glm-5.2`, `glm-5.1`, `glm-5-turbo`, `glm-5` and `gemini-3.6-flash`. Check the selected model's limits, pricing and account availability; keep the Messages request and response format when switching.
+- `model`: Use a complete ID from this endpoint's published model list, including the Gemini and Grok aliases above. Check the selected model's limits, pricing and account availability; keep the Messages request and response format when switching.
 - `messages`: An array of input messages, each containing `role` (role) and `content` (content), where `role` supports `user` and `assistant`.
 - `max_tokens`: The maximum number of output tokens, used to limit the length of a single reply.
 

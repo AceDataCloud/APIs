@@ -373,6 +373,122 @@ class CozeCatalogTests(unittest.TestCase):
             self.assertIn('inherits source duration', fields['duration']['description'])
             self.assertIn('combined input and output', fields['duration']['description'])
 
+    def test_wan_operations_use_english_copy_in_both_formats(self):
+        import yaml
+
+        document = self.plugins['wan']
+        self.assertEqual(document, yaml.safe_load((ROOT / 'plugins/wan.yaml').read_text()))
+        fixtures = (
+            ('/wan/videos', '6a4ecdbf-b219-4505-8277-5ec4b1ac14f8', 'generateVideo',
+             'Use Wan to generate videos, supporting text, first and last frames, as well as '
+             'reference materials such as images, videos, and audio.'),
+            ('/wan/tasks', '25e349c9-a490-4ae5-9a96-e5952d2dbcf7', 'getTaskResults',
+             'Retrieve one asynchronous Wan video task or multiple tasks in a batch.'),
+        )
+        for route, contract_id, operation_id, summary in fixtures:
+            with self.subTest(route=route):
+                contract = self.source['contracts'][contract_id]
+                source = contract['definition']['paths'][route]['post']
+                operation = document['paths'][route]['post']
+                self.assertEqual(operation, builder.build_operation(contract, route, 'post', source))
+                self.assertEqual(operation_id, operation['operationId'])
+                self.assertEqual(summary, operation['summary'])
+                self.assertTrue(operation['description'].startswith(
+                    f"{summary} Full input requirements: {contract['document_url']}"))
+
+        video = document['paths']['/wan/videos']['post']['requestBody']['content']['application/json']['schema']
+        tasks = document['paths']['/wan/tasks']['post']['requestBody']['content']['application/json']['schema']
+        self.assertIn('model', video['required'])
+        self.assertEqual('Prompts for generating videos.', video['properties']['prompt']['description'])
+        self.assertEqual({'id', 'ids', 'action'}, set(tasks['properties']))
+        self.assertEqual(['retrieve', 'retrieve_batch'], tasks['properties']['action']['enum'])
+
+    def test_wan_editor_import_retains_generation_and_task_wire_fields(self):
+        import yaml
+
+        document = json.loads((ROOT / 'imports/wan.json').read_text())
+        canonical = self.plugins['wan']
+        self.assertEqual(document, yaml.safe_load((ROOT / 'imports/wan.yaml').read_text()))
+        validate_spec(document)
+        self.assertEqual(canonical['servers'], document['servers'])
+        self.assertEqual(canonical['paths'].keys(), document['paths'].keys())
+        for route, methods in document['paths'].items():
+            self.assertEqual({'post'}, set(methods))
+            original = canonical['paths'][route]['post']
+            operation = methods['post']
+            for key in ('operationId', 'summary', 'description', 'parameters'):
+                self.assertEqual(original[key], operation[key])
+            self.assertIn('401', original['responses'])
+            self.assertEqual({'200'}, set(operation['responses']))
+
+        create = document['paths']['/wan/videos']['post']
+        public_create = canonical['paths']['/wan/videos']['post']
+        create_body = create['requestBody']['content']['application/json']['schema']
+        public_body = public_create['requestBody']['content']['application/json']['schema']
+        self.assertEqual(public_body['required'], create_body['required'])
+        self.assertEqual(public_body['properties'].keys(), create_body['properties'].keys())
+        self.assertEqual(public_body['properties']['model'], create_body['properties']['model'])
+        self.assertEqual({'type': 'string'}, create_body['properties']['reference_video_urls']['items'])
+        self.assertEqual('uri', public_body['properties']['reference_video_urls']['items']['format'])
+        self.assertEqual(public_create['responses']['200'], create['responses']['200'])
+
+        task = document['paths']['/wan/tasks']['post']
+        public_task = canonical['paths']['/wan/tasks']['post']
+        self.assertEqual(public_task['requestBody'], task['requestBody'])
+        result = task['responses']['200']['content']['application/json']['schema']
+        public_result = public_task['responses']['200']['content']['application/json']['schema']
+        single = {'id': 'example-task', 'type': 'wan', 'trace_id': 'example-trace',
+                  'created_at': 10.25, 'finished_at': 12.5,
+                  'request': {'model': 'wan2.6-t2v'},
+                  'response': {'success': True, 'state': 'completed',
+                               'video_url': 'https://example.com/result.mp4'}}
+        for payload in (single, {'items': [single], 'count': 1}):
+            OAS30Validator(public_result).validate(payload)
+            OAS30Validator(result).validate(payload)
+        for fields in (result['properties'], result['properties']['items']['items']['properties']):
+            self.assertEqual('number', fields['finished_at']['type'])
+            self.assertNotIn('format', fields['finished_at'])
+            self.assertTrue(fields['response']['additionalProperties'])
+
+    def test_suno_v6_defaults_and_compatible_models_survive_projection(self):
+        import yaml
+        current = ['chirp-v6', 'chirp-v6-wild', 'chirp-v6-mini']
+        previous = ['chirp-v5-5', 'chirp-v5', 'chirp-v4-5-plus', 'chirp-v4-5',
+                    'chirp-v4', 'chirp-v3-5', 'chirp-v3-0']
+        projected = json.loads((ROOT / 'imports/suno.json').read_text())
+        for document, filename in ((self.plugins['suno'], 'plugins/suno.yaml'),
+                                   (self.plugins['suno'], 'suno.yaml'),
+                                   (projected, 'imports/suno.yaml')):
+            self.assertEqual(document, yaml.safe_load((ROOT / filename).read_text()))
+            fields = document['paths']['/suno/audios']['post']['requestBody']['content']['application/json']['schema']['properties']
+            model = fields['model']
+            self.assertEqual(current + previous, model['enum'])
+            self.assertEqual('chirp-v6', model['default'])
+            self.assertEqual(previous, model['x-deprecated-enum'])
+            self.assertIn('Omit model for source-based remastering', model['description'])
+            for field, limit in (('lyric', '5000'), ('style', '1000'), ('title', '100')):
+                self.assertIn(limit, fields[field]['description'])
+        projects = self.plugins['suno']['paths']['/suno/projects']['post']['requestBody']['content']['application/json']['schema']
+        for action in ('generate_track', 'replace_section'):
+            branch = next(item for item in projects['oneOf']
+                          if item['properties']['action']['enum'] == [action])
+            model = branch['properties']['model']
+            self.assertEqual(current + previous, model['enum'])
+            self.assertEqual(previous, model['x-deprecated-enum'])
+            for alias in previous:
+                OAS30Validator(model).validate(alias)
+        self.assertNotIn('/suno/projects', projected['paths'])
+        self.assertEqual(12, len(projected['paths']))
+        midi = projected['paths']['/suno/midi']['post']['description']
+        self.assertIn('all_stems', midi)
+        self.assertIn('data[].id', midi)
+        self.assertIn('not the original full song or separation task ID', midi)
+        for api_id in ('09a26295-5972-4392-9318-dcd9b218f90d',
+                       'ea455d55-7129-44ae-80a3-bf71aae074d8'):
+            update = self.source['contracts'][api_id]['backend_schema_metadata_updates'][-1]
+            self.assertEqual('70207bb145c10dae13aa98bb0401b214168d965b', update['revision'])
+            self.assertIn('no live publication claim', update['scope'])
+
     def test_suno_action_scope_guidance_survives_projection(self):
         projected = json.loads((ROOT / 'imports/suno.json').read_text())
         for document in (self.plugins['suno'], projected):
@@ -939,6 +1055,45 @@ class CozeCatalogTests(unittest.TestCase):
             projected = json.loads((ROOT / 'imports' / f'{key}-task.json').read_text())
             self.assertEqual({f'/{key}/tasks'}, set(projected['paths']))
             validate_spec(projected)
+
+    def test_seedream_task_editor_preserves_single_batch_and_empty_records(self):
+        import yaml
+
+        projected = json.loads((ROOT / 'imports/seedream-task.json').read_text())
+        self.assertEqual(projected, yaml.safe_load((ROOT / 'imports/seedream-task.yaml').read_text()))
+        validate_spec(projected)
+        route = '/seedream/tasks'
+        self.assertEqual({route}, set(projected['paths']))
+        canonical = self.plugins['seedream']['paths'][route]['post']
+        operation = projected['paths'][route]['post']
+        self.assertEqual('getTaskResults', operation['operationId'])
+        self.assertEqual(canonical['parameters'], operation['parameters'])
+        self.assertEqual(canonical['requestBody'], operation['requestBody'])
+        self.assertIn('401', canonical['responses'])
+        self.assertEqual({'200'}, set(operation['responses']))
+
+        raw_schema = canonical['responses']['200']['content']['application/json']['schema']
+        schema = operation['responses']['200']['content']['application/json']['schema']
+        for fields in (schema['properties'], schema['properties']['items']['items']['properties']):
+            self.assertEqual('number', fields['finished_at']['type'])
+            self.assertNotIn('format', fields['finished_at'])
+            self.assertTrue(fields['response']['additionalProperties'])
+            result = fields['response']['properties']
+            image = result['data']['items']['properties']
+            self.assertTrue({'image_url', 'b64_json', 'size', 'error'} <= set(image))
+            self.assertEqual({'code', 'message'}, set(result['error']['properties']))
+
+        record = {'id': 'example-task', 'type': 'images', 'trace_id': 'example-trace',
+                  'created_at': 10.25, 'request': {'model': 'doubao-seedream-5-0-lite-260128'}}
+        success = {**record, 'finished_at': 12.5,
+                   'response': {'success': True, 'task_id': record['id'],
+                                'data': [{'image_url': 'https://example.com/result.png'}, {'b64_json': 'aQ=='}],
+                                'extra_result_field': True}}
+        failure = {**record, 'finished_at': 11.5,
+                   'response': {'success': False, 'error': {'code': 'example', 'message': 'Example error'}}}
+        for payload in ({}, record, success, failure, {'items': [success, failure], 'count': 2}):
+            OAS30Validator(raw_schema).validate(payload)
+            OAS30Validator(schema).validate(payload)
 
     def test_error_union_accepts_a_real_error_shape(self):
         operation=self.plugins['shorturl']['paths']['/shorturl']['post']

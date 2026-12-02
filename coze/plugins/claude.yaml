@@ -2332,6 +2332,15 @@ paths:
                   - claude-3-sonnet-20240229
                   - gpt-6.2-astra
                   - gpt-6.2-sol
+                  - gemini-3.8-flash
+                  - gemini-4-argon
+                  - gemini-4-carbon
+                  - gemini-4-hydrogen
+                  - gemini-4-neon
+                  - grok-4.7
+                  - grok-4.5
+                  - grok-4
+                  - grok-3
                   type: string
                   description: Used to complete the model you prompted.
                 tools:

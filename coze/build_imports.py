@@ -22,17 +22,23 @@ def concrete_objects(value):
     return value
 
 
-def editor_formats(value, *, plain_string_formats=()):
+def editor_formats(value, *, plain_urls=False, plain_uuids=False):
     """Coze Studio treats schema formats as file/media assist types only."""
     if isinstance(value, dict):
-        field_type = value.get('type')
-        field_format = value.get('format')
-        omit = ((field_type in ('number', 'integer') and field_format in ('double', 'float', 'int32', 'int64'))
-                or (field_type == 'string' and field_format in plain_string_formats))
-        return {k: editor_formats(v, plain_string_formats=plain_string_formats) for k, v in value.items()
-                if not (omit and k == 'format')}
+        schema_type = value.get('type')
+        schema_format = value.get('format')
+        omit = (
+            (schema_type in ('number', 'integer') and schema_format in ('double', 'float', 'int32', 'int64'))
+            or (plain_urls and schema_type == 'string' and schema_format == 'uri')
+            or (plain_uuids and schema_type == 'string' and schema_format == 'uuid')
+        )
+        return {
+            key: editor_formats(child, plain_urls=plain_urls, plain_uuids=plain_uuids)
+            for key, child in value.items()
+            if not (omit and key == 'format')
+        }
     if isinstance(value, list):
-        return [editor_formats(v, plain_string_formats=plain_string_formats) for v in value]
+        return [editor_formats(child, plain_urls=plain_urls, plain_uuids=plain_uuids) for child in value]
     return value
 
 def kind(s):
@@ -142,7 +148,7 @@ def midjourney_import():
             body.setdefault('required', []).append('async')
         if name == 'translate':
             body['properties']['content'].pop('default', None)
-    return editor_formats(concrete_objects(doc), plain_string_formats=('uri',))
+    return editor_formats(concrete_objects(doc), plain_urls=True)
 
 
 def main():
@@ -236,6 +242,34 @@ def main():
         report[key+'-task']=[{'field':'POST '+uri+'/response/data/items/'+media_field,'kind':'declared_output','reason':'Coze drops undeclared media URLs from dynamic task results.'}]
         (target/f'{key}-task.json').write_text(json.dumps(doc,ensure_ascii=False,indent=2)+'\n')
         (target/f'{key}-task.yaml').write_text(yaml.safe_dump(doc,allow_unicode=True,sort_keys=False,width=100))
+
+    # Seedream records the generation result inside each task record.
+    doc = json.loads((ROOT / 'plugins/seedream.json').read_text())
+    image_responses = doc['paths']['/seedream/images']['post']['responses']
+    result_fields = copy.deepcopy(image_responses['200']['content']['application/json']['schema']['properties'])
+    result_fields['error'] = image_responses['500']['content']['application/json']['schema']['properties']['error']
+    uri = '/seedream/tasks'
+    op = doc['paths'][uri]['post']
+    op['responses'] = {'200': op['responses']['200']}
+    schema = op['responses']['200']['content']['application/json']['schema']
+    for shape in (schema, *schema['oneOf']):
+        fields = shape.get('properties', {})
+        if 'response' in fields:
+            fields['response']['properties'] = copy.deepcopy(result_fields)
+        if 'items' in fields:
+            batch_fields = fields['items']['items']['properties']
+            batch_fields['response']['properties'] = copy.deepcopy(result_fields)
+    doc['paths'] = {uri: doc['paths'][uri]}
+    doc = editor_formats(doc)
+    report['seedream-task'] = [
+        {'kind': 'declared_output', 'reason':
+         'Keep image results and error fields visible inside the original single and batch task response objects.'},
+        {'kind': 'editor_format', 'reason':
+         'Coze Studio imports the 200 response and rejects double format annotations. Task timestamps remain numbers.'},
+    ]
+    (target / 'seedream-task.json').write_text(json.dumps(doc, ensure_ascii=False, indent=2) + '\n')
+    (target / 'seedream-task.yaml').write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False, width=100))
+
     doc=json.loads((ROOT/'plugins/fish.json').read_text())
     voice_doc=copy.deepcopy(doc)
     voice_doc['paths']={'/fish/model':{'get':voice_doc['paths']['/fish/model']['get']}}
@@ -309,7 +343,7 @@ def main():
             op['responses']={'200':op['responses']['200']}
             for media in op['responses']['200'].get('content',{}).values():
                 media['schema']=project(media['schema'],loc+'/response')
-    doc['paths']['/suno/midi']['post']['description']='Retrieve MIDI note data from supported audio. Submit once and poll getTaskResults. The completed response contains instruments and note events, not a downloadable MIDI file. If a generated audio ID is unsupported, upload audio you own and use the returned audio_id.'
+    doc['paths']['/suno/midi']['post']['description']='First run all_stems on authorized source audio and wait for completion. Select one completed stem from data[].id as audio_id, not the original full song or separation task ID. Submit once and poll getTaskResults. The completed response contains instruments and note events, not a downloadable MIDI file.'
     doc['paths']['/suno/timing']['post']['description']='Return aligned lyric words and their start/end times for supported audio. If a generated ID is unsupported, upload audio you own and use the returned audio_id. The store example is a short excerpt of a real 38-word response.'
     # Fresh Coze calls return objects for default lyrics and style expansion,
     # unlike the older array shapes in the public snapshot.
@@ -383,6 +417,30 @@ def main():
     (target/'nano-banana.json').write_text(json.dumps(doc,ensure_ascii=False,indent=2)+'\n')
     (target/'nano-banana.yaml').write_text(yaml.safe_dump(doc,allow_unicode=True,sort_keys=False,width=100))
 
+    # Veo retains the full API contract in plugins/. Its editor uses one
+    # success response and explicit fields for both recorded task outcomes.
+    doc = json.loads((ROOT / 'plugins/veo.json').read_text())
+    notes.clear()
+    for uri, methods in doc['paths'].items():
+        operation = methods['post']
+        location = 'POST ' + uri
+        request = operation['requestBody']['content']['application/json']
+        request['schema'] = project(request['schema'], location + '/request')
+        operation['responses'] = {'200': operation['responses']['200']}
+        response = operation['responses']['200']['content']['application/json']
+        response['schema'] = project(response['schema'], location + '/response')
+    doc = editor_formats(concrete_objects(doc), plain_urls=True, plain_uuids=True)
+    report['veo'] = copy.deepcopy(notes) + [
+        {'kind': 'single_response_status', 'reason':
+         'Coze Studio imports only the 200 response. The full API contract retains the other statuses.'},
+        {'kind': 'editor_format', 'reason':
+         'Remove URI, UUID, and numeric format annotations rejected by Coze Studio. Wire strings and numbers retain their types.'},
+        {'kind': 'declared_output', 'reason':
+         'Keep video URLs and terminal error fields visible in the original single and batch task responses.'},
+    ]
+    (target / 'veo.json').write_text(json.dumps(doc, ensure_ascii=False, indent=2) + '\n')
+    (target / 'veo.yaml').write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False, width=100))
+
     # Prepared video store forms. These are not evidence of host import or a
     # successful generation; retain the caller's explicit model and task IDs.
     for key in ('seedance', 'happyhorse'):
@@ -430,6 +488,23 @@ def main():
             'Remove only numeric format annotations rejected by the official Studio parameter mapper; retain number/integer types, values and media fields.'})
         (target/f'{key}.json').write_text(json.dumps(doc,ensure_ascii=False,indent=2)+'\n')
         (target/f'{key}.yaml').write_text(yaml.safe_dump(doc,allow_unicode=True,sort_keys=False,width=100))
+
+    # Studio accepts only the 200 response and treats formats as editor hints.
+    key = 'wan'
+    doc = json.loads((ROOT / 'plugins/wan.json').read_text())
+    for methods in doc['paths'].values():
+        for operation in methods.values():
+            operation['responses'] = {'200': operation['responses']['200']}
+    doc = editor_formats(doc, plain_urls=True)
+    report[key] = [
+        {'kind': 'single_response_status', 'reason':
+         'Coze Studio imports only the 200 response. The full API contract declares the error statuses.'},
+        {'kind': 'editor_format', 'reason':
+         'Remove the URI and numeric format annotations rejected by Coze Studio. URL strings and number fields retain their wire types.'},
+    ]
+    (target / 'wan.json').write_text(json.dumps(doc, ensure_ascii=False, indent=2) + '\n')
+    (target / 'wan.yaml').write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False, width=100))
+
     # ACE Music declares conditional request contracts. Coze edits individual
     # fields, while the API validates each selected action against the full schema.
     key = 'acemusic'
@@ -454,7 +529,7 @@ def main():
         op['responses'] = {'200': op['responses']['200']}
         if path != '/acemusic/assets':
             op['description'] += ' Use the fields for the selected action only; retain the returned task_id and retrieve the original task.'
-    doc = editor_formats(concrete_objects(doc), plain_string_formats=('uri', 'uuid'))
+    doc = editor_formats(concrete_objects(doc), plain_urls=True, plain_uuids=True)
     report[key] = list(notes) + [{'kind': 'editor_format', 'reason': 'Remove URI, UUID and numeric format annotations rejected by Coze Studio. URLs and asset IDs remain strings.'}, {'kind': 'conditional_constraints',
         'reason': 'The editor exposes individual fields. The full API validates required fields per selected song or retrieval action.'}]
     (target / 'acemusic.json').write_text(json.dumps(doc, ensure_ascii=False, indent=2) + '\n')

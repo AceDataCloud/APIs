@@ -36,14 +36,18 @@ limitation, not a portable Coze build result.
 
 ## What is exercised
 
-For ACE Music, Seedance, HappyHorse, Nano Banana and Midjourney, both JSON and YAML pass through
-kin-openapi parsing and official `Openapi3T.Validate`,
+For ACE Music, Seedance, HappyHorse, Nano Banana, Midjourney and Wan (`--service wan`),
+both JSON and YAML pass through kin-openapi parsing and official `Openapi3T.Validate`,
 `Openapi3Operation.ToEinoSchemaParameterInfo`, `ToolInfo.ToReqAPIParameter`
 and `ToolInfo.ToRespAPIParameter`.
 
 - The four ACE Music HTTP tools preserve private Authorization, task and track IDs, audio URLs, lyrics, batch results and terminal errors. Asset IDs remain strings in the Coze form, and the canonical schema retains its UUID format. The [historical ACE Music results](acemusic-result.json) cover the original three tools.
 - Both Midjourney formats passed 54 checks each. The eight HTTP tools preserve image and video URLs, image and video IDs, terminal errors and finish times in both single and batch task results. The probe checks asynchronous submissions using in-memory fixtures.
 - Existing two-tool image and video imports preserve their same-task retrieval fields and media paths.
+- Wan's two tools retain video models, reference URL arrays, direct result
+  fields, and single and batch task records. The task `response` keeps the API's
+  open object in each record. The editor import uses the HTTP 200 response
+  schema and plain strings for reference URLs.
 - Single/batch task errors and the returned media fields stay visible.
 - Authorization is required with no default/example credential.
 - An in-memory `x-variable-ref=adc_auth` survives the official mapper. No token
@@ -54,8 +58,8 @@ and `ToolInfo.ToRespAPIParameter`.
 
 The 2026-10-19 run exposed numeric `format: double` values that pass ordinary
 OpenAPI validation but fail Coze's response editor, which interprets formats
-as file/media assist types. The projections omit only those numeric format
-annotations; number types, fields and full canonical contracts remain.
+as file/media assist types. Omitting those annotations keeps the original number
+types and fields in the editor import and the complete definitions in the canonical contracts.
 
 ## Limits and next host checks
 

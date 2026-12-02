@@ -17,6 +17,8 @@ Generate text and build conversations with Grok models through Ace Data Cloud.
 export ACEDATACLOUD_API_KEY='YOUR_API_KEY'
 ```
 
+[Detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en) · [Current pricing](https://platform.acedata.cloud/services/grok?lang=en)
+
 ## Quickstart
 
 ### Request
@@ -74,6 +76,10 @@ Explore the supported endpoints and integration guides for Grok.
 | API | Path | Integration Guidance |
 | ---- | ---- | ------------ |
 | [Grok Chat Completion API](https://platform.acedata.cloud/documents/grok-chat-completions?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/grok/chat/completions` | [Grok Chat Completion API Integration Guide](docs/grok_chat_completions_api_integration_guide.md) |
+
+## Messages format
+
+Use `grok-4.7`, `grok-4.5`, `grok-4` or `grok-3` on `POST /v1/messages` when your client uses the Messages protocol. Send `model`, `messages` and the required `max_tokens`, then read text from `content` blocks instead of `choices`. See the [Messages guide](https://platform.acedata.cloud/documents/claude-messages?lang=en) for the request format. Charges follow the requested model; for `grok-4.7`, ordinary input plus cache-read and cache-write tokens totaling **200,000 or more** uses long-context pricing.
 
 ## Troubleshooting
 

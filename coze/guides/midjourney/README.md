@@ -6,7 +6,7 @@ The import passed the pinned open-source Coze Studio parser and tool-field mappe
 
 ## Set up the caller's API key
 
-1. Register or sign in, initialize **General Application** if needed, and open **Manage Keys**. Check your Midjourney API access, current pricing and balance. [Applications](https://platform.acedata.cloud/console/applications?from=coze&utm_source=coze&utm_medium=referral&utm_campaign=evergreen) · [Midjourney service](https://platform.acedata.cloud/services/d87e5e99-b797-4ade-9e73-b896896b0461?from=coze&utm_source=coze&utm_medium=referral&utm_campaign=evergreen)
+1. Use an Ace Data Cloud application with existing Midjourney API access. Copy its API key or create a key under **Manage Keys**. Check current pricing and balance. [Applications](https://platform.acedata.cloud/console/applications?from=coze&utm_source=coze&utm_medium=referral&utm_campaign=evergreen) · [Midjourney service](https://platform.acedata.cloud/services/d87e5e99-b797-4ade-9e73-b896896b0461?from=coze&utm_source=coze&utm_medium=referral&utm_campaign=evergreen)
 2. Store the key as a private string named `adc_auth` with the value `Bearer <your API key>`. Bind the **Authorization** header on each tool with **Reference → adc_auth**. Leave shared defaults empty and keep the key out of prompts and exported workflows.
 
 ## Generate an image and retrieve it

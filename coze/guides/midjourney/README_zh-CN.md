@@ -6,7 +6,7 @@
 
 ## 绑定调用者自己的 API Key
 
-1. 注册或登录 Ace Data Cloud，按需初始化 **General Application**，再打开 **Manage Keys**。核对 Midjourney 权限、当前价格和账户余额。[应用管理](https://platform.acedata.cloud/console/applications?from=coze&utm_source=coze&utm_medium=referral&utm_campaign=evergreen) · [Midjourney 服务](https://platform.acedata.cloud/services/d87e5e99-b797-4ade-9e73-b896896b0461?from=coze&utm_source=coze&utm_medium=referral&utm_campaign=evergreen)
+1. 使用已有 Midjourney API 访问权限的 Ace Data Cloud 应用，复制其 API Key，或在 **Manage Keys** 中创建密钥。核对当前价格和账户余额。[应用管理](https://platform.acedata.cloud/console/applications?from=coze&utm_source=coze&utm_medium=referral&utm_campaign=evergreen) · [Midjourney 服务](https://platform.acedata.cloud/services/d87e5e99-b797-4ade-9e73-b896896b0461?from=coze&utm_source=coze&utm_medium=referral&utm_campaign=evergreen)
 2. 创建私有字符串 `adc_auth`，填入 `Bearer <你的 API Key>`。每个工具的 **Authorization** 请求头都通过 **引用（Reference）→ adc_auth** 绑定。共享默认值留空，密钥仅保存在私有变量内。
 
 ## 生成图片并取回结果

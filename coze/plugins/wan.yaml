@@ -11,8 +11,7 @@ servers:
 paths:
   /wan/tasks:
     post:
-      summary: '{''zh-cn'': ''查询、批量查询或删除 Wan 异步视频任务。'', ''en'': ''Retrieve, batch-retrieve, or delete
-        asynchronous Wan video tasks.''}'
+      summary: Retrieve one asynchronous Wan video task or multiple tasks in a batch.
       responses:
         '200':
           content:
@@ -486,16 +485,16 @@ paths:
                   description: Operation type. Use `retrieve` to get a single task, and use `retrieve_batch`
                     to batch retrieve multiple tasks.
         required: true
-      description: '{''zh-cn'': ''查询、批量查询或删除 Wan 异步视频任务。'', ''en'': ''Retrieve, batch-retrieve, or delete
-        asynchronous Wan video tasks.''} Full input requirements: https://platform.acedata.cloud/documents/wan-tasks
-        A non-null response can be a progress snapshot. Require terminal success and a non-empty primary
-        media URL or content, not just a cover image or an empty data array.'
+      description: 'Retrieve one asynchronous Wan video task or multiple tasks in a batch. Full input
+        requirements: https://platform.acedata.cloud/documents/wan-tasks A non-null response can be a
+        progress snapshot. Require terminal success and a non-empty primary media URL or content, not
+        just a cover image or an empty data array.'
       externalDocs:
         url: https://platform.acedata.cloud/documents/wan-tasks
   /wan/videos:
     post:
-      summary: '{''zh-cn'': ''使用 Wan 生成视频，支持文本、首尾帧以及图像/视频/音频等参考素材。'', ''en'': ''Use Wan to generate videos,
-        supporting text, first and last frames, as well as reference materials such'
+      summary: Use Wan to generate videos, supporting text, first and last frames, as well as reference
+        materials such as images, videos, and audio.
       responses:
         '200':
           content:
@@ -873,10 +872,9 @@ paths:
                     images (and vocal tones, if any) from the reference videos to generate videos that
                     match the reference features.
         required: true
-      description: '{''zh-cn'': ''使用 Wan 生成视频，支持文本、首尾帧以及图像/视频/音频等参考素材。'', ''en'': ''Use Wan to generate
-        videos, supporting text, first and last frames, as well as reference materials such Full input
-        requirements: https://platform.acedata.cloud/documents/wan-videos Submit once with async=true.
-        Retain task_id and poll the matching task tool; a task ID is not a completed result. Do not resubmit
-        while pending.'
+      description: 'Use Wan to generate videos, supporting text, first and last frames, as well as reference
+        materials such as images, videos, and audio. Full input requirements: https://platform.acedata.cloud/documents/wan-videos
+        Submit once with async=true. Retain task_id and poll the matching task tool; a task ID is not
+        a completed result. Do not resubmit while pending.'
       externalDocs:
         url: https://platform.acedata.cloud/documents/wan-videos
