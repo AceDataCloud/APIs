@@ -59,6 +59,28 @@ to that protocol's provider group; it is not a new Ace provider and does not
 change either commercial Coze region. Default inclusion and public plugin-store
 discovery remain separate release goals.
 
+For Coze Coding custom models, open **Model list → Add custom model → Custom integration**.
+Choose the protocol, enter the matching Base API URL below, paste your raw Ace
+Data Cloud API key and copy an exact model ID compatible with that protocol
+from the [model directory](https://platform.acedata.cloud/models?lang=en).
+Save and run Coze's connection test, then check a short message and a tool call
+in your Agent. Verify path construction, streaming and tool handling separately
+for each protocol and tenant version.
+
+| Protocol | Base API URL | Configuration guide |
+|---|---|---|
+| OpenAI Chat Completions | `https://api.acedata.cloud/v1` | [Chat setup](https://platform.acedata.cloud/documents/coze-chat-integration?lang=en) |
+| OpenAI Responses | `https://api.acedata.cloud/v1` | [Responses setup](https://platform.acedata.cloud/documents/coze-responses-integration?lang=en) |
+| Anthropic Messages | `https://api.acedata.cloud` | [Messages setup](https://platform.acedata.cloud/documents/coze-messages-integration?lang=en) |
+
+A General application key works directly and charges usage to the General
+balance. An optional Coding Plan key uses plan Credits with the same client
+configuration; it does not fall back to the General balance. If you choose the
+plan, copy its key under **Coding Plan → Manage → Manage keys** in Applications.
+Review the [plan pricing](https://platform.acedata.cloud/services/coding?tab=pricing&lang=en)
+and the plan's model/API coverage before choosing a key. This custom-model
+connection is separate from installing service plugins.
+
 ## Developer catalog
 
 This launch review covers 35 API plugin entries across 34 services, including a
@@ -111,7 +133,7 @@ publication steps.
 ## Get your Ace Data Cloud API key
 
 1. Open [Applications](https://platform.acedata.cloud/console/applications?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) and sign in or register.
-2. Find **General Application**, initialize it if needed, and use the copy button marked **1**. Check service access and the available balance.
+2. Find **General Application**, initialize it if needed, and use the copy button marked **1**.
 
 ![Copy the API key from General Application](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
 
