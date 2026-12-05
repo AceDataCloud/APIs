@@ -53,7 +53,7 @@ class QuickstartResponsesTests(unittest.TestCase):
     def test_all_api_quickstarts_include_response_json_after_the_request(self):
         mappings = yaml.safe_load((ROOT / "sync.yaml").read_text())["mappings"]
         paths = [ROOT / "README.md"] + [
-            ROOT / service / "README.md" for service in mappings if service not in {"sora", "coze"}
+            ROOT / service / "README.md" for service in mappings if service not in {"sora", "coze", "digitalhuman"}
         ]
         for path in paths:
             with self.subTest(readme=path.relative_to(ROOT)):
@@ -102,7 +102,6 @@ class QuickstartResponsesTests(unittest.TestCase):
             "seedance": lambda value: value["response"]["data"]["content"]["video_url"],
             "minimax": lambda value: value["task"]["content"]["url"],
             "maestro": lambda value: value["response"]["data"]["variants"][0]["output_url"],
-            "digitalhuman": lambda value: value["response"]["video_url"],
         }
         for service, output in rows.items():
             with self.subTest(service=service):

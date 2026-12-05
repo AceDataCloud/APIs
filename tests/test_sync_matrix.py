@@ -47,6 +47,18 @@ class SyncMatrixTests(unittest.TestCase):
         mappings = sync_matrix.load_mappings(ROOT / "sync.yaml")
         self.assertTrue(all(config.get("metadata") for config in mappings.values()))
 
+    def test_private_digitalhuman_is_not_provisioned_or_promoted_as_public(self):
+        mappings = sync_matrix.load_mappings(ROOT / "sync.yaml")
+        config = mappings["digitalhuman"]
+        self.assertFalse(config.get("create_missing", False))
+        self.assertIn("private", config["metadata"]["description"])
+        self.assertIn("Historical reference only", config["metadata"]["description"])
+        self.assertNotIn("/services/digitalhuman", config["metadata"]["homepage"])
+        matrix = sync_matrix.build_matrix(mappings, ["digitalhuman/README.md"])
+        row, = matrix
+        self.assertEqual(row["dir"], "digitalhuman")
+        self.assertFalse(row["create_missing"])
+
     def test_legacy_flag_and_non_platform_homepages_are_rejected(self):
         import yaml
 

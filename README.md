@@ -7,7 +7,7 @@ English API guides and runnable examples for chat, images, music, video, speech 
 ## Get an API key
 
 1. Open [Applications](https://platform.acedata.cloud/console/applications?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) and sign in or register.
-2. Find **General Application** and click the copy button marked **1**. If needed, select **Initialize General Application** first. Confirm access to this service and enough balance for your request.
+2. Find **General Application** and click the copy button marked **1**. If needed, select **Initialize General Application** first.
 
 ![Copy the API key from General Application using the button marked 1](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
 
@@ -16,6 +16,8 @@ English API guides and runnable examples for chat, images, music, video, speech 
 ```bash
 export ACEDATACLOUD_API_KEY='YOUR_API_KEY'
 ```
+
+[Detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en)
 
 ## Quickstart
 
@@ -86,7 +88,7 @@ Illustrative response. Read `choices[0].message.content` for the answer.
 | `deepseek/` | [DeepSeekAPI](https://github.com/AceDataCloud/DeepSeekAPI) | [deepseek API quickstart](deepseek/README.md) |
 | `mimo/` | [MiMoAPI](https://github.com/AceDataCloud/MiMoAPI) | [mimo API quickstart](mimo/README.md) |
 | `dreamina/` | [DreaminaAPI](https://github.com/AceDataCloud/DreaminaAPI) | [dreamina API quickstart](dreamina/README.md) |
-| `digitalhuman/` | [DigitalHumanAPI](https://github.com/AceDataCloud/DigitalHumanAPI) | [digitalhuman API quickstart](digitalhuman/README.md) |
+| `digitalhuman/` | [DigitalHumanAPI](https://github.com/AceDataCloud/DigitalHumanAPI) | [Private; historical reference only](digitalhuman/README.md) |
 | `turnstile/` | [TurnstileAPI](https://github.com/AceDataCloud/TurnstileAPI) | [turnstile API quickstart](turnstile/README.md) |
 | `recaptcha/` | [ReCaptchaAPI](https://github.com/AceDataCloud/ReCaptchaAPI) | [recaptcha API quickstart](recaptcha/README.md) |
 | `hcaptcha/` | [HCaptchaAPI](https://github.com/AceDataCloud/HCaptchaAPI) | [hcaptcha API quickstart](hcaptcha/README.md) |

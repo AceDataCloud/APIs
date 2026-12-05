@@ -23,7 +23,7 @@ class MirrorOwnershipTests(unittest.TestCase):
         paths = [ROOT / "README.md"] + [
             ROOT / directory / "README.md"
             for directory in mappings
-            if directory not in {"sora", "face"}
+            if directory not in {"sora", "face", "digitalhuman"}
         ]
         for path in paths:
             with self.subTest(readme=path.relative_to(ROOT)):
@@ -33,6 +33,60 @@ class MirrorOwnershipTests(unittest.TestCase):
                 self.assertNotIn("create-api-key-en.png", text)
                 self.assertIn("platform.acedata.cloud/console/applications", text)
 
+    def test_private_digitalhuman_has_no_public_quickstart(self):
+        text = (ROOT / "digitalhuman/README.md").read_text()
+        self.assertIn("private", text)
+        self.assertIn("not available", text)
+        self.assertNotIn("## Quickstart", text)
+        self.assertNotIn("curl", text)
+        self.assertNotIn("api.acedata.cloud", text)
+        self.assertNotIn("/documents/digitalhuman", text)
+        self.assertNotIn("/services/digitalhuman", text)
+        index = (ROOT / "README.md").read_text()
+        row, = [line for line in index.splitlines() if "`digitalhuman/`" in line]
+        self.assertIn("Private; historical reference only", row)
+        self.assertNotIn("quickstart", row.lower())
+
+    def test_music_onboarding_keeps_short_key_steps_and_help_links(self):
+        for service in ("acemusic", "suno"):
+            text = (ROOT / service / "README.md").read_text()
+            section = text.split("## Get an API key\n", 1)[1].split("## Quickstart", 1)[0]
+            with self.subTest(service=service):
+                self.assertIn("copy button marked **1**", section)
+                self.assertIn("get-api-key-en.png", section)
+                self.assertIn("platform-credential-create?lang=en", section)
+                self.assertNotIn("Confirm access", section)
+                self.assertNotIn("task-query access", section)
+                self.assertNotIn("Create", section)
+                self.assertIn("## Troubleshooting", text)
+
+    def test_coze_custom_models_keep_protocol_specific_urls_and_key_choices(self):
+        text = (ROOT / "coze/README.md").read_text()
+        section = text.split("## Native model-provider status\n", 1)[1].split("## Developer catalog", 1)[0]
+        self.assertIn("Model list → Add custom model → Custom integration", section)
+        for protocol, base, alias in (
+            ("OpenAI Chat Completions", "https://api.acedata.cloud/v1", "coze-chat-integration"),
+            ("OpenAI Responses", "https://api.acedata.cloud/v1", "coze-responses-integration"),
+            ("Anthropic Messages", "https://api.acedata.cloud", "coze-messages-integration"),
+        ):
+            self.assertIn(f"| {protocol} | `{base}` |", section)
+            self.assertIn(f"/documents/{alias}?lang=en", section)
+        for requirement in ("General application key works directly", "optional Coding Plan key",
+                            "same client", "does not fall back", "connection test",
+                            "streaming and tool handling separately", "separate from installing service plugins"):
+            self.assertIn(requirement, section)
+
+    def test_hidden_image_series_guide_is_not_linked_as_a_public_entry(self):
+        paths = [ROOT / "README.md", ROOT / "openai/README.md"]
+        paths.extend((ROOT / "openai/docs").glob("*.md"))
+        for path in paths:
+            with self.subTest(guide=path.relative_to(ROOT)):
+                self.assertNotIn("/documents/gpt-image-2-6-api", path.read_text())
+        readme = (ROOT / "openai/README.md").read_text()
+        self.assertIn("/openai/images/generations", readme)
+        self.assertIn("/openai/images/edits", readme)
+        self.assertIn('"model": "gpt-image-2.6-flare"', readme)
+
     def test_no_legacy_agent_dispatch_listener_remains(self):
         self.assertFalse((ROOT / ".github/workflows/sync-from-docs.yml").exists())
 
@@ -41,7 +95,7 @@ class MirrorOwnershipTests(unittest.TestCase):
         paths = [ROOT / "README.md"] + [
             ROOT / directory / "README.md"
             for directory in mappings
-            if directory not in {"sora", "face"}
+            if directory not in {"sora", "face", "digitalhuman"}
         ]
         for path in paths:
             with self.subTest(readme=path.relative_to(ROOT)):

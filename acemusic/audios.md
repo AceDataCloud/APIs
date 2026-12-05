@@ -4,7 +4,7 @@
 
 ## 获取凭据
 
-在 [控制台](https://platform.acedata.cloud/console/applications) 开通 ACE Music，或使用已获该服务权限的通用应用凭据。请求携带 `Authorization: Bearer YOUR_API_KEY`。应用余额、凭据限额和服务权限均会检查。
+在 [控制台](https://platform.acedata.cloud/console/applications) 的通用应用复制 API Key，也可使用已有 ACE Music 应用的 Key。请求携带 `Authorization: Bearer YOUR_API_KEY`。[详细密钥指南](https://platform.acedata.cloud/documents/platform-credential-create?lang=zh-cn) · [当前价格](https://platform.acedata.cloud/services/acemusic?tab=pricing)
 
 ## 灵感模式
 

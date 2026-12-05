@@ -585,14 +585,13 @@ mappings:
   digitalhuman:
     repo: AceDataCloud/DigitalHumanAPI
     metadata:
-      description: Digital Human API. Create a talking-person video from a portrait and speech audio through Ace Data Cloud.
-      homepage: https://platform.acedata.cloud/services/digitalhuman?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen
+      description: Digital Human API is private and unavailable in the public catalog. Historical reference only; choose a public video service for new integrations.
+      homepage: https://platform.acedata.cloud/services?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen
       topics:
         - digitalhuman
         - api
         - acedatacloud
         - digitalhuman-api
-    create_missing: true
     exclude:
       - .github
       - .gitbooks
