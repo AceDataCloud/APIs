@@ -205,6 +205,90 @@ class QuickstartResponsesTests(unittest.TestCase):
         self.assertIn('one completed stem', midi_text)
         self.assertIn('not a downloadable `.mid` file', midi_text)
 
+    def test_sonnet_55_documents_both_protocols_without_changing_messages_quickstart(self):
+        text = (ROOT / "claude/README.md").read_text()
+        section = text.split("## Claude Sonnet 5.5\n", 1)[1].split("\n## ", 1)[0]
+        for requirement in ("`claude-sonnet-5-5`", "claude-chat-completions?lang=en",
+                            "claude-messages?lang=en", "`model` and `messages`",
+                            "`max_tokens`", "choices[0].message.content", "native thinking blocks",
+                            "signatures", "adaptive thinking", "`claude-fable-5`"):
+            self.assertIn(requirement, section)
+        first_call = quickstart(text)
+        request = json.loads(re.search(r"--data '(.*?)'", first_call, re.S)[1])
+        response, = response_blocks(first_call)
+        self.assertIn("https://api.acedata.cloud/v1/messages", first_call)
+        self.assertEqual(request["model"], "claude-sonnet-5-5")
+        self.assertEqual(request["model"], response["model"])
+        self.assertGreater(request["max_tokens"], 0)
+        self.assertTrue(request["messages"])
+        self.assertTrue(response["content"][0]["text"])
+        guide = (ROOT / "claude/docs/claude_chat_completions_api_integration_guide.md").read_text()
+        basic = guide.split("## Basic Usage\n", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("`claude-sonnet-5-5`", basic)
+        self.assertIn("`claude-fable-5` remains available", basic)
+
+    def test_seedance_defaults_and_billing_keep_same_task_quickstart(self):
+        text = (ROOT / "seedance/README.md").read_text()
+        guide = (ROOT / "seedance/docs/seedance_videos_generation_api_integration_guide.md").read_text()
+        for content, title in ((text, "Defaults and billing estimates"), (guide, "Billing estimates")):
+            section = content.split("## " + title + "\n", 1)[1].split("\n## ", 1)[0]
+            with self.subTest(document=title):
+                for requirement in ("`1080p`", "`720p`", "1.0 Pro and Pro Fast", "1.0 Lite and 1.5 Pro",
+                                    "silent tier", "`frames / 24`", "only video references",
+                                    "Image and audio references use the ordinary tier", "tab=pricing"):
+                    self.assertIn(requirement, section)
+        audio = next(line for line in guide.splitlines() if line.startswith("- `generate_audio`"))
+        self.assertIn("1.5 Pro generates audio by default", audio)
+        self.assertIn("`generate_audio: false`", audio)
+        self.assertNotIn("Default `false`", audio)
+        frames = next(line for line in guide.splitlines() if line.startswith("- `frames`"))
+        self.assertIn("1.0 only", frames)
+        self.assertIn("`29`–`289`", frames)
+        first_call = quickstart(text)
+        request = json.loads(re.search(r"--data '(.*?)'", first_call, re.S)[1])
+        accepted, pending, completed = response_blocks(first_call)
+        self.assertEqual(request, pending["request"])
+        self.assertEqual(request, completed["request"])
+        self.assertEqual(accepted["task_id"], pending["id"])
+        self.assertEqual(pending["id"], completed["id"])
+        self.assertEqual(completed["id"], completed["response"]["task_id"])
+        self.assertIsNone(pending["finished_at"])
+        self.assertTrue(completed["response"]["success"])
+
+    def test_seedream_reference_charges_and_upper_bound_estimates_are_documented(self):
+        for filename in ("seedream/README.md", "seedream/docs/seedream_images_generation_api_integration_guide.md"):
+            text = (ROOT / filename).read_text()
+            section = text.split("## Billing estimates and final usage\n", 1)[1].split("\n## ", 1)[0]
+            with self.subTest(document=filename):
+                for requirement in ("first reference image", "0.03 Credits", "0.51 Credits", "1.02 Credits",
+                                    "0.255", "0.54", "0.69", "`1K`/`1.5K`", "`2K`", "17 outputs",
+                                    "including the base", "Lite, 4.5 and 4.0", "sequential_image_generation_options.max_images",
+                                    "15 input and output images combined", "successful output", "once", "tab=pricing"):
+                    self.assertIn(requirement, section)
+        readme = (ROOT / "seedream/README.md").read_text()
+        first_call = quickstart(readme)
+        request = json.loads(re.search(r"--data '(.*?)'", first_call, re.S)[1])
+        response, = response_blocks(first_call)
+        self.assertEqual(request["model"], "doubao-seedream-5-5-261028")
+        self.assertTrue(request["prompt"])
+        self.assertTrue(response["data"][0]["image_url"])
+
+    def test_updated_service_guides_link_general_key_steps_and_canonical_references(self):
+        rows = (
+            ("claude/docs/claude_chat_completions_api_integration_guide.md", "claude-chat-completions"),
+            ("seedance/docs/seedance_videos_generation_api_integration_guide.md", "seedance-videos"),
+            ("seedream/docs/seedream_images_generation_api_integration_guide.md", "seedream-images"),
+        )
+        for filename, alias in rows:
+            text = (ROOT / filename).read_text()
+            with self.subTest(document=filename):
+                self.assertIn("../README.md#get-an-api-key", text)
+                self.assertIn(f"platform.acedata.cloud/documents/{alias}?lang=en", text)
+                self.assertIn("platform-credential-create?lang=en", text)
+                self.assertNotIn("docs.acedata.cloud", text)
+                self.assertNotIn('"Acquire"', text)
+                self.assertNotIn("create-api-key-en.png", text)
+
     def test_model_specific_task_states_and_seedance_output_variants_are_documented(self):
         maestro = quickstart((ROOT / "maestro/README.md").read_text())
         _, pending, completed = response_blocks(maestro)

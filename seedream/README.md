@@ -80,6 +80,14 @@ Open or download `data[0].image_url` returned by your request.
 - Pro layers: one PNG/JPEG, `layer_decomposition: true`; returns a base plus up to 16 positioned PNG layers.
 - Lite streaming: `stream: true` with `Accept: application/x-ndjson`; do not combine with async/callback.
 
+## Billing estimates and final usage
+
+Seedream 5.0 Pro includes the first reference image; each additional reference costs **0.03 Credits**. Successful ordinary outputs cost **0.51 Credits** at the low pixel tier or **1.02 Credits** at the high tier. Layer outputs cost **0.255 / 0.51 Credits** at the corresponding tiers, including the base image. One low-tier output with 1, 2 or 7 references costs 0.51, 0.54 or 0.69 Credits respectively.
+
+Before generation, Pro estimates use `1K`/`1.5K` for the low tier and `2K` for the high tier; decomposition estimates allow up to **17 outputs including the base**. Lite, 4.5 and 4.0 image-set estimates use `sequential_image_generation_options.max_images`, limited by **15 input and output images combined**. If the output limit is omitted in `auto` mode, the estimate uses the remaining slots up to 15, not one output.
+
+The final `usage` counts successful outputs only. Settlement uses actual output counts and pixel tiers, with reference-image charges applied once under the selected model's rules. Seedream 5.5 charges for every reference; Flash includes references. See [current pricing](https://platform.acedata.cloud/services/seedream?lang=en&tab=pricing) and the [image integration guide](docs/seedream_images_generation_api_integration_guide.md#billing-estimates-and-final-usage).
+
 ## Troubleshooting
 
 - For authentication errors, open [Manage Keys](https://platform.acedata.cloud/console/credentials?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) to check the key’s allowed APIs, expiration and usage limit.

@@ -1,6 +1,6 @@
 # Seedream Images API integration guide
 
-Use `POST https://api.acedata.cloud/seedream/images` with an AceDataCloud bearer token. Acquire a token from the [Seedream API page](https://platform.acedata.cloud/documents/86ad30f3-0bc8-4b9b-b019-b9fa5b05672e).
+Use `POST https://api.acedata.cloud/seedream/images` with an AceDataCloud bearer token. Copy your General Application key using the [illustrated key steps](../README.md#get-an-api-key); a separate service key is not required. See the [Seedream Images reference](https://platform.acedata.cloud/documents/seedream-images?lang=en) and [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en).
 
 ## Model selection
 
@@ -70,7 +70,22 @@ Lite/4.x streaming uses `"stream": true` and `Accept: application/x-ndjson`. Rea
 
 A normal response includes `success`, `task_id`, `trace_id`, `data`, optional `tools`, and `usage`. Each data item can contain `image_url` or `b64_json`, `size`, and `output_format`. Lite image sets can include per-item `error` objects without discarding successful items. Layer responses additionally include `z_index`, `name`, `description`, and bounding boxes.
 
-Save results you want to keep before their URLs expire. Seedream 5.5 charges for each reference image and each successful output by pixel tier. Seedream 5.0 Flash charges a flat rate for each successful output and includes reference images. The base image and layers are individual outputs. [Current pricing](https://platform.acedata.cloud/services/seedream?tab=pricing)
+Save results you want to keep before their URLs expire.
+
+## Billing estimates and final usage
+
+Seedream 5.0 Pro includes the first reference image and charges **0.03 Credits** for each additional reference, once per request. Its output rates are:
+
+| Output type | Low tier (up to 2,610,000 pixels) | High tier (above 2,610,000 pixels) |
+|---|---|---|
+| Ordinary image | 0.51 Credits | 1.02 Credits |
+| Base image or decomposed layer | 0.255 Credits | 0.51 Credits |
+
+For one ordinary low-tier output, 1, 2 or 7 reference images cost 0.51, 0.54 or 0.69 Credits respectively. Ordinary Pro generation still returns a single image; additional references do not enable image sets.
+
+Before generation, Pro estimates use the requested size: `1K`/`1.5K` select the low tier, while `2K` selects the high tier. Decomposition estimates allow up to 17 outputs including the base. Lite, 4.5 and 4.0 image-set estimates use `sequential_image_generation_options.max_images`, capped by the remaining slots within 15 input and output images combined. In `auto` mode, omitting that limit estimates all remaining slots, rather than one output.
+
+Final settlement uses the actual successful output count and pixel tier. Read `usage.generated_images`; failed outputs are not included. The base image and layers count as individual outputs. Reference charges apply once under the selected model's rules: Pro's first reference is free, Seedream 5.5 charges for every reference image, and Flash includes references with its flat per-output rate. [Current pricing](https://platform.acedata.cloud/services/seedream?lang=en&tab=pricing)
 
 ## Error codes
 
