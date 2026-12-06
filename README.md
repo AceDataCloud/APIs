@@ -84,7 +84,6 @@ Illustrative response. Read `choices[0].message.content` for the answer.
 | `grok/` | [GrokAPI](https://github.com/AceDataCloud/GrokAPI) | Grok chat completions API docs |
 | `glm/` | [GlmAPI](https://github.com/AceDataCloud/GlmAPI) | GLM chat completions API docs |
 | `kimi/` | [KimiAPI](https://github.com/AceDataCloud/KimiAPI) | Kimi chat completions API docs |
-| `coze/` | [CozeAPI](https://github.com/AceDataCloud/CozeAPI) | Importable OpenAPI plugin schemas for Coze / 扣子 |
 | `deepseek/` | [DeepSeekAPI](https://github.com/AceDataCloud/DeepSeekAPI) | [deepseek API quickstart](deepseek/README.md) |
 | `mimo/` | [MiMoAPI](https://github.com/AceDataCloud/MiMoAPI) | [mimo API quickstart](mimo/README.md) |
 | `dreamina/` | [DreaminaAPI](https://github.com/AceDataCloud/DreaminaAPI) | [dreamina API quickstart](dreamina/README.md) |
@@ -121,7 +120,7 @@ Ace Data Cloud provides [Model Context Protocol (MCP)](https://modelcontextproto
 
 This is the source-of-truth monorepo. Changes pushed to `main` are automatically synced to the standalone repos via GitHub Actions.
 
-The mapping between subdirectories and standalone repos is defined in [`sync.yaml`](sync.yaml). To replay specific mirrors on main, run the **Sync to Sub-Repos** workflow with `directories` set to their comma-separated mapping names (for example `acemusic,coze`).
+The mapping between subdirectories and standalone repos is defined in [`sync.yaml`](sync.yaml). To replay specific mirrors on main, run the **Sync to Sub-Repos** workflow with `directories` set to their comma-separated mapping names (for example `acemusic,suno`).
 
 Each mapping also owns the repository's English About description, platform homepage and topics. After syncing the files, the workflow publishes those fields, including when files are already current. A failed About update is reported separately. Update the mapping to change the public metadata; do not edit it separately on a mirror.
 

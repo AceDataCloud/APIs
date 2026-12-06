@@ -1,5 +1,7 @@
 # Coze service plugins
 
+Ace Data Cloud retired this integration on December 6, 2026. The schemas and guides below are retained for existing deployments. For maintained integrations, see the [Ace Data Cloud API catalog](https://github.com/AceDataCloud/APIs#apis).
+
 Use a service-specific plugin to add music, image or video tools to a Coze Agent
 or Workflow. Ace Data Cloud provides these integrations and bills API usage to
 the caller's Ace account. They are not endorsements by the model brands or
