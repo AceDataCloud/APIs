@@ -524,20 +524,6 @@ mappings:
     exclude:
       - .github
       - .gitbooks
-  coze:
-    repo: AceDataCloud/CozeAPI
-    exclude:
-      - .github
-      - .gitbooks
-    metadata:
-      description: 'Ace Data Cloud service plugins for Coze: importable OpenAPI schemas, setup guides and examples for music, image and video workflows.'
-      homepage: https://platform.acedata.cloud/documents?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen
-      topics:
-        - coze
-        - openapi
-        - api
-        - acedatacloud
-        - coze-api
   deepseek:
     repo: AceDataCloud/DeepSeekAPI
     metadata:
