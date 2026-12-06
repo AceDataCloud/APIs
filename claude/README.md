@@ -77,6 +77,12 @@ Explore the supported endpoints and integration guides for Claude.
 | [Claude Messages API](https://platform.acedata.cloud/documents/claude-messages?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/v1/messages` | [Claude Messages API Integration Guide](docs/claude_messages_api_integration_guide.md) |
 | [Claude Messages Count Tokens API](https://platform.acedata.cloud/documents/claude-messages-count-tokens?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/v1/messages/count_tokens` | [Claude Messages Count Tokens API Integration Guide](docs/claude_messages_count_tokens_api_integration_guide.md) |
 
+## Claude Sonnet 5.5
+
+Use `claude-sonnet-5-5` with either [Chat Completions](https://platform.acedata.cloud/documents/claude-chat-completions?lang=en) or [Messages](https://platform.acedata.cloud/documents/claude-messages?lang=en). Chat Completions requires `model` and `messages` and returns the answer in `choices[0].message.content`. Messages also requires `max_tokens` and returns `content` blocks, as in the Quickstart above.
+
+Prefer Messages for native thinking blocks, signatures, adaptive thinking and native tool semantics; do not expect those blocks in the Chat Completions response. Existing public model aliases, including `claude-fable-5`, remain available.
+
 ## Gemini and Grok on Messages
 
 The shared `/v1/messages` endpoint also accepts `gemini-3.8-flash`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen`, `gemini-4-neon`, `grok-4.7`, `grok-4.5`, `grok-4` and `grok-3`. Keep `messages` and the required `max_tokens`; read text from `content` blocks rather than `choices`. Follow the [Messages guide](docs/claude_messages_api_integration_guide.md#gemini-38-flash-and-gemini-4) for history, streaming and tool results. This does not add these models to Count Tokens.

@@ -4,11 +4,9 @@ This article introduces the Seedance Videos Generation API integration instructi
 
 ## Application Process
 
-To use the Seedance Videos Generation API, apply for the corresponding service on the [Seedance Videos Generation API](https://platform.acedata.cloud/documents/0083b874-4da6-40df-87e3-835b1300c1e8) page. After entering the page, click the "Acquire" button.
+Copy your General Application API key using the [illustrated key steps](../README.md#get-an-api-key). One key works across services; you do not need to apply separately for each service. Optional scoped credentials and key settings are covered in the [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en).
 
-If you are not logged in or registered, you will be automatically redirected to the login page inviting you to register and log in. After logging in or registering, you will be automatically returned to the current page.
-
-There is a free quota available for first-time applicants, allowing you to use this API for free. **One API key can call every service on the platform — you do not need to apply separately for each service.**
+See the [Seedance Videos reference](https://platform.acedata.cloud/documents/seedance-videos?lang=en) for the public request fields.
 
 ## Basic Usage
 
@@ -24,18 +22,18 @@ The most basic usage is to input a `content` array containing a single text item
   - `image_url`: `{ "type": "image_url", "role": "first_frame|last_frame|reference_image", "image_url": { "url": "https://..." } }`.
   - `audio_url` (Seedance 2.0): `{ "type": "audio_url", "audio_url": { "url": "https://..." } }` — reference audio for voice timbre / background music.
   - `video_url` (Seedance 2.0): `{ "type": "video_url", "video_url": { "url": "https://..." } }` — reference video for subject, camera movement, motion or overall style.
-- `resolution`: output resolution, one of `480p`, `720p`, `1080p`, `4k`. Seedance 2.5 supports up to `1080p`; `4k` is supported only by `doubao-seedance-2-0-260128`; `doubao-seedance-2-0-fast-260128` and `doubao-seedance-2-0-mini-260615` cap at `720p`. If omitted, a default resolution is selected based on the chosen model.
+- `resolution`: output resolution, one of `480p`, `720p`, `1080p`, `4k`. Seedance 2.5 supports up to `1080p`; `4k` is supported only by `doubao-seedance-2-0-260128`; `doubao-seedance-2-0-fast-260128` and `doubao-seedance-2-0-mini-260615` cap at `720p`. If omitted, Seedance 1.0 Pro and Pro Fast default to `1080p`, while 1.0 Lite and 1.5 Pro default to `720p`.
 - `ratio`: aspect ratio, one of `16:9`, `4:3`, `1:1`, `3:4`, `9:16`, `21:9`, `adaptive`. Default `16:9`.
 - `duration`: video duration in seconds, model-specific:
   - Seedance 1.0 Pro / 1.0 Pro Fast: `2`–`12`.
   - Seedance 1.5 Pro: `4`–`12`, or `-1` for automatic duration.
   - Seedance 2.0 series: `4`–`15`, or `-1` for automatic duration.
   - Seedance 2.5: `4`–`30`, or `-1`; edit tasks require `-1`.
-- `frames`: frame count, `29`–`361` (must satisfy 25+4n). Use either `duration` or `frames`; if both are specified, `frames` takes precedence over `duration`.
+- `frames`: Seedance 1.0 only; frame count `29`–`289` (must satisfy 25+4n). Use either `duration` or `frames`; if both are specified, `frames` takes precedence over `duration`. Billing uses `frames / 24` seconds. Use `duration` for Seedance 1.5 Pro and 2.x.
 - `seed`: random seed, integer `-1`–`4294967295` (`-1` = random).
 - `camerafixed`: whether to fix the camera position, `true` / `false`.
 - `watermark`: whether to add a watermark, `true` / `false`.
-- `generate_audio`: whether to generate audio. Supported by Seedance 1.5 Pro and 2.x; other models ignore it. Default `false`.
+- `generate_audio`: whether to generate synchronized audio. Supported by Seedance 1.5 Pro and 2.x. Seedance 1.5 Pro generates audio by default; set `generate_audio: false` explicitly to select the silent tier. There is no shared `false` default for all models.
 - `callback_url`: an asynchronous callback URL. When provided, the API returns immediately with a `task_id` and POSTs the result to this URL when generation completes.
 - `async`: optional. When `true`, the API returns immediately with a `task_id` (no `callback_url` required); poll the result with the Seedance Tasks API.
 
@@ -81,6 +79,12 @@ The returned result contains the following fields:
 - `data`: the result of the video generation task, including `status`, `video_url`, and `model`.
 
 Download the generated video from the `video_url` field.
+
+## Billing estimates
+
+When `resolution` is omitted, estimates use `1080p` for Seedance 1.0 Pro and Pro Fast, and `720p` for 1.0 Lite and 1.5 Pro. For 1.5 Pro, omitted `generate_audio` selects the audio tier; explicitly set it to `false` for the silent tier. For 1.0, `frames` overrides `duration` and billing uses `frames / 24` seconds.
+
+For Seedance 2.x, only video references select the video-reference pricing tier. Image and audio references use the ordinary tier. Check [current pricing](https://platform.acedata.cloud/services/seedance?lang=en&tab=pricing) for the selected model and resolution.
 
 ## Workflows
 

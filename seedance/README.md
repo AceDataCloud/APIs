@@ -147,6 +147,15 @@ Keep querying the original task after a timeout or page reload. Submit again whe
 | `doubao-seedance-1-0-lite-t2v-250428` | 1.0 Lite T2V | Lightweight text-to-video |
 | `doubao-seedance-1-0-lite-i2v-250428` | 1.0 Lite I2V | Lightweight image-to-video |
 
+## Defaults and billing estimates
+
+- When `resolution` is omitted, Seedance 1.0 Pro and Pro Fast use `1080p`; 1.0 Lite and 1.5 Pro use `720p` for estimates.
+- Seedance 1.5 Pro generates audio by default. Set `generate_audio: false` explicitly to select the silent tier; there is no shared `false` default for all models.
+- For Seedance 1.0, a supplied `frames` value takes precedence over `duration`, and billing uses `frames / 24` seconds.
+- For Seedance 2.x, only video references select the video-reference pricing tier. Image and audio references use the ordinary tier.
+
+Check [current pricing](https://platform.acedata.cloud/services/seedance?lang=en&tab=pricing) before submitting. Keep polling the same task until completion; acceptance is not the final result.
+
 ## APIs and Guides
 
 Explore the supported endpoints and integration guides for Seedance Video Generation.
