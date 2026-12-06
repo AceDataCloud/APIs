@@ -11,15 +11,6 @@
       "limits": "Ace screenshot, redacted; reused from Dify guide. The example key name is Dify tutorial; use Coze tutorial instead. No Coze credential dialog is shown."
     },
     {
-      "file": "create-api-key-en.png",
-      "source_url": "https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png",
-      "page_url": "https://github.com/AceDataCloud/SunoDify/blob/8d3d03570e73324220f111f7fe343da0792a8071/README.md",
-      "retrieved_at": "2026-10-18",
-      "edited": false,
-      "sha256": "977c06780b36ca33f2fb3ba546e2594efe5895400e4cb58d842eb564c3bb09da",
-      "limits": "Ace screenshot, redacted; the sample credential name belongs to the reused Dify guide, not a Coze preset."
-    },
-    {
       "file": "coze-official-agent-tools.webp",
       "source_url": "https://p9-arcosite.byteimg.com/tos-cn-i-goo7wpa0wc/fa26b8b67af0431ebccd9e4c00607bb8~tplv-goo7wpa0wc-topic.webp",
       "page_url": "https://docs.coze.cn/guides_use_plugin",
