@@ -74,6 +74,10 @@ Save results you want to keep before their URLs expire.
 
 ## Billing estimates and final usage
 
+Seedream 5.5 charges **0.226 Credits** per successful output up to **2,610,000 pixels**, or **0.400 Credits** above that threshold within supported sizes. Each input reference image adds **0.087 Credits**, charged once per request.
+
+Seedream 5.0 Flash charges **0.209 Credits** per successful output; input reference images are free. For both models, layer decomposition charges for each successful output, including the base image.
+
 Seedream 5.0 Pro includes the first reference image and charges **0.03 Credits** for each additional reference, once per request. Its output rates are:
 
 | Output type | Low tier (up to 2,610,000 pixels) | High tier (above 2,610,000 pixels) |
