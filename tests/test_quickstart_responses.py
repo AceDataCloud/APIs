@@ -265,6 +265,17 @@ class QuickstartResponsesTests(unittest.TestCase):
                                     "including the base", "Lite, 4.5 and 4.0", "sequential_image_generation_options.max_images",
                                     "15 input and output images combined", "successful output", "once", "tab=pricing"):
                     self.assertIn(requirement, section)
+                seedream_55 = section.split("Seedream 5.5 charges ", 1)[1].split("\n\n", 1)[0]
+                for requirement in ("0.226 Credits", "up to **2,610,000 pixels**", "0.400 Credits",
+                                    "above that threshold within supported sizes", "Each input reference image",
+                                    "0.087 Credits", "once per request"):
+                    self.assertIn(requirement, seedream_55)
+                flash = section.split("Seedream 5.0 Flash charges ", 1)[1].split("\n\n", 1)[0]
+                for requirement in ("0.209 Credits", "per successful output", "input reference images are free",
+                                    "For both models", "layer decomposition", "including the base image"):
+                    self.assertIn(requirement, flash)
+                for old_rate in ("0.34 Credits", "0.59 Credits", "0.13 Credits", "0.31 Credits"):
+                    self.assertNotIn(old_rate, section)
         readme = (ROOT / "seedream/README.md").read_text()
         first_call = quickstart(readme)
         request = json.loads(re.search(r"--data '(.*?)'", first_call, re.S)[1])
