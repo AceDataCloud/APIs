@@ -260,8 +260,8 @@ class QuickstartResponsesTests(unittest.TestCase):
             text = (ROOT / filename).read_text()
             section = text.split("## Billing estimates and final usage\n", 1)[1].split("\n## ", 1)[0]
             with self.subTest(document=filename):
-                for requirement in ("first reference image", "0.03 Credits", "0.51 Credits", "1.02 Credits",
-                                    "0.255", "0.54", "0.69", "`1K`/`1.5K`", "`2K`", "17 outputs",
+                for requirement in ("first reference image", "0.035 Credits", "0.53 Credits", "1.06 Credits",
+                                    "0.265", "0.565", "0.74", "`1K`/`1.5K`", "`2K`", "17 outputs",
                                     "including the base", "Lite, 4.5 and 4.0", "sequential_image_generation_options.max_images",
                                     "15 input and output images combined", "successful output", "once", "tab=pricing"):
                     self.assertIn(requirement, section)
@@ -274,7 +274,8 @@ class QuickstartResponsesTests(unittest.TestCase):
                 for requirement in ("0.209 Credits", "per successful output", "input reference images are free",
                                     "For both models", "layer decomposition", "including the base image"):
                     self.assertIn(requirement, flash)
-                for old_rate in ("0.34 Credits", "0.59 Credits", "0.13 Credits", "0.31 Credits"):
+                for old_rate in ("0.34 Credits", "0.59 Credits", "0.13 Credits", "0.31 Credits",
+                                 "0.03 Credits", "0.51 Credits", "1.02 Credits", "0.255", "0.54", "0.69"):
                     self.assertNotIn(old_rate, section)
         readme = (ROOT / "seedream/README.md").read_text()
         first_call = quickstart(readme)
@@ -284,11 +285,32 @@ class QuickstartResponsesTests(unittest.TestCase):
         self.assertTrue(request["prompt"])
         self.assertTrue(response["data"][0]["image_url"])
 
+    def test_serp_link_resolution_is_optional_and_preserves_unresolved_links(self):
+        for filename in ("serp/README.md", "serp/docs/google_serp_api_integration_guide.md"):
+            text = (ROOT / filename).read_text()
+            with self.subTest(document=filename):
+                for requirement in ("`resolve_links`", "optional boolean", "default `false`",
+                                    '`"resolve_links": true`', "Google redirect URLs", "`link` fields",
+                                    "destination webpage URLs", "in parallel", "2 seconds per page",
+                                    "timed-out or unresolvable entries retain their original links"):
+                    self.assertIn(requirement, text)
+        readme = (ROOT / "serp/README.md").read_text()
+        first_call = quickstart(readme)
+        request = json.loads(re.search(r"--data '(.*?)'", first_call, re.S)[1])
+        response, = response_blocks(first_call)
+        self.assertTrue(request["query"])
+        self.assertEqual(request["type"], "search")
+        self.assertNotIn("model", request)
+        self.assertNotIn("resolve_links", request)
+        self.assertTrue(response["organic"][0]["link"])
+        self.assertGreater(readme.index("## Resolve result links"), readme.index("### Response JSON"))
+
     def test_updated_service_guides_link_general_key_steps_and_canonical_references(self):
         rows = (
             ("claude/docs/claude_chat_completions_api_integration_guide.md", "claude-chat-completions"),
             ("seedance/docs/seedance_videos_generation_api_integration_guide.md", "seedance-videos"),
             ("seedream/docs/seedream_images_generation_api_integration_guide.md", "seedream-images"),
+            ("serp/docs/google_serp_api_integration_guide.md", "serp-google"),
         )
         for filename, alias in rows:
             text = (ROOT / filename).read_text()

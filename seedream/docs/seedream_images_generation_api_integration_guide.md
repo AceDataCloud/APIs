@@ -78,14 +78,14 @@ Seedream 5.5 charges **0.226 Credits** per successful output up to **2,610,000 p
 
 Seedream 5.0 Flash charges **0.209 Credits** per successful output; input reference images are free. For both models, layer decomposition charges for each successful output, including the base image.
 
-Seedream 5.0 Pro includes the first reference image and charges **0.03 Credits** for each additional reference, once per request. Its output rates are:
+Seedream 5.0 Pro includes the first reference image and charges **0.035 Credits** for each additional reference, once per request. Its output rates are:
 
 | Output type | Low tier (up to 2,610,000 pixels) | High tier (above 2,610,000 pixels) |
 |---|---|---|
-| Ordinary image | 0.51 Credits | 1.02 Credits |
-| Base image or decomposed layer | 0.255 Credits | 0.51 Credits |
+| Ordinary image | 0.53 Credits | 1.06 Credits |
+| Base image or decomposed layer | 0.265 Credits | 0.53 Credits |
 
-For one ordinary low-tier output, 1, 2 or 7 reference images cost 0.51, 0.54 or 0.69 Credits respectively. Ordinary Pro generation still returns a single image; additional references do not enable image sets.
+For one ordinary low-tier output, 1, 2 or 7 reference images cost 0.53, 0.565 or 0.74 Credits respectively. Ordinary Pro generation still returns a single image; additional references do not enable image sets.
 
 Before generation, Pro estimates use the requested size: `1K`/`1.5K` select the low tier, while `2K` selects the high tier. Decomposition estimates allow up to 17 outputs including the base. Lite, 4.5 and 4.0 image-set estimates use `sequential_image_generation_options.max_images`, capped by the remaining slots within 15 input and output images combined. In `auto` mode, omitting that limit estimates all remaining slots, rather than one output.
 
