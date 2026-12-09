@@ -2,7 +2,7 @@
 
 Generate images from text and edit reference images through Ace Data Cloud.
 
-[API documentation](https://platform.acedata.cloud/documents/nano-banana-images-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [Models and pricing](https://platform.acedata.cloud/services/nano-banana?utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [中文文档](https://platform.acedata.cloud/documents/nano-banana-images-integration?lang=zh-cn&utm_source=github&utm_medium=referral&utm_campaign=evergreen)
+[API documentation](https://platform.acedata.cloud/documents/nano-banana-images-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [Models and pricing](https://platform.acedata.cloud/services/nano-banana?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [中文文档](https://platform.acedata.cloud/documents/nano-banana-images-integration?lang=zh-cn&utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 
 ## Get an API key
 
@@ -29,25 +29,25 @@ curl --fail-with-body --silent --show-error https://api.acedata.cloud/nano-banan
   --header 'Content-Type: application/json' \
   --data '{
   "action": "generate",
-  "model": "nano-banana-2.1",
-  "prompt": "A blue ceramic coffee mug on a white table, soft morning light, product photograph",
+  "model": "nano-banana-pro",
+  "prompt": "A photorealistic close-up portrait of an elderly Japanese ceramicist with deep, sun-etched wrinkles and a warm, knowing smile. He is carefully inspecting a freshly glazed tea bowl. The setting is his rustic, sun-drenched workshop. The scene is illuminated by soft, golden hour light streaming through a window, highlighting the fine texture of the clay. Captured with an 85mm portrait lens, resulting in a soft, blurred background (bokeh). The overall mood is serene and masterful. Vertical portrait orientation.",
   "count": 1
 }'
 ```
 
 ### Response JSON
 
-Illustrative response with placeholder identifiers and output values.
+Recorded response for the request above. Your request returns its own identifiers and image URL.
 
 ```json
 {
   "success": true,
-  "task_id": "TASK_ID",
-  "trace_id": "TRACE_ID",
+  "task_id": "70e6931b-6e34-43db-9e36-8765e2809d04",
+  "trace_id": "60df8d38-f265-4986-aec7-75c9220bced2",
   "data": [
     {
-      "image_url": "https://media.example.com/image.png",
-      "prompt": "A blue ceramic coffee mug on a white table, soft morning light, product photograph"
+      "prompt": "A photorealistic close-up portrait of an elderly Japanese ceramicist with deep, sun-etched wrinkles and a warm, knowing smile. He is carefully inspecting a freshly glazed tea bowl. The setting is his rustic, sun-drenched workshop. The scene is illuminated by soft, golden hour light streaming through a window, highlighting the fine texture of the clay. Captured with an 85mm portrait lens, resulting in a soft, blurred background (bokeh). The overall mood is serene and masterful. Vertical portrait orientation.",
+      "image_url": "https://cdn.acedata.cloud/assets/examples/nanobanana/1d0160b4-93f9-4229-8926-ea9ef0bed336-34b3dc2195e8.png"
     }
   ]
 }
@@ -55,14 +55,29 @@ Illustrative response with placeholder identifiers and output values.
 
 Open or download `data[0].image_url` returned by your request.
 
+## Nano Banana 3: models, sizes and pricing
+
+Set `model` to `nano-banana-3` for text-to-image generation or reference-image editing. For generation, supply `action: "generate"` and `prompt`; for editing, use `action: "edit"`, `prompt` and at least one reference in `image_urls`. Omitting `model` still selects `nano-banana`. There is no `nano-banana-3:official` variant. `nano-banana-2.1` remains available for 1K, 2K and 4K generation and editing, without an `:official` variant. Existing `nano-banana:official`, `nano-banana-2-lite:official`, `nano-banana-2:official` and `nano-banana-pro:official` models remain available with different billing.
+
+- `resolution`: `1K` (default), `2K` or `4K` for both generation and editing. With `aspect_ratio: "1:1"`, Nano Banana 3 returns 1024 × 1024, 2048 × 2048 or 4096 × 4096 pixels respectively.
+- `aspect_ratio`: `auto`, `1:1`, `3:2`, `2:3`, `16:9`, `9:16`, `4:3`, `3:4`, `21:9`, `5:4`, `4:5`, `1:4`, `4:1`, `1:8` or `8:1`. Availability depends on the model; Nano Banana 3 supports the long formats `1:4`, `4:1`, `1:8` and `8:1`.
+- `count`: request 1–4 images (default 1). Only successfully returned images are billed; `data` can contain fewer images than requested.
+
+| Model | 1K / 2K, per successful image | 4K, per successful image |
+|---|---|---|
+| `nano-banana-2` | 0.28 Credits | 0.33 Credits |
+| `nano-banana-3` | 0.28 Credits | 0.44 Credits |
+
+See [current models and pricing](https://platform.acedata.cloud/services/nano-banana?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) and the [image integration guide](docs/nano_banana_images_api_integration_guide.md) for all models and parameters. The recorded Quickstart above uses `nano-banana-pro`; selecting Nano Banana 3 does not change the `data[].image_url` result field.
+
 ## APIs and Guides
 
 Explore the supported endpoints and integration guides for Nano Banana Image Generation.
 
 | API | Path | Integration Guidance |
 | ---- | ---- | ------------ |
-| [Nano Banana Images API](https://platform.acedata.cloud/documents/nano-banana-images?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/nano-banana/images` | [Nano Banana Images API Integration Guide](https://platform.acedata.cloud/documents/nano-banana-images-integration?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
-| [$t(document_title_nanobanana_tasks_api)](https://platform.acedata.cloud/documents/nano-banana-tasks?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/nano-banana/tasks` | [Nano Banana Tasks API Integration Guide](https://platform.acedata.cloud/documents/nanobanana-tasks-integration?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
+| [Nano Banana Images API](https://platform.acedata.cloud/documents/nano-banana-images?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/nano-banana/images` | [Nano Banana Images API Integration Guide](https://platform.acedata.cloud/documents/nano-banana-images-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
+| [Nano Banana Tasks API](https://platform.acedata.cloud/documents/nano-banana-tasks?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/nano-banana/tasks` | [Nano Banana Tasks API Integration Guide](https://platform.acedata.cloud/documents/nanobanana-tasks-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 
 ## Troubleshooting
 
