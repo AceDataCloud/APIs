@@ -2,29 +2,11 @@
 
 This document introduces the integration and usage of the Nano Banana Images API. This interface supports two capabilities: **image generation (generate)** and **image editing (edit)**.
 
-## Application Process
+## Get an API key
 
-Before use, please enter the [Nano Banana Images API](https://platform.acedata.cloud/documents/23985a11-d713-41d1-ad84-24b021805b3d) on the Ace Data Cloud platform and click Acquire to apply for activation. The first application usually has free quotas available. Once activated, you can obtain the Bearer Token used to call the API from the platform.
+Follow the illustrated [General Application key steps](../README.md#get-an-api-key), then use that key as `Bearer {token}` in the examples below. For key restrictions and optional credential creation, see the [detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en).
 
-## Interface Overview
-
-- **Base URL**: `https://api.acedata.cloud`
-- **Endpoint**: `POST /nano-banana/images`
-- **Authentication Method**: Carry `authorization: Bearer {token}` in the HTTP Header
-- **Request Headers**:
-  - `accept: application/json`
-  - `content-type: application/json`
-- **Action**:
-  - `generate`: Generate images based on text prompts
-  - `edit`: Edit based on given images
-- **Model** (optional):
-  - `nano-banana` (default): Based on Gemini 2.5 Flash Image, fast speed, low cost
-  - `nano-banana-2`: Based on Gemini 3.1 Flash Image Preview, Pro-level quality + Flash speed
-  - `nano-banana-2.1`: Latest efficient image model; supports 1K, 2K, and 4K generation and editing
-  - `nano-banana-pro`: Based on Gemini 3 Pro Image Preview, highest quality
-- **Asynchronous Callback**: Optional, receive task completion notifications and results via `callback_url`
-
-Use the exact `model` ID `nano-banana-2.1`; there is no `nano-banana-2.1:official` variant. Omitting `model` still selects `nano-banana`. Existing `nano-banana:official`, `nano-banana-2-lite:official`, `nano-banana-2:official`, and `nano-banana-pro:official` variants remain available with different billing.
+[API reference](https://platform.acedata.cloud/documents/nano-banana-images?lang=en) · [Current pricing](https://platform.acedata.cloud/services/nano-banana?lang=en)
 
 ## Quick Start: Generate Image (`action=generate`)
 
@@ -40,9 +22,28 @@ curl -X POST 'https://api.acedata.cloud/nano-banana/images' \
   -H 'content-type: application/json' \
   -d '{
     "action": "generate",
+    "model": "nano-banana-pro",
     "prompt": "A photorealistic close-up portrait of an elderly Japanese ceramicist with deep, sun-etched wrinkles and a warm, knowing smile. He is carefully inspecting a freshly glazed tea bowl. The setting is his rustic, sun-drenched workshop. The scene is illuminated by soft, golden hour light streaming through a window, highlighting the fine texture of the clay. Captured with an 85mm portrait lens, resulting in a soft, blurred background (bokeh). The overall mood is serene and masterful. Vertical portrait orientation.",
     "count": 1
   }'
+```
+
+### Response JSON
+
+Recorded response for the request above; your request returns its own identifiers and image URL.
+
+```json
+{
+  "success": true,
+  "task_id": "70e6931b-6e34-43db-9e36-8765e2809d04",
+  "trace_id": "60df8d38-f265-4986-aec7-75c9220bced2",
+  "data": [
+    {
+      "prompt": "A photorealistic close-up portrait of an elderly Japanese ceramicist with deep, sun-etched wrinkles and a warm, knowing smile. He is carefully inspecting a freshly glazed tea bowl. The setting is his rustic, sun-drenched workshop. The scene is illuminated by soft, golden hour light streaming through a window, highlighting the fine texture of the clay. Captured with an 85mm portrait lens, resulting in a soft, blurred background (bokeh). The overall mood is serene and masterful. Vertical portrait orientation.",
+      "image_url": "https://cdn.acedata.cloud/assets/examples/nanobanana/1d0160b4-93f9-4229-8926-ea9ef0bed336-34b3dc2195e8.png"
+    }
+  ]
+}
 ```
 
 ### Request Example (Python)
@@ -58,6 +59,7 @@ headers = {
 }
 payload = {
     "action": "generate",
+    "model": "nano-banana-pro",
     "prompt": (
         "A photorealistic close-up portrait of an elderly Japanese ceramicist "
         "with deep, sun-etched wrinkles and a warm, knowing smile. He is carefully "
@@ -73,21 +75,25 @@ resp = requests.post(url, json=payload, headers=headers)
 print(resp.json())
 ```
 
-### Successful Response Example
+### Response JSON
+
+Recorded response for the generation example; your request returns its own identifiers and image URL.
 
 ```json
 {
   "success": true,
-  "task_id": "056f0589-a3dd-4ec2-8440-ad61f5038dfa",
-  "trace_id": "c48de83f-0077-426e-b02b-ff1d58179064",
+  "task_id": "70e6931b-6e34-43db-9e36-8765e2809d04",
+  "trace_id": "60df8d38-f265-4986-aec7-75c9220bced2",
   "data": [
     {
       "prompt": "A photorealistic close-up portrait of an elderly Japanese ceramicist with deep, sun-etched wrinkles and a warm, knowing smile. He is carefully inspecting a freshly glazed tea bowl. The setting is his rustic, sun-drenched workshop. The scene is illuminated by soft, golden hour light streaming through a window, highlighting the fine texture of the clay. Captured with an 85mm portrait lens, resulting in a soft, blurred background (bokeh). The overall mood is serene and masterful. Vertical portrait orientation.",
-      "image_url": "https://platform.cdn.acedata.cloud/nanobanana/69790adb-c85d-4362-ad9e-0c9ba4352cf4.png"
+      "image_url": "https://cdn.acedata.cloud/assets/examples/nanobanana/1d0160b4-93f9-4229-8926-ea9ef0bed336-34b3dc2195e8.png"
     }
   ]
 }
 ```
+
+Open or download `data[0].image_url` from your own response.
 
 ### Field Explanation
 
@@ -99,6 +105,32 @@ print(resp.json())
   - `image_url`: Direct URL of the generated image.
 
 > Note: Only `action` and `prompt` are required to generate an image at `/nano-banana/images`.
+
+## Models, sizes and pricing
+
+`POST /nano-banana/images` accepts these public model IDs:
+
+| Model | Supported resolutions | Use |
+|---|---|---|
+| `nano-banana` (default) | 1K | Image generation and editing |
+| `nano-banana-2-lite` | 1K | Fast image generation and editing |
+| `nano-banana-2` | 1K, 2K, 4K | Image generation and editing |
+| `nano-banana-2.1` | 1K, 2K, 4K | Image generation and editing |
+| `nano-banana-3` | 1K, 2K, 4K | Text-to-image generation and reference-image editing, including long aspect ratios |
+| `nano-banana-pro` | 1K, 2K, 4K | High-quality image generation and editing |
+
+Use the exact model ID `nano-banana-3`. Neither `nano-banana-2.1` nor `nano-banana-3` has an `:official` variant. Omitting `model` still selects `nano-banana`. Existing `nano-banana:official`, `nano-banana-2-lite:official`, `nano-banana-2:official`, and `nano-banana-pro:official` variants remain available with different billing.
+
+`resolution` defaults to `1K` and applies to both `generate` and `edit`. For Nano Banana 3 square images (`aspect_ratio: "1:1"`), `1K`, `2K` and `4K` correspond to 1024 × 1024, 2048 × 2048 and 4096 × 4096 pixels.
+
+`aspect_ratio` accepts `auto`, `1:1`, `3:2`, `2:3`, `16:9`, `9:16`, `4:3`, `3:4`, `21:9`, `5:4`, `4:5`, `1:4`, `4:1`, `1:8` and `8:1`. Available ratios depend on the model. Nano Banana 3 also supports the long formats `1:4`, `4:1`, `1:8` and `8:1`. Explicit `auto` uses the prompt's requested proportions or layout; without a clear size, generation uses the default frame and editing follows the closest supported ratio of the first reference image. Omitting `aspect_ratio` uses the default frame or reference ratio. Changing it during editing may redraw the image for the new frame.
+
+| Model | 1K / 2K, per successful image | 4K, per successful image |
+|---|---|---|
+| `nano-banana-2` | 0.28 Credits | 0.33 Credits |
+| `nano-banana-3` | 0.28 Credits | 0.44 Credits |
+
+Use `count` to request 1–4 images (default 1). Only successfully returned images are billed. For example, if you request three images and receive two, you pay for two. Failed or safety-rejected individual images do not prevent other successful images from being returned. Check [current pricing](https://platform.acedata.cloud/services/nano-banana?lang=en) for all models and variants.
 
 ## Edit Image (`action=edit`)
 
@@ -115,6 +147,7 @@ curl -X POST 'https://api.acedata.cloud/nano-banana/images' \
   -H 'content-type: application/json' \
   -d '{
     "action": "edit",
+    "model": "nano-banana",
     "prompt": "let this man wear on this T-shirt",
     "image_urls": [
       "https://cdn.acedata.cloud/v8073y.png",
@@ -137,6 +170,7 @@ headers = {
 }
 payload = {
     "action": "edit",
+    "model": "nano-banana",
     "prompt": "let this man wear on this T-shirt",
     "image_urls": [
         "https://cdn.acedata.cloud/v8073y.png",
@@ -178,21 +212,9 @@ Generating or editing may take some time. To avoid long connections occupying re
 2. The API will **immediately return** a response containing `task_id` (or basic results).
 3. When the task is completed, the platform will send the complete JSON to `callback_url` via `POST`. You can associate the request with the result using `task_id`.
 
-**Callback Payload Example** (field structure is consistent with synchronous success return):
+The callback uses the same final response fields as synchronous generation: `success`, `task_id`, `trace_id` and `data[].image_url`. Use the identifiers and media URLs from your actual task, not the recorded Quickstart above.
 
-```json
-{
-  "success": true,
-  "task_id": "6a97bf49-df50-4129-9e46-119aa9fca73c",
-  "trace_id": "9b4b1ff3-90f2-470f-b082-1061ec2948cc",
-  "data": [
-    {
-      "prompt": "a white siamese cat",
-      "image_url": "https://platform.cdn.acedata.cloud/nanobanana/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.png"
-    }
-  ]
-}
-```
+A task ID is acceptance, not completion. You can also follow the [task query guide](https://platform.acedata.cloud/documents/nanobanana-tasks-integration?lang=en) to query the same task until its final response is available. Do not submit another generation to check progress.
 
 ---
 
@@ -225,7 +247,7 @@ When a call fails, a standard error format and trace ID will be returned. Common
 
 - **Required**: `action`, `prompt`
 - **Edit Only**: `image_urls` (array, at least 1 item)
-- **Optional**: `model` (default `nano-banana`; choose `nano-banana-2-lite`, `nano-banana-2`, `nano-banana-2.1`, or `nano-banana-pro`; existing `:official` variants are listed above), `aspect_ratio` (width-to-height ratio, such as `1:1`, `16:9`), `resolution` (default `1K`; `nano-banana` and `nano-banana-2-lite` support only `1K`, while `nano-banana-2`, `nano-banana-2.1`, and `nano-banana-pro` support `1K`, `2K`, and `4K` for both generation and editing), `callback_url` (for asynchronous callback)
+- **Optional**: `model` (default `nano-banana`; choose `nano-banana-2-lite`, `nano-banana-2`, `nano-banana-2.1`, `nano-banana-3`, or `nano-banana-pro`; existing `:official` variants are listed above), `aspect_ratio` (`auto` or a supported width-to-height ratio; Nano Banana 3 also supports `1:4`, `4:1`, `1:8`, and `8:1`), `resolution` (default `1K`; `nano-banana` and `nano-banana-2-lite` support only `1K`, while `nano-banana-2`, `nano-banana-2.1`, `nano-banana-3`, and `nano-banana-pro` support `1K`, `2K`, and `4K` for both generation and editing), `callback_url` (for asynchronous callback)
 - **Headers**: Must provide `authorization: Bearer {token}`; `accept` is recommended to be set to `application/json`
 - **Image Accessibility**: `image_urls` must be direct links accessible publicly (HTTP/HTTPS), HTTPS is recommended
 - **Idempotency and Tracking**: Retain `task_id` and `trace_id` for troubleshooting and result association

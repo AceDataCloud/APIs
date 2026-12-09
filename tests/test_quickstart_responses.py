@@ -322,6 +322,64 @@ class QuickstartResponsesTests(unittest.TestCase):
                 self.assertNotIn('"Acquire"', text)
                 self.assertNotIn("create-api-key-en.png", text)
 
+    def test_nano_banana_models_sizes_and_successful_image_pricing(self):
+        for filename, title in (
+            ("nanobanana/README.md", "Nano Banana 3: models, sizes and pricing"),
+            ("nanobanana/docs/nano_banana_images_api_integration_guide.md", "Models, sizes and pricing"),
+        ):
+            text = (ROOT / filename).read_text()
+            section = text.split(f"## {title}\n", 1)[1].split("\n## ", 1)[0]
+            with self.subTest(document=filename):
+                for requirement in ("`nano-banana-3`", "`nano-banana-2.1`", "`nano-banana-pro`",
+                                    "`nano-banana:official`", "`nano-banana-2-lite:official`",
+                                    "`nano-banana-2:official`", "`nano-banana-pro:official`",
+                                    "`1K`", "`2K`", "`4K`", "1024 × 1024", "2048 × 2048", "4096 × 4096",
+                                    "`21:9`", "`5:4`", "`4:5`", "`1:4`", "`4:1`", "`1:8`", "`8:1`",
+                                    "| `nano-banana-2` | 0.28 Credits | 0.33 Credits |",
+                                    "| `nano-banana-3` | 0.28 Credits | 0.44 Credits |",
+                                    "1–4", "default 1", "successfully returned images are billed",
+                                    "Omitting `model` still selects `nano-banana`"):
+                    self.assertIn(requirement, section)
+                self.assertIn("platform-credential-create?lang=en", text)
+                self.assertNotIn("docs.acedata.cloud", text)
+
+    def test_nano_banana_quickstarts_keep_recorded_results_after_each_request(self):
+        readme = (ROOT / "nanobanana/README.md").read_text()
+        section = quickstart(readme)
+        request = json.loads(re.search(r"--data '(.*?)'", section, re.S)[1])
+        response, = response_blocks(section)
+        self.assertEqual(request["action"], "generate")
+        self.assertEqual(request["model"], "nano-banana-pro")
+        self.assertEqual(request["count"], 1)
+        self.assertEqual(response["data"][0]["prompt"], request["prompt"])
+        self.assertEqual(response["task_id"], "70e6931b-6e34-43db-9e36-8765e2809d04")
+        self.assertEqual(response["trace_id"], "60df8d38-f265-4986-aec7-75c9220bced2")
+        self.assertEqual(response["data"][0]["image_url"], "https://cdn.acedata.cloud/assets/examples/nanobanana/1d0160b4-93f9-4229-8926-ea9ef0bed336-34b3dc2195e8.png")
+        self.assertIn("get-api-key-en.png", readme)
+        self.assertNotIn("$t(", readme)
+        guide = (ROOT / "nanobanana/docs/nano_banana_images_api_integration_guide.md").read_text()
+        generation = guide.split("## Quick Start: Generate Image (`action=generate`)\n", 1)[1].split("\n## ", 1)[0]
+        blocks = re.findall(r"```(bash|python|json)\n(.*?)\n```", generation, re.S)
+        self.assertEqual([kind for kind, _ in blocks], ["bash", "json", "python", "json"])
+        self.assertEqual(response_blocks(generation), [response, response])
+        for kind, body in blocks:
+            if kind in {"bash", "python"}:
+                self.assertIn('"model": "nano-banana-pro"', body)
+                self.assertIn('"action": "generate"', body)
+        self.assertIn("../README.md#get-an-api-key", guide)
+        self.assertIn("platform.acedata.cloud/documents/nano-banana-images?lang=en", guide)
+        self.assertNotIn("click Acquire", guide)
+        self.assertNotIn("xxxxxxxx-xxxx", guide)
+        self.assertIn("query the same task until its final response is available", guide)
+        self.assertIn("Do not submit another generation to check progress", guide)
+        editing = guide.split("## Edit Image (`action=edit`)\n", 1)[1].split("\n## ", 1)[0]
+        edit_request = json.loads(re.search(r"-d '(.*?)'", editing, re.S)[1])
+        self.assertEqual(edit_request["model"], "nano-banana")
+        self.assertEqual(edit_request["action"], "edit")
+        self.assertTrue(edit_request["image_urls"])
+        edit_response, = response_blocks(editing)
+        self.assertEqual(edit_response["data"][0]["prompt"], edit_request["prompt"])
+
     def test_model_specific_task_states_and_seedance_output_variants_are_documented(self):
         maestro = quickstart((ROOT / "maestro/README.md").read_text())
         _, pending, completed = response_blocks(maestro)
