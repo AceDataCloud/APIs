@@ -333,15 +333,47 @@ class QuickstartResponsesTests(unittest.TestCase):
                 for requirement in ("`nano-banana-3`", "`nano-banana-2.1`", "`nano-banana-pro`",
                                     "`nano-banana:official`", "`nano-banana-2-lite:official`",
                                     "`nano-banana-2:official`", "`nano-banana-pro:official`",
-                                    "`1K`", "`2K`", "`4K`", "1024 × 1024", "2048 × 2048", "4096 × 4096",
+                                    "`1K`", "`2K`", "`4K`", "`8K`", "1024 × 1024", "2048 × 2048",
+                                    "4096 × 4096", "8192 × 8192", "Only `nano-banana-3` supports `8K`",
                                     "`21:9`", "`5:4`", "`4:5`", "`1:4`", "`4:1`", "`1:8`", "`8:1`",
-                                    "| `nano-banana-2` | 0.28 Credits | 0.33 Credits |",
-                                    "| `nano-banana-3` | 0.28 Credits | 0.44 Credits |",
+                                    "| `nano-banana-2` | 0.28 Credits | 0.33 Credits | Not supported |",
+                                    "| `nano-banana-3` | 0.28 Credits | 0.44 Credits | 0.71 Credits |",
                                     "1–4", "default 1", "successfully returned images are billed",
                                     "Omitting `model` still selects `nano-banana`"):
                     self.assertIn(requirement, section)
                 self.assertIn("platform-credential-create?lang=en", text)
                 self.assertNotIn("docs.acedata.cloud", text)
+
+    def test_nano_banana_transparency_and_layer_procedures(self):
+        title = "Nano Banana 3: transparent backgrounds and layers"
+        for filename in ("nanobanana/README.md", "nanobanana/docs/nano_banana_images_api_integration_guide.md"):
+            text = (ROOT / filename).read_text()
+            section = text.split(f"## {title}\n", 1)[1].split("\n## ", 1)[0]
+            with self.subTest(document=filename):
+                for requirement in ('only by `nano-banana-3`', '`background: "transparent"`',
+                                    'PNG', 'Alpha channel', '`auto`', '`opaque`',
+                                    '`layers: true` (default `false`)', '`count: 1`',
+                                    'not `transparent`', 'ascending `z_index`', '`z_index: 0`',
+                                    'opaque base', 'obscured areas filled in', 'transparent foregrounds',
+                                    'same canvas', 'once at the selected resolution', 'not per layer',
+                                    'query the same task to completion'):
+                    self.assertIn(requirement, section)
+                self.assertGreater(text.index(f"## {title}"), text.index("### Response JSON"))
+        guide = (ROOT / "nanobanana/docs/nano_banana_images_api_integration_guide.md").read_text()
+        layers = guide.split(f"## {title}\n", 1)[1].split("\n## ", 1)[0]
+        request, = response_blocks(layers)
+        self.assertEqual(request["model"], "nano-banana-3")
+        self.assertEqual(request["action"], "edit")
+        self.assertTrue(request["image_urls"])
+        self.assertTrue(request["prompt"])
+        self.assertEqual(request["resolution"], "1K")
+        self.assertIs(request["layers"], True)
+        self.assertEqual(request["count"], 1)
+        self.assertNotIn("background", request)
+        self.assertIn("Save all returned layers, not just `data[0].image_url`", layers)
+        self.assertIn("| `nano-banana-3` | 1K, 2K, 4K, 8K |", guide)
+        for model in ("nano-banana-2", "nano-banana-2.1", "nano-banana-pro"):
+            self.assertIn(f"| `{model}` | 1K, 2K, 4K |", guide)
 
     def test_nano_banana_quickstarts_keep_recorded_results_after_each_request(self):
         readme = (ROOT / "nanobanana/README.md").read_text()

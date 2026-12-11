@@ -103,6 +103,7 @@ Open or download `data[0].image_url` from your own response.
 - `data[]`: Result list.
   - `prompt`: The prompt used for generation (echo).
   - `image_url`: Direct URL of the generated image.
+  - `z_index`: Present for layered output; stack in ascending order, with 0 as the opaque base.
 
 > Note: Only `action` and `prompt` are required to generate an image at `/nano-banana/images`.
 
@@ -116,19 +117,19 @@ Open or download `data[0].image_url` from your own response.
 | `nano-banana-2-lite` | 1K | Fast image generation and editing |
 | `nano-banana-2` | 1K, 2K, 4K | Image generation and editing |
 | `nano-banana-2.1` | 1K, 2K, 4K | Image generation and editing |
-| `nano-banana-3` | 1K, 2K, 4K | Text-to-image generation and reference-image editing, including long aspect ratios |
+| `nano-banana-3` | 1K, 2K, 4K, 8K | Text-to-image generation and reference-image editing, including long aspect ratios, transparent backgrounds and layers |
 | `nano-banana-pro` | 1K, 2K, 4K | High-quality image generation and editing |
 
 Use the exact model ID `nano-banana-3`. Neither `nano-banana-2.1` nor `nano-banana-3` has an `:official` variant. Omitting `model` still selects `nano-banana`. Existing `nano-banana:official`, `nano-banana-2-lite:official`, `nano-banana-2:official`, and `nano-banana-pro:official` variants remain available with different billing.
 
-`resolution` defaults to `1K` and applies to both `generate` and `edit`. For Nano Banana 3 square images (`aspect_ratio: "1:1"`), `1K`, `2K` and `4K` correspond to 1024 × 1024, 2048 × 2048 and 4096 × 4096 pixels.
+`resolution` defaults to `1K` and applies to both `generate` and `edit`. Only `nano-banana-3` supports `8K`. For Nano Banana 3 square images (`aspect_ratio: "1:1"`), `1K`, `2K`, `4K` and `8K` correspond to 1024 × 1024, 2048 × 2048, 4096 × 4096 and 8192 × 8192 pixels.
 
 `aspect_ratio` accepts `auto`, `1:1`, `3:2`, `2:3`, `16:9`, `9:16`, `4:3`, `3:4`, `21:9`, `5:4`, `4:5`, `1:4`, `4:1`, `1:8` and `8:1`. Available ratios depend on the model. Nano Banana 3 also supports the long formats `1:4`, `4:1`, `1:8` and `8:1`. Explicit `auto` uses the prompt's requested proportions or layout; without a clear size, generation uses the default frame and editing follows the closest supported ratio of the first reference image. Omitting `aspect_ratio` uses the default frame or reference ratio. Changing it during editing may redraw the image for the new frame.
 
-| Model | 1K / 2K, per successful image | 4K, per successful image |
-|---|---|---|
-| `nano-banana-2` | 0.28 Credits | 0.33 Credits |
-| `nano-banana-3` | 0.28 Credits | 0.44 Credits |
+| Model | 1K / 2K, per successful image | 4K, per successful image | 8K, per successful image |
+|---|---|---|---|
+| `nano-banana-2` | 0.28 Credits | 0.33 Credits | Not supported |
+| `nano-banana-3` | 0.28 Credits | 0.44 Credits | 0.71 Credits |
 
 Use `count` to request 1–4 images (default 1). Only successfully returned images are billed. For example, if you request three images and receive two, you pay for two. Failed or safety-rejected individual images do not prevent other successful images from being returned. Check [current pricing](https://platform.acedata.cloud/services/nano-banana?lang=en) for all models and variants.
 
@@ -204,6 +205,32 @@ print(resp.json())
 - Other fields are the same as the "Generate Image" response.
 ---
 
+## Nano Banana 3: transparent backgrounds and layers
+
+`background` and `layers` are supported only by `nano-banana-3`. For a single transparent asset, use `action: "generate"` with a `prompt`, or `action: "edit"` with a `prompt` and `image_urls`, and set `background: "transparent"`. The returned `data[].image_url` points to a PNG with an Alpha channel. `background` also accepts `auto` (model chooses) and `opaque` (non-transparent). Leave `layers` omitted or `false` for a single image.
+
+To split an existing image into aligned layers:
+
+1. Use `action: "edit"`, set `model: "nano-banana-3"`, and provide at least one reference in `image_urls` and a `prompt` describing the desired layers.
+2. Set `layers: true` (default `false`) and `count: 1`. Omit `background` or use `auto` or `opaque`, not `transparent`.
+3. Submit the following body to `POST /nano-banana/images` with the same authorization and JSON headers as the Quickstart. Replace the reference URL with your own accessible image.
+
+```json
+{
+  "model": "nano-banana-3",
+  "action": "edit",
+  "image_urls": ["https://cdn.acedata.cloud/v8073y.png"],
+  "prompt": "Separate the background, the main subject and the title into aligned layers.",
+  "resolution": "1K",
+  "layers": true,
+  "count": 1
+}
+```
+
+Read the returned `data[]` and stack each `image_url` in ascending `z_index` order. `z_index: 0` is the opaque base with obscured areas filled in; the remaining PNGs are transparent foregrounds on the same canvas. Save all returned layers, not just `data[0].image_url`.
+
+A successfully returned layer group is billed **once at the selected resolution**, not per layer. The ordinary 1–4 image count does not apply: layered requests use `count: 1`. For complex images, use asynchronous processing or a callback as described below, and query the same task to completion rather than submitting another generation.
+
 ## Asynchronous Callback (Optional, Recommended)
 
 Generating or editing may take some time. To avoid long connections occupying resources, it is recommended to use **Webhook Callback** via `callback_url`:
@@ -247,7 +274,8 @@ When a call fails, a standard error format and trace ID will be returned. Common
 
 - **Required**: `action`, `prompt`
 - **Edit Only**: `image_urls` (array, at least 1 item)
-- **Optional**: `model` (default `nano-banana`; choose `nano-banana-2-lite`, `nano-banana-2`, `nano-banana-2.1`, `nano-banana-3`, or `nano-banana-pro`; existing `:official` variants are listed above), `aspect_ratio` (`auto` or a supported width-to-height ratio; Nano Banana 3 also supports `1:4`, `4:1`, `1:8`, and `8:1`), `resolution` (default `1K`; `nano-banana` and `nano-banana-2-lite` support only `1K`, while `nano-banana-2`, `nano-banana-2.1`, `nano-banana-3`, and `nano-banana-pro` support `1K`, `2K`, and `4K` for both generation and editing), `callback_url` (for asynchronous callback)
+- **Optional**: `model` (default `nano-banana`; choose `nano-banana-2-lite`, `nano-banana-2`, `nano-banana-2.1`, `nano-banana-3`, or `nano-banana-pro`; existing `:official` variants are listed above), `aspect_ratio` (`auto` or a supported width-to-height ratio; Nano Banana 3 also supports `1:4`, `4:1`, `1:8`, and `8:1`), `resolution` (default `1K`; `nano-banana` and `nano-banana-2-lite` support only `1K`, while `nano-banana-2`, `nano-banana-2.1`, `nano-banana-3`, and `nano-banana-pro` support `1K`, `2K`, and `4K` for both generation and editing; only `nano-banana-3` also supports `8K`), `callback_url` (for asynchronous callback)
+- **Nano Banana 3 Only**: `background` (`auto`, `opaque` or `transparent`), `layers` (boolean, default `false`; when `true`, use `count: 1` and omit `background` or select `auto` or `opaque`)
 - **Headers**: Must provide `authorization: Bearer {token}`; `accept` is recommended to be set to `application/json`
 - **Image Accessibility**: `image_urls` must be direct links accessible publicly (HTTP/HTTPS), HTTPS is recommended
 - **Idempotency and Tracking**: Retain `task_id` and `trace_id` for troubleshooting and result association
