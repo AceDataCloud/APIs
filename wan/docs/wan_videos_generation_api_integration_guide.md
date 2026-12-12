@@ -14,6 +14,35 @@
 
 > 📘 完整文档：[Wan Videos Generation API →](https://platform.acedata.cloud/documents/wan-videos)
 
+
+## HappyWan 标准版
+
+向 `POST https://api.acedata.cloud/wan/videos` 提交以下 JSON，取得 `task_id` 后用 `POST /wan/tasks` 查询。
+
+```json
+{"model":"happywan","prompt":"A small wooden sailboat drifts slowly across a sunlit pond. Static camera.","resolution":"480P","duration":2,"async":true}
+```
+
+HappyWan 支持 2–45 秒或 `-1` 智能时长，可使用首尾帧、最多 50 张参考图、10 段视频和 10 段音频。编辑与延长请使用 `reference_task_type`。通过 `output_format` 可选择 MP4/MOV，通过 `return_last_frame` 可获取末帧。实际费用按成功输出秒数与输入参考视频秒数之和计算。
+
+下面是一次已完成的 480P 文生视频调用的部分结果。
+
+```json
+{
+  "success": true,
+  "task_id": "c1276010-c9f6-4169-9549-97cca03fb57e",
+  "data": {
+    "model": "happywan",
+    "video_url": "https://cdn.acedata2.cloud/wan/3a659aadae755623d6bff123a81535174dd29b94b2020571902f9cc668fc2880.mp4"
+  },
+  "usage": {
+    "input_video_duration": 0,
+    "output_video_duration": 2,
+    "billable_video_seconds": 2
+  }
+}
+```
+
 ## 基本使用
 
 首先先了解下基本的使用方式，就是输入提示词 `prompt`、 生成行为 `action`、首帧参考图片 `image_url` 以及模型 `model`，便可获得处理后的结果，首先需要简单地传递一个 `action` 字段，它的值为 `text2video`，它主要包含俩种行为：文生视频（`text2video`）、图生视频（`image2video`），然后我们还需要输入模型 `model`，目前主要有 `wan2.6-i2v`, `wan2.6-r2v`, `wan2.6-i2v-flash`, `wan2.6-t2v` 模型，具体的内容如下：
