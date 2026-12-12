@@ -39256,7 +39256,7 @@
         "paths": {
           "/wan/videos": {
             "post": {
-              "summary": "Wan Videos",
+              "summary": "{'zh-cn': '使用 Wan 生成视频，支持文本、首尾帧以及图像/视频/音频等参考素材。', 'en': 'Use Wan to generate videos, supporting text, first and last frames, as well as reference materials such as images, videos, and audio.'}",
               "security": [
                 {
                   "bearerAuth": []
@@ -39705,12 +39705,12 @@
                         "audio": {
                           "type": "boolean",
                           "default": false,
-                          "description": "Wan Videos Audio"
+                          "description": "Specify whether the generated video contains sound."
                         },
                         "prompt_extend": {
                           "type": "boolean",
                           "default": false,
-                          "description": "Wan Videos Prompt Extend"
+                          "description": "Whether to enable intelligent rewriting of prompts. Once enabled, a large model will be used to intelligently expand the input prompts, which can significantly improve the generation effect of shorter prompts, but will increase processing time."
                         },
                         "action": {
                           "enum": [
@@ -39728,7 +39728,7 @@
                             "1080P"
                           ],
                           "type": "string",
-                          "description": "Wan Videos Resolution"
+                          "description": "Specify the resolution level for generating the video, used to adjust the video clarity (total pixel count). The model will automatically scale to a similar total pixel count based on the selected resolution level, and the aspect ratio of the generated video will strive to remain consistent with the aspect ratio of the input image `image_url`."
                         },
                         "shot_type": {
                           "enum": [
@@ -39736,11 +39736,11 @@
                             "multi"
                           ],
                           "type": "string",
-                          "description": "Wan Videos Shot Type"
+                          "description": "Specify the type of shots for the video, that is, whether the video consists of a single continuous shot (`single`) or multiple switching shots (`multi`)."
                         },
                         "duration": {
                           "type": "number",
-                          "description": "Wan Videos Duration",
+                          "description": "Wan 2.6 supports 5, 10 or 15 seconds. Wan 3 supports 2–30 seconds and HappyWan supports 2–45 seconds. Both accept -1 for automatic duration.",
                           "oneOf": [
                             {
                               "type": "integer",
@@ -39758,20 +39758,20 @@
                         "prompt": {
                           "type": "string",
                           "example": "Astronauts shuttle from space to volcano",
-                          "description": "Wan Videos Prompt"
+                          "description": "Prompts for generating videos."
                         },
                         "negative_prompt": {
                           "type": "string",
                           "example": "Astronauts shuttle from space to volcano",
-                          "description": "Wan Videos Negative Prompt"
+                          "description": "Reverse prompt words, used to describe content that is not desired to appear in the video footage, can be used to limit the video visuals. Supports both Chinese and English, with a length not exceeding 500 characters; any excess will be automatically truncated."
                         },
                         "size": {
                           "type": "string",
-                          "description": "Wan Videos Size"
+                          "description": "Video size specifications."
                         },
                         "audio_url": {
                           "type": "string",
-                          "description": "Wan Videos Audio Url"
+                          "description": "The URL of the audio file, the model will generate the corresponding video based on that audio."
                         },
                         "reference_video_urls": {
                           "type": "array",
@@ -39780,7 +39780,7 @@
                             "type": "string",
                             "format": "uri"
                           },
-                          "description": "Wan Videos Reference Video Urls"
+                          "description": "An array of URLs for reference video files, used to extract the character images (and vocal tones, if any) from the reference videos to generate videos that match the reference features."
                         },
                         "model": {
                           "enum": [
@@ -39792,20 +39792,20 @@
                             "happywan"
                           ],
                           "type": "string",
-                          "description": "Wan Videos Model"
+                          "description": "Wan 2.6 uses action. wan3.0-video and happywan use prompt or media."
                         },
                         "callback_url": {
                           "type": "string",
-                          "description": "Wan Videos Callback Url"
+                          "description": "Asynchronous notification Webhook callback URL."
                         },
                         "async": {
                           "type": "boolean",
-                          "description": "Wan Videos Async"
+                          "description": "Whether to process in asynchronous mode. When set to `true`, the interface immediately returns `task_id`, without the need to provide `callback_url`, and then the result can be obtained by polling the corresponding task query interface; if `callback_url` is also provided, the result will be pushed to that callback address."
                         },
                         "image_url": {
                           "type": "string",
                           "example": "https://cdn.acedata.cloud/r9vsv9.png",
-                          "description": "Wan Videos Image Url"
+                          "description": "The URL of the starting frame image, which will serve as the first frame of the generated video."
                         },
                         "media": {
                           "type": "array",
@@ -39834,7 +39834,7 @@
                               }
                             }
                           },
-                          "description": "Wan Videos Media"
+                          "description": "Wan 3 and HappyWan support frames and reference images, video and audio. HappyWan accepts up to 50 reference images, 10 videos and 10 audio clips (45 seconds total per clip type). file and link are exclusive to Wan 3."
                         },
                         "ratio": {
                           "type": "string",
@@ -39847,18 +39847,18 @@
                             "9:16",
                             "21:9"
                           ],
-                          "description": "Wan Videos Ratio"
+                          "description": "Aspect ratio for Wan 3 and HappyWan. 21:9 is exclusive to HappyWan."
                         },
                         "seed": {
                           "type": "integer",
                           "minimum": 0,
                           "maximum": 2147483647,
-                          "description": "Wan Videos Seed"
+                          "description": "{'zh-cn': 'Wan 3 随机种子。', 'en': 'Wan 3 random seed.'}"
                         },
                         "watermark": {
                           "type": "boolean",
                           "default": false,
-                          "description": "Wan Videos Watermark"
+                          "description": "Add a watermark to a Wan 3 or HappyWan video."
                         },
                         "reference_task_type": {
                           "type": "string",
@@ -39868,12 +39868,12 @@
                             "edit",
                             "extend"
                           ],
-                          "description": "Wan Videos Reference Task Type"
+                          "description": "HappyWan task type, default auto. Edit and extend use adaptive ratio. Edit uses smart duration."
                         },
                         "return_last_frame": {
                           "type": "boolean",
                           "default": false,
-                          "description": "Wan Videos Return Last Frame"
+                          "description": "Return the last frame of the HappyWan video."
                         },
                         "output_format": {
                           "type": "string",
@@ -39881,7 +39881,7 @@
                             "mp4",
                             "mov"
                           ],
-                          "description": "Wan Videos Output Format"
+                          "description": "HappyWan video container, default mp4."
                         }
                       },
                       "oneOf": [
@@ -40032,7 +40032,7 @@
           }
         }
       },
-      "source_definition_sha256": "9d74157fe52b63091580bfff58fd073a0d8b9e942d92416d6d978be57a962d6c"
+      "source_definition_sha256": "a59905255245c54ed50aebf2bec4981310bd078b108d058f8b4edb7390332323"
     },
     "b35fd461-8da1-4aec-9e40-5e361ed26223": {
       "id": "b35fd461-8da1-4aec-9e40-5e361ed26223",

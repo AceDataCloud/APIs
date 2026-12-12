@@ -430,7 +430,8 @@ class CozeCatalogTests(unittest.TestCase):
         self.assertEqual(public_body['properties']['model'], create_body['properties']['model'])
         self.assertEqual({'type': 'string'}, create_body['properties']['reference_video_urls']['items'])
         self.assertEqual('uri', public_body['properties']['reference_video_urls']['items']['format'])
-        self.assertEqual(public_create['responses']['200'], create['responses']['200'])
+        from coze.build_imports import editor_formats
+        self.assertEqual(editor_formats(public_create['responses']['200'], plain_urls=True), create['responses']['200'])
 
         task = document['paths']['/wan/tasks']['post']
         public_task = canonical['paths']['/wan/tasks']['post']
