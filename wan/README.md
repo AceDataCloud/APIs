@@ -1,8 +1,8 @@
 # Wan API
 
-Generate videos through Ace Data Cloud and retrieve the completed video by task ID.
+Generate videos from text, first/last frames or reference media through Ace Data Cloud. HappyWan Standard (`happywan`) supports up to 45 seconds, editing and extension on the same Wan API; Wan 3 and Wan 2.6 remain available.
 
-[API documentation](https://platform.acedata.cloud/documents/wan-videos-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [Models and pricing](https://platform.acedata.cloud/services/wan?utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [中文文档](https://platform.acedata.cloud/documents/wan-videos-integration?lang=zh-cn&utm_source=github&utm_medium=referral&utm_campaign=evergreen)
+[API documentation](https://platform.acedata.cloud/documents/wan-videos?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [Models and pricing](https://platform.acedata.cloud/services/wan?tab=pricing&lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [中文文档](https://platform.acedata.cloud/documents/wan-videos?lang=zh-cn&utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 
 ## Get an API key
 
@@ -28,18 +28,17 @@ curl --fail-with-body --silent --show-error https://api.acedata.cloud/wan/videos
   --header "Authorization: Bearer $ACEDATACLOUD_API_KEY" \
   --header 'Content-Type: application/json' \
   --data '{
-  "action": "text2video",
-  "model": "wan2.6-t2v",
-  "prompt": "A sailboat crossing a calm lake at sunrise, slow camera pan",
-  "size": "1280*720",
-  "duration": 5,
+  "model": "happywan",
+  "prompt": "A small wooden sailboat drifts slowly across a sunlit pond. Static camera.",
+  "resolution": "480P",
+  "duration": 2,
   "async": true
 }'
 ```
 
 ### Submission response JSON
 
-The following JSON examples illustrate the documented fields. IDs, timestamps and output URLs are placeholders. Use the values returned by your own request.
+Submission and task metadata use documented placeholder fields. The completed `response` is an excerpt of the [existing recorded HappyWan result](docs/wan_videos_generation_api_integration_guide.md#recorded-result), with its task ID replaced by `TASK_ID`. Use your own returned IDs, timestamps and output URL; this is not a new live verification.
 
 ```json
 {
@@ -67,11 +66,10 @@ curl --fail-with-body --silent --show-error https://api.acedata.cloud/wan/tasks 
   "created_at": 1790000000,
   "trace_id": "TRACE_ID",
   "request": {
-    "action": "text2video",
-    "model": "wan2.6-t2v",
-    "prompt": "A sailboat crossing a calm lake at sunrise, slow camera pan",
-    "size": "1280*720",
-    "duration": 5,
+    "model": "happywan",
+    "prompt": "A small wooden sailboat drifts slowly across a sunlit pond. Static camera.",
+    "resolution": "480P",
+    "duration": 2,
     "async": true
   },
   "finished_at": null
@@ -89,11 +87,10 @@ Query again after a few seconds while processing continues.
   "created_at": 1790000000,
   "trace_id": "TRACE_ID",
   "request": {
-    "action": "text2video",
-    "model": "wan2.6-t2v",
-    "prompt": "A sailboat crossing a calm lake at sunrise, slow camera pan",
-    "size": "1280*720",
-    "duration": 5,
+    "model": "happywan",
+    "prompt": "A small wooden sailboat drifts slowly across a sunlit pond. Static camera.",
+    "resolution": "480P",
+    "duration": 2,
     "async": true
   },
   "finished_at": 1790000045,
@@ -101,16 +98,63 @@ Query again after a few seconds while processing continues.
   "response": {
     "success": true,
     "task_id": "TASK_ID",
-    "trace_id": "TRACE_ID",
-    "video_url": "https://media.example.com/result.mp4",
-    "state": "succeed"
+    "data": {
+      "model": "happywan",
+      "video_url": "https://cdn.acedata2.cloud/wan/3a659aadae755623d6bff123a81535174dd29b94b2020571902f9cc668fc2880.mp4"
+    },
+    "usage": {
+      "input_video_duration": 0,
+      "output_video_duration": 2,
+      "billable_video_seconds": 2
+    }
   }
 }
 ```
 
-Continue while `finished_at` is null or absent. When the task finishes, inspect `response.success` and the result state. On success, open `response.video_url`. On failure, inspect `response.error` and retain the original task ID for support.
+Repeat the same `/wan/tasks` request while `finished_at` is null or absent; do not submit a new generation to check progress. When the task finishes, inspect `response.success`. On HappyWan success, open `response.data.video_url` to play or download the video. Legacy Wan 2.6 results use `response.video_url`. On failure, inspect `response.error` and retain the original task ID and `trace_id` for support.
 
 Keep querying the original task after a timeout or page reload. Submit again when you intend to start another generation.
+
+## HappyWan Standard: parameters and workflows
+
+Keep `model: "happywan"` and `async: true`. Provide a non-empty `prompt` (up to 25,000 characters), a non-empty `media` array, or both. `action` is optional; do not send `seed`, which is a Wan 3 parameter.
+
+| Parameter | HappyWan behavior |
+| --- | --- |
+| `resolution` | `480P`, `720P`, `1080P`; default `1080P`. |
+| `duration` | Integer 2–45 seconds. Omit or set `-1` for automatic duration. |
+| `ratio` | `adaptive`, `16:9`, `4:3`, `1:1`, `3:4`, `9:16`, `21:9`. Editing and extension require `adaptive`. |
+| `media` | Objects with required `type` and `url`. Use public URLs accessible to the API. |
+| `reference_task_type` | `auto` (default), `reference`, `edit`, `extend`. |
+| `output_format` | `mp4` (default) or `mov`. |
+| `return_last_frame` | Set `true` to get `response.data.last_frame_url` when the task completes; default `false`. |
+| `audio` / `watermark` | Set `audio: false` for a silent video; `watermark` defaults to `false`. |
+
+### Frames and references
+
+- First/last-frame generation: provide `media` entries of type `first_frame` and/or `last_frame`, at most one of each, with `reference_task_type: "auto"`.
+- Reference generation: use `reference_task_type: "reference"` and mix up to 50 `reference_image` entries, 10 `reference_video` entries and 10 `reference_audio` entries. Video inputs total at most 45 seconds; audio inputs separately total at most 45 seconds.
+- Submit frames and references in separate requests. `file` and `link` media types are exclusive to Wan 3, not HappyWan.
+
+### Edit or extend a video
+
+1. Add a `reference_video` entry to `media` and describe the desired change in `prompt`.
+2. For editing, set `reference_task_type: "edit"`, `ratio: "adaptive"` and `duration: -1`. For extension, set `reference_task_type: "extend"` and `ratio: "adaptive"`; describe whether to extend before or after the input clip.
+3. Submit once and query that same task to completion as in the Quickstart. Read `response.data.video_url`; if requested, save `response.data.last_frame_url` for the next shot. Download MOV output from the same video URL field.
+
+## Models and billing
+
+| Model | Inputs and duration |
+| --- | --- |
+| `happywan` | Text or frames/references; 2–45 seconds or `-1`; editing, extension, MOV and last-frame output. |
+| `wan3.0-video` | Text or `media`, including `file` and `link`; 2–30 seconds or `-1`; at most 10 media entries. No `21:9` ratio. |
+| `wan2.6-t2v` | `action: "text2video"` and `prompt`; 5, 10 or 15 seconds. |
+| `wan2.6-i2v`, `wan2.6-i2v-flash` | `action: "image2video"`, `image_url` and `prompt`. |
+| `wan2.6-r2v` | Legacy reference-video input via `reference_video_urls`. |
+
+HappyWan's official Standard list prices are $0.05/second at 480P, $0.10/second at 720P and $0.20/second at 1080P. Final billing uses actual input reference-video seconds plus successful output-video seconds, reported in `response.usage.billable_video_seconds`; text, images and audio inputs do not add video seconds. A 3-second reference video plus a 2-second output at 480P totals 5 billable seconds ($0.25 at the official list price).
+
+Automatic HappyWan duration uses a 45-second output upper bound for preflight checks, not a fixed final charge. See [current Wan pricing](https://platform.acedata.cloud/services/wan?tab=pricing&lang=en) for platform Credits and current rates; historical results do not establish today's price.
 
 ## APIs and Guides
 
@@ -118,8 +162,8 @@ Explore the supported endpoints and integration guides for Wan Video Generation.
 
 | API | Path | Integration Guidance |
 | ---- | ---- | ------------ |
-| [Wan Videos Generation API](https://platform.acedata.cloud/documents/wan-videos?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/wan/videos` | [Wan Videos Generation API Integration Guide](docs/wan_videos_generation_api_integration_guide.md) |
-| [Wan Tasks API](https://platform.acedata.cloud/documents/wan-tasks?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/wan/tasks` | [Wan Tasks API Integration Guide](docs/wan_tasks_api_integration_guide.md) |
+| [Wan Videos Generation API](https://platform.acedata.cloud/documents/wan-videos?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/wan/videos` | [Wan Videos Generation API Integration Guide](docs/wan_videos_generation_api_integration_guide.md) |
+| [Wan Tasks API](https://platform.acedata.cloud/documents/wan-tasks?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/wan/tasks` | [Wan Tasks API Integration Guide](docs/wan_tasks_api_integration_guide.md) |
 
 ## Troubleshooting
 
@@ -137,7 +181,3 @@ A new billable request returns `429 too_many_requests` while another is running.
 For async APIs, acceptance or a task ID is not completion: keep querying the same task until its final result. A disconnect or proxy timeout does not mean execution stopped. If a task has no terminal result for a long time, contact support with `trace_id`.
 
 This restriction changes neither trial API availability nor pricing; fees are settled after execution based on actual usage.
-
-## HappyWan Standard
-
-Use `model: "happywan"` on `POST /wan/videos` for text or reference video, editing and extension up to 45 seconds. Set `async: true` and retrieve the original task ID with `POST /wan/tasks`. [Wan integration guide](docs/wan_videos_generation_api_integration_guide.md)

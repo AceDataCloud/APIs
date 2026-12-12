@@ -4,23 +4,21 @@ The main function of the Wan Tasks API is to query the execution status of tasks
 
 This document will provide a detailed description of the Wan Tasks API integration, helping you easily integrate and fully utilize the powerful features of this API. With the Wan Tasks API, you can easily query the execution status of tasks from the Wan Videos Generation API.
 
-## Application Process
+## Get an API key and a task ID
 
-To use the Wan Tasks API, you first need to apply for the corresponding service on the application page [Wan Videos Generation API](https://platform.acedata.cloud/documents/52b0f490-1bbf-4fe5-b60e-96626d333d2c), and then copy the task ID from the Wan Videos Generation API, as shown in the image below:
+Follow the [General Application key steps](../README.md#get-an-api-key), including the annotated copy-key screenshot, or consult the [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en). Use the same application key for generation and task lookup; no separate service application is needed.
 
-<p><img src="https://cdn.acedata.cloud/om6p6g.png" width="500" class="m-auto"></p>
+Start with the [Wan Quickstart](../README.md#quickstart) to submit a new generation and save its `task_id`. The examples below look up existing tasks, rather than generating a new video. For the current schemas, see [Wan Videos](https://platform.acedata.cloud/documents/wan-videos?lang=en) and [Wan Tasks](https://platform.acedata.cloud/documents/wan-tasks?lang=en).
 
-Finally, go to the Tasks API page [Wan Tasks API](https://platform.acedata.cloud/documents/240ef446-cbec-461c-a633-4a64178d7018) to apply for the corresponding service. After entering the page, click the "Acquire" button, as shown in the image below:
+## HappyWan task results
 
-![Application Page](https://cdn.acedata.cloud/rci31i.png)
+For `model: "happywan"`, keep querying the original task with `{"action":"retrieve","id":"TASK_ID"}` while `finished_at` is null or absent. A task ID or a progress response is not a finished video. Once finished, check `response.success` and read `response.data.video_url`; if requested, the last frame is at `response.data.last_frame_url`. MP4 and MOV use the same video URL field. Legacy Wan 2.6 results use `response.video_url`.
 
-If you are not logged in or registered, you will be automatically redirected to the [login page](https://platform.acedata.cloud) inviting you to register and log in. After logging in or registering, you will be automatically returned to the current page.
-
-There is a free quota available for first-time applicants, allowing you to use this API for free.
+`response.usage.input_video_duration` and `response.usage.output_video_duration` report actual reference-video input and output seconds; their billable total is `response.usage.billable_video_seconds`. Querying does not repeat the generation charge. On failure, inspect `response.error` and retain the original task ID and `trace_id` for support. See the Quickstart for matching submission, pending and completed response JSON, and the [recorded HappyWan result](wan_videos_generation_api_integration_guide.md#recorded-result) for the existing completed excerpt.
 
 ## Request Example
 
-The Wan Tasks API can be used to query the results of the Wan Videos Generation API. For information on how to use the Wan Videos Generation API, please refer to the document [Wan Videos Generation API](https://platform.acedata.cloud/documents/52b0f490-1bbf-4fe5-b60e-96626d333d2c).
+The Wan Tasks API can be used to query the results of the Wan Videos Generation API. For information on how to use the Wan Videos Generation API, please refer to the document [Wan Videos Generation API](https://platform.acedata.cloud/documents/wan-videos?lang=en).
 
 We will take a task ID returned by the Wan Videos Generation API as an example to demonstrate how to use this API. Suppose we have a task ID: a4bca552-d964-46a1-8ff7-fd922f916582, and we will demonstrate how to pass in a task ID.
 

@@ -1,31 +1,26 @@
-# Wan Videos Generation API 对接说明
+# Wan Video Generation API Integration Guide
 
-本文将介绍一种 Wan Videos Generation API 对接说明，它是可以通过输入自定义参数来生成通义万相官方的视频。
+`POST https://api.acedata.cloud/wan/videos` supports HappyWan Standard (`happywan`), Wan 3 and the existing Wan 2.6 models. Generate from text or supported reference media, then retrieve the finished video with `POST /wan/tasks`.
 
-## 申请流程
+[API reference](https://platform.acedata.cloud/documents/wan-videos?lang=en) · [Current pricing](https://platform.acedata.cloud/services/wan?tab=pricing&lang=en) · [中文文档](https://platform.acedata.cloud/documents/wan-videos?lang=zh-cn)
 
-要使用 Wan Videos Generation API，首先到 [Ace Data Cloud 控制台](https://platform.acedata.cloud/console/applications) 获取您的 API Token，留作备用。
+## Get an API key and generate a video
 
-![](https://cdn.acedata.cloud/dvc3cg.jpg)
+Follow the [General Application key steps](../README.md#get-an-api-key), including the annotated copy-key screenshot. One application key works across platform services; no separate Wan service application is needed. See the [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en) for key management.
 
-如果你尚未登录或注册，会自动跳转到登录页面邀请你注册和登录，完成后会自动返回当前页面。
+The [Quickstart](../README.md#quickstart) contains a complete HappyWan cURL request, submission response, pending query and completed query. Save the returned `task_id` and repeat `POST /wan/tasks` with `{"action":"retrieve","id":"TASK_ID"}` until that same task finishes. Do not resubmit generation to check progress.
 
-**一个 API Token 即可调用平台所有服务，无需为每个服务单独申请。** 首次申请会赠送免费额度，可免费体验；额度不足时可在 [控制台](https://platform.acedata.cloud/console/coin) 充值通用余额。
+## Recorded result
 
-> 📘 完整文档：[Wan Videos Generation API →](https://platform.acedata.cloud/documents/wan-videos)
-
-
-## HappyWan 标准版
-
-向 `POST https://api.acedata.cloud/wan/videos` 提交以下 JSON，取得 `task_id` 后用 `POST /wan/tasks` 查询。
+The Quickstart uses this request body with `model: "happywan"`, a prompt and explicit 2-second 480P output:
 
 ```json
 {"model":"happywan","prompt":"A small wooden sailboat drifts slowly across a sunlit pond. Static camera.","resolution":"480P","duration":2,"async":true}
 ```
 
-HappyWan 支持 2–45 秒或 `-1` 智能时长，可使用首尾帧、最多 50 张参考图、10 段视频和 10 段音频。编辑与延长请使用 `reference_task_type`。通过 `output_format` 可选择 MP4/MOV，通过 `return_last_frame` 可获取末帧。实际费用按成功输出秒数与输入参考视频秒数之和计算。
+### Completed response JSON
 
-下面是一次已完成的 480P 文生视频调用的部分结果。
+This is the existing recorded HappyWan text-to-video result excerpt, retained unchanged. It is not the immediate asynchronous submission response or a new live verification. In a completed task query, these fields appear under `response`. Use the task ID and result returned by your own request.
 
 ```json
 {
@@ -42,6 +37,43 @@ HappyWan 支持 2–45 秒或 `-1` 智能时长，可使用首尾帧、最多 50
   }
 }
 ```
+
+## HappyWan inputs and output controls
+
+Supply a non-empty `prompt` (up to 25,000 characters), non-empty `media`, or both. Each media entry requires `type` and `url`. Omit `action` for HappyWan; do not send `seed`. Use `resolution: "480P"`, `"720P"` or `"1080P"` (default `1080P`), and integer `duration` from 2–45 seconds. Omit duration or use `-1` to let the model decide. Supported ratios are `adaptive`, `16:9`, `4:3`, `1:1`, `3:4`, `9:16` and `21:9`.
+
+### Frame and reference generation
+
+1. For first/last-frame control, add `first_frame` and/or `last_frame` entries to `media`, at most one of each, with `reference_task_type: "auto"` (the default).
+2. For reference generation, choose `reference_task_type: "reference"`. Mix up to 50 `reference_image` entries, 10 `reference_video` entries and 10 `reference_audio` entries. Video inputs total at most 45 seconds; audio inputs separately total at most 45 seconds.
+3. Keep frames and reference media in separate requests. `file` and `link` are Wan 3 media types and cannot be used with HappyWan.
+
+### Editing and extension
+
+1. Provide a `reference_video` entry and a prompt describing the desired change.
+2. For editing, set `reference_task_type: "edit"`, `ratio: "adaptive"` and `duration: -1`.
+3. For extension, set `reference_task_type: "extend"` and `ratio: "adaptive"`; describe whether to extend before or after the original clip.
+4. Set `async: true`, submit once, and query the same task to completion. Open `response.data.video_url` only after successful completion.
+
+### MOV, last frame and audio
+
+Set `output_format: "mov"` for MOV; the default is `mp4`. Set `return_last_frame: true` (default `false`) to retrieve `response.data.last_frame_url` on completion and reuse it as the next shot's first frame. Both output formats use `response.data.video_url`. Set `audio: false` for a silent output. `watermark` defaults to `false`.
+
+## HappyWan billing
+
+Final usage is actual input reference-video seconds plus successful output-video seconds. Read `response.usage.input_video_duration`, `response.usage.output_video_duration` and `response.usage.billable_video_seconds` from the task result. Text, images and audio inputs do not add video seconds.
+
+| Resolution | Official Standard list price |
+| --- | ---: |
+| 480P | $0.05/second |
+| 720P | $0.10/second |
+| 1080P | $0.20/second |
+
+A 3-second reference video plus a 2-second successful output at 480P totals 5 billable seconds ($0.25 at the official list price). Automatic duration uses a 45-second output upper bound for preflight checks, not final billing. Consult [current Wan pricing](https://platform.acedata.cloud/services/wan?tab=pricing&lang=en) for platform Credits and current rates; the recorded result above is not current pricing evidence.
+
+## Existing Wan models
+
+`wan3.0-video` keeps its 2–30 second limit (or `-1`), at most 10 media entries, and support for `file`/`link`; `21:9` is HappyWan-only. Existing Wan 2.6 aliases and their `action`, `image_url` and `reference_video_urls` request fields remain supported. See the [model comparison](../README.md#models-and-billing). The Chinese examples below describe legacy Wan 2.6 usage; they do not define HappyWan's request or result fields.
 
 ## 基本使用
 

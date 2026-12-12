@@ -6,6 +6,8 @@ import re
 import unittest
 
 import yaml
+from jsonschema import ValidationError
+from openapi_schema_validator import OAS30Validator
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -311,6 +313,8 @@ class QuickstartResponsesTests(unittest.TestCase):
             ("seedance/docs/seedance_videos_generation_api_integration_guide.md", "seedance-videos"),
             ("seedream/docs/seedream_images_generation_api_integration_guide.md", "seedream-images"),
             ("serp/docs/google_serp_api_integration_guide.md", "serp-google"),
+            ("wan/docs/wan_videos_generation_api_integration_guide.md", "wan-videos"),
+            ("wan/docs/wan_tasks_api_integration_guide.md", "wan-tasks"),
         )
         for filename, alias in rows:
             text = (ROOT / filename).read_text()
@@ -411,6 +415,97 @@ class QuickstartResponsesTests(unittest.TestCase):
         self.assertTrue(edit_request["image_urls"])
         edit_response, = response_blocks(editing)
         self.assertEqual(edit_response["data"][0]["prompt"], edit_request["prompt"])
+
+    def test_wan_happywan_quickstart_reuses_recorded_result_and_same_task(self):
+        text = (ROOT / "wan/README.md").read_text()
+        section = quickstart(text)
+        request = json.loads(re.search(r"--data '(.*?)'", section, re.S)[1])
+        accepted, pending, completed = response_blocks(section)
+        guide = (ROOT / "wan/docs/wan_videos_generation_api_integration_guide.md").read_text()
+        recorded_request, recorded_response = response_blocks(
+            guide.split("## Recorded result\n", 1)[1].split("\n## ", 1)[0])
+        self.assertEqual(request, recorded_request)
+        self.assertEqual(request, pending["request"])
+        self.assertEqual(request, completed["request"])
+        self.assertEqual(request["model"], "happywan")
+        self.assertEqual(request["resolution"], "480P")
+        self.assertEqual(request["duration"], 2)
+        self.assertIs(request["async"], True)
+        self.assertEqual(accepted["task_id"], pending["id"])
+        self.assertEqual(pending["id"], completed["id"])
+        self.assertIsNone(pending["finished_at"])
+        self.assertGreater(completed["finished_at"], completed["created_at"])
+        self.assertEqual(completed["response"], {**recorded_response, "task_id": completed["id"]})
+        self.assertEqual(recorded_response["task_id"], "c1276010-c9f6-4169-9549-97cca03fb57e")
+        self.assertTrue(completed["response"]["success"])
+        self.assertEqual(completed["response"]["data"]["model"], request["model"])
+        self.assertEqual(completed["response"]["usage"]["billable_video_seconds"], 2)
+        self.assertIn("response.data.video_url", section)
+        self.assertNotIn("media.example.com", section)
+        self.assertIn('"action":"retrieve","id":"TASK_ID"', section)
+        self.assertIn("not a new live verification", section)
+        self.assertIn("get-api-key-en.png", text)
+        self.assertIn("platform-credential-create?lang=en", text)
+        self.assertNotIn("wan-videos-integration", text)
+        self.assertGreater(text.index("## HappyWan Standard: parameters and workflows"),
+                           text.index("### Completed response JSON"))
+        self.assertGreater(text.index("## Models and billing"), text.index("### Completed response JSON"))
+        snapshot = json.loads((ROOT / "coze/catalog/public-snapshot.json").read_text())
+        service = next(row for row in snapshot["services"] if row["alias"] == "wan")
+        self.assertTrue(all(row["public_document"] for row in service["operations"]))
+        contract = json.loads((ROOT / "coze/plugins/wan.json").read_text())
+        create = contract["paths"]["/wan/videos"]["post"]
+        OAS30Validator(create["requestBody"]["content"]["application/json"]["schema"]).validate(request)
+        OAS30Validator(create["responses"]["200"]["content"]["application/json"]["schema"]).validate(completed["response"])
+        task = contract["paths"]["/wan/tasks"]["post"]["responses"]["200"]["content"]["application/json"]["schema"]
+        for result in (pending, completed):
+            OAS30Validator(task).validate(result)
+
+    def test_wan_happywan_limits_and_procedures_preserve_legacy_models(self):
+        contract = json.loads((ROOT / "coze/plugins/wan.json").read_text())
+        schema = contract["paths"]["/wan/videos"]["post"]["requestBody"]["content"]["application/json"]["schema"]
+        validator = OAS30Validator(schema)
+        base = {"model": "happywan", "prompt": "Original video", "async": True}
+        for duration in (-1, 2, 45):
+            validator.validate({**base, "duration": duration, "ratio": "21:9"})
+        for mode in ("auto", "reference", "edit", "extend"):
+            validator.validate({**base, "reference_task_type": mode, "ratio": "adaptive",
+                                "duration": -1, "output_format": "mov", "return_last_frame": True,
+                                "media": [{"type": "reference_video", "url": "https://example.com/video.mp4"}]})
+        media = [{"type": kind, "url": "https://example.com/input"}
+                 for kind, count in (("reference_image", 50), ("reference_video", 10), ("reference_audio", 10))
+                 for _ in range(count)]
+        validator.validate({"model": "happywan", "media": media})
+        validator.validate({**base, "prompt": "a" * 25000})
+        invalid = [
+            {**base, "duration": value} for value in (0, 1, 46, 2.5)
+        ] + [
+            {}, {"model": "happywan"}, {"model": "happywan", "prompt": "", "media": []},
+            {**base, "seed": 1}, {**base, "prompt": "a" * 25001},
+            {**base, "media": media + media[:1]}, {**base, "output_format": "webm"},
+            *({**base, "media": [{"type": kind, "url": "https://example.com/input"}]}
+              for kind in ("file", "link")),
+            {**base, "media": [{"type": "reference_image"}]},
+            {**base, "model": "wan3.0-video", "duration": 31},
+            {**base, "model": "wan3.0-video", "ratio": "21:9"},
+        ]
+        for request in invalid:
+            with self.subTest(invalid=request), self.assertRaises(ValidationError):
+                validator.validate(request)
+        validator.validate({**base, "model": "wan3.0-video", "duration": 30})
+        aliases = {"wan2.6-t2v", "wan2.6-i2v", "wan2.6-i2v-flash", "wan2.6-r2v", "wan3.0-video"}
+        self.assertTrue(aliases <= set(schema["properties"]["model"]["enum"]))
+        for filename in ("wan/README.md", "wan/docs/wan_videos_generation_api_integration_guide.md"):
+            text = (ROOT / filename).read_text()
+            with self.subTest(document=filename):
+                for requirement in ('25,000', '50 `reference_image`', '10 `reference_video`',
+                                    '10 `reference_audio`', '45 seconds', 'separate requests',
+                                    '`reference_task_type: "edit"`', '`reference_task_type: "extend"`',
+                                    '`ratio: "adaptive"`', '`duration: -1`', 'before or after',
+                                    '`response.data.last_frame_url`', 'billable_video_seconds',
+                                    '$0.05/second', '$0.10/second', '$0.20/second', '$0.25',
+                                    '45-second output upper bound', 'tab=pricing&lang=en'):
+                    self.assertIn(requirement, text)
 
     def test_model_specific_task_states_and_seedance_output_variants_are_documented(self):
         maestro = quickstart((ROOT / "maestro/README.md").read_text())
