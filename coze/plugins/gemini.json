@@ -2388,11 +2388,12 @@
                   },
                   "model": {
                     "enum": [
-                      "omni-flash"
+                      "omni-flash",
+                      "omni-1.2-flash"
                     ],
                     "type": "string",
                     "default": "omni-flash",
-                    "description": "Models used for generating videos. Currently, only `omni-flash` is supported."
+                    "description": "Supports omni-flash (default) and omni-1.2-flash."
                   },
                   "prompt": {
                     "type": "string",
@@ -2403,16 +2404,18 @@
                     "items": {
                       "type": "string"
                     },
-                    "description": "An optional array of reference image URLs for guiding video generation; blank entries will be ignored. This parameter is required when using `video_urls` for video editing (at least one image)."
+                    "description": "Accessible reference image URLs. omni-1.2-flash supports up to 10: one defaults to a first frame, multiple to references. For omni-flash, a video reference also requires at least one image."
                   },
                   "resolution": {
                     "enum": [
+                      "360p",
                       "720p",
-                      "1080p"
+                      "1080p",
+                      "4K"
                     ],
                     "type": "string",
                     "default": "720p",
-                    "description": "Output resolution for the generated video. Options are `720p` or `1080p`, default is `720p`."
+                    "description": "omni-flash supports 720p and 1080p. omni-1.2-flash supports 360p, 720p (default), 1080p and 4K."
                   },
                   "video_urls": {
                     "type": "array",
@@ -2420,7 +2423,7 @@
                       "type": "string"
                     },
                     "maxItems": 1,
-                    "description": "Optional reference video URL array (up to 1), for video editing / video reference. At least one `image_urls` must be provided when available."
+                    "description": "At most one reference video. For omni-1.2-flash explicitly select edit or extend and omit images; omni-flash requires at least one reference image."
                   },
                   "aspect_ratio": {
                     "enum": [
@@ -2434,6 +2437,22 @@
                   "callback_url": {
                     "type": "string",
                     "description": "The URL for the callback after the video generation is complete. Once provided, the request will immediately return `task_id`, and the results will be pushed asynchronously."
+                  },
+                  "duration": {
+                    "type": "integer",
+                    "minimum": 3,
+                    "maximum": 15,
+                    "description": "omni-1.2-flash generation is 3–15 seconds; extension is 3–10 seconds, default 10. Omit for editing, which bills actual source-video seconds."
+                  },
+                  "generation_type": {
+                    "type": "string",
+                    "enum": [
+                      "frame",
+                      "reference",
+                      "edit",
+                      "extend"
+                    ],
+                    "description": "For omni-1.2-flash: frame requires one image; reference requires 1–10 images; edit and extend require one video and no images. Omit for pure text."
                   }
                 }
               }

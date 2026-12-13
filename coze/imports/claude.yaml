@@ -75,6 +75,7 @@ paths:
                   - claude-3-sonnet-20240229
                   - gpt-6.2-astra
                   - gpt-6.2-sol
+                  - gpt-6.3-astra
                   type: string
                   description: A model used for counting token numbers.
                 system:
@@ -695,6 +696,7 @@ paths:
                   - grok-4.5
                   - grok-4
                   - grok-3
+                  - gpt-6.3-astra
                   type: string
                   description: Used to complete the model you prompted.
                 top_k:

@@ -1,8 +1,8 @@
 # Veo API
 
-Generate videos through Ace Data Cloud and retrieve the completed video by task ID.
+Generate 8-second Veo 3.1 Lite videos at 720p or 1080p through Ace Data Cloud, then retrieve the completed video by task ID.
 
-[API documentation](https://platform.acedata.cloud/documents/veo-videos-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [Models and pricing](https://platform.acedata.cloud/services/veo?utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [中文文档](https://platform.acedata.cloud/documents/veo-videos-integration?lang=zh-cn&utm_source=github&utm_medium=referral&utm_campaign=evergreen)
+[API documentation](https://platform.acedata.cloud/documents/veo-videos?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [Models and pricing](https://platform.acedata.cloud/services/veo?utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [中文文档](https://platform.acedata.cloud/documents/veo-videos?lang=zh-cn&utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 
 ## Get an API key
 
@@ -29,7 +29,8 @@ curl --fail-with-body --silent --show-error https://api.acedata.cloud/veo/videos
   --header 'Content-Type: application/json' \
   --data '{
   "action": "text2video",
-  "model": "veo31-fast",
+  "model": "veo31-lite",
+  "resolution": "720p",
   "prompt": "A sailboat crossing a calm lake at sunrise, slow camera pan",
   "aspect_ratio": "16:9",
   "async": true
@@ -38,7 +39,7 @@ curl --fail-with-body --silent --show-error https://api.acedata.cloud/veo/videos
 
 ### Submission response JSON
 
-The following JSON examples illustrate the documented fields. IDs, timestamps and output URLs are placeholders. Use the values returned by your own request.
+The following JSON examples retain the existing documented response fields, not a new live Lite result. IDs, timestamps and output URLs are placeholders. Use the values returned by your own request.
 
 ```json
 {
@@ -67,7 +68,8 @@ curl --fail-with-body --silent --show-error https://api.acedata.cloud/veo/tasks 
   "trace_id": "TRACE_ID",
   "request": {
     "action": "text2video",
-    "model": "veo31-fast",
+    "model": "veo31-lite",
+    "resolution": "720p",
     "prompt": "A sailboat crossing a calm lake at sunrise, slow camera pan",
     "aspect_ratio": "16:9",
     "async": true
@@ -88,7 +90,8 @@ Query again after a few seconds while processing continues.
   "trace_id": "TRACE_ID",
   "request": {
     "action": "text2video",
-    "model": "veo31-fast",
+    "model": "veo31-lite",
+    "resolution": "720p",
     "prompt": "A sailboat crossing a calm lake at sunrise, slow camera pan",
     "aspect_ratio": "16:9",
     "async": true
@@ -114,18 +117,28 @@ Continue while `finished_at` is null or absent. When the task finishes, inspect 
 
 Keep querying the original task after a timeout or page reload. Submit again when you intend to start another generation.
 
+## Models, inputs and pricing
+
+Specify `model: "veo31-lite"` for new requests. Generation supports `720p` (default) and `1080p`, with an 8-second duration; `4k` and `gif` are not generation resolutions. Supported aspect ratios are `16:9` (default) and `9:16`.
+
+For image-to-video, set `action: "image2video"` and provide 1–2 accessible URLs in `image_urls`. For reference generation, use `action: "ingredients2video"` with 1–3 images. Lite treats one image as the first frame, two as first/last frames, and three as multi-image references. Submit once and query the original task as in the Quickstart.
+
+| Requested model ID | Generation model | Standard price per video |
+| --- | --- | ---: |
+| `veo31-lite` | Veo 3.1 Lite | 0.90 Credits |
+| `veo3-fast` (default when model is omitted), `veo31-fast`, `veo31-fast-ingredients` | Veo 3.1 Lite | 0.72 Credits |
+| `veo3`, `veo31` | Veo 3.1 Lite | 7.64 Credits |
+
+The older IDs are deprecated compatibility aliases, not separate quality tiers. Legacy IDs with `ingredients2video` retain the 0.72-Credit reference-generation rate; `veo31-fast-ingredients` requires images. Retrieving a 1080p version of an existing video is priced separately from generation. Check [current pricing](https://platform.acedata.cloud/services/veo?lang=en) and the [integration guide](docs/veo_videos_generation_api_integration_guide.md).
+
 ## APIs and Guides
 
 Explore the supported endpoints and integration guides for Veo Video Generation.
 
 | API | Path | Integration Guidance |
 | ---- | ---- | ------------ |
-| [Veo Videos Generation API](https://platform.acedata.cloud/documents/veo-videos?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/veo/videos` | [Veo Videos Generation API Integration Guide](https://platform.acedata.cloud/documents/veo-videos-integration?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
-| [Veo Tasks API](https://platform.acedata.cloud/documents/veo-tasks?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/veo/tasks` | [Veo Tasks API Integration Guide](https://platform.acedata.cloud/documents/veo-tasks-integration?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
-| Veo Upsample API | `/veo/upsample` | [Veo Upsample API Integration Guide](docs/veo_upsample_api_integration_guide.md) |
-| Veo Extend API | `/veo/extend` | [Veo Extend API Integration Guide](docs/veo_extend_api_integration_guide.md) |
-| Veo Reshoot API | `/veo/reshoot` | [Veo Reshoot API Integration Guide](docs/veo_reshoot_api_integration_guide.md) |
-| Veo Objects API | `/veo/objects` | [Veo Objects API Integration Guide](docs/veo_objects_api_integration_guide.md) |
+| [Veo Videos Generation API](https://platform.acedata.cloud/documents/veo-videos?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/veo/videos` | [Veo Videos Generation API Integration Guide](docs/veo_videos_generation_api_integration_guide.md) |
+| [Veo Tasks API](https://platform.acedata.cloud/documents/veo-tasks?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/veo/tasks` | [Veo Tasks API Integration Guide](docs/veo_tasks_api_integration_guide.md) |
 
 ## Troubleshooting
 

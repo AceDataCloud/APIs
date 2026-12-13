@@ -403,6 +403,32 @@ class CozeCatalogTests(unittest.TestCase):
         self.assertEqual({'id', 'ids', 'action'}, set(tasks['properties']))
         self.assertEqual(['retrieve', 'retrieve_batch'], tasks['properties']['action']['enum'])
 
+    def test_omni_12_video_inputs_preserve_legacy_model_and_task_results(self):
+        route = '/gemini/videos'
+        contract = self.source['contracts']['d9d2fd18-5b1e-4218-b572-a75cf46f5451']
+        source = contract['definition']['paths'][route]['post']
+        operation = self.plugins['gemini']['paths'][route]['post']
+        self.assertEqual(operation, builder.build_operation(contract, route, 'post', source))
+        schema = operation['requestBody']['content']['application/json']['schema']
+        fields = schema['properties']
+        self.assertEqual(fields['model']['enum'], ['omni-flash', 'omni-1.2-flash'])
+        self.assertEqual(fields['model']['default'], 'omni-flash')
+        self.assertEqual(fields['resolution']['enum'], ['360p', '720p', '1080p', '4K'])
+        self.assertEqual(fields['generation_type']['enum'], ['frame', 'reference', 'edit', 'extend'])
+        self.assertNotIn('default', fields['duration'])
+        self.assertIn('Omit for editing', fields['duration']['description'])
+        validator = OAS30Validator(schema)
+        base = {'model': 'omni-1.2-flash', 'prompt': 'An original paper boat', 'async': True}
+        for duration in (3, 10, 15):
+            validator.validate({**base, 'duration': duration, 'resolution': '4K'})
+        validator.validate({**base, 'generation_type': 'edit', 'video_urls': ['https://example.com/input.mp4']})
+        for duration in (2, 16, 3.5):
+            with self.subTest(duration=duration), self.assertRaises(ValidationError):
+                validator.validate({**base, 'duration': duration})
+        with self.assertRaises(ValidationError):
+            validator.validate({'model': 'omni-1.2-flash'})
+        self.assertIn('/gemini/tasks', self.plugins['gemini']['paths'])
+
     def test_wan_editor_import_retains_generation_and_task_wire_fields(self):
         import yaml
 

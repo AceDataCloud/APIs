@@ -24,9 +24,9 @@ Use `grok-4.7`, `grok-4.5`, `grok-4` or `grok-3` on `POST /v1/messages`, with a 
 
 Read ordinary text from the returned `content` array. Charges follow the requested model. For `grok-4.7`, combined ordinary input, cache-read and cache-write usage of **200,000 tokens or more** uses long-context rates. Check [current model pricing](https://platform.acedata.cloud/models?lang=en) and account access before calling.
 
-## GPT-6.2 Astra and Sol
+## GPT-6.3 Astra, GPT-6.2 Astra and Sol
 
-Set `model` to `gpt-6.2-astra` or `gpt-6.2-sol` and keep Messages-format `messages` and `max_tokens`. Read text and usage from the Messages response structure. Check current prices, account access and model-specific feature support before switching models.
+Set `model` to `gpt-6.3-astra`, `gpt-6.2-astra` or `gpt-6.2-sol` and keep Messages-format `messages` and `max_tokens`. Read text and usage from the Messages response structure. Supported effort levels are `low`, `medium`, `high`, `xhigh` and `max`, not `none` or `minimal`; use this endpoint's thinking controls, not Chat Completions fields. Combined ordinary input, cache-read and cache-write usage above 272,000 tokens uses long-context rates. Check [current model prices](https://platform.acedata.cloud/models?lang=en), account access and model-specific feature support before switching models.
 
 ## Claude Fable 5.2
 
