@@ -385,10 +385,11 @@ mappings:
   minimax:
     repo: AceDataCloud/MiniMaxAPI
     metadata:
-      description: 'MiniMax API: generate videos and retrieve task results. English API documentation, authentication and Quickstart examples.'
+      description: 'MiniMax API: chat with M4 and generate videos with H3. Includes authentication, streaming and quickstart examples.'
       homepage: https://platform.acedata.cloud/services/minimax?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen
       topics:
         - minimax
+        - chat-completions
         - video-generation
         - api
         - acedatacloud
