@@ -39825,7 +39825,9 @@
                             "wan2.6-i2v-flash",
                             "wan2.6-t2v",
                             "wan3.0-video",
-                            "happywan"
+                            "happywan",
+                            "happywan-prime",
+                            "wan3.0-video-prime"
                           ],
                           "type": "string",
                           "description": "Wan 2.6 uses action. wan3.0-video and happywan use prompt or media."
@@ -39929,7 +39931,8 @@
                                 "wan2.6-r2v",
                                 "wan2.6-i2v-flash",
                                 "wan2.6-t2v",
-                                "wan3.0-video"
+                                "wan3.0-video",
+                                "wan3.0-video-prime"
                               ]
                             },
                             "duration": {
@@ -39954,7 +39957,8 @@
                           "properties": {
                             "model": {
                               "enum": [
-                                "happywan"
+                                "happywan",
+                                "happywan-prime"
                               ]
                             },
                             "prompt": {
@@ -40062,13 +40066,21 @@
                 },
                 "video_count": {
                   "type": "integer"
+                },
+                "served_model": {
+                  "type": "string",
+                  "enum": [
+                    "wan3.0-video",
+                    "wan3.0-video-prime"
+                  ],
+                  "description": "The actual model used for a Wan 3 Prime task determines its final rate."
                 }
               }
             }
           }
         }
       },
-      "source_definition_sha256": "a59905255245c54ed50aebf2bec4981310bd078b108d058f8b4edb7390332323"
+      "source_definition_sha256": "3d101cbd30fe678c520d600f0eb43562828cd54ec63e1084105b54c7001d5688"
     },
     "b35fd461-8da1-4aec-9e40-5e361ed26223": {
       "id": "b35fd461-8da1-4aec-9e40-5e361ed26223",
