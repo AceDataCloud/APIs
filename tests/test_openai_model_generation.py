@@ -20,6 +20,23 @@ with patch.object(sys, "path", [str(COZE), *sys.path]):
 
 
 class OpenAIModelGenerationTests(unittest.TestCase):
+    def test_astra_63_is_in_each_supported_protocol_without_retired_models(self):
+        services = ("openai", "claude", "aichat")
+        retired = {"gpt-4o-2024-05-13", "gpt-4o-all", "gpt-4o-image", "gpt-5-all", "gpt-5.1-all"}
+        snapshot = json.loads((COZE / updater.OUTPUTS[0]).read_text())
+        for api_id, path in updater.selected_contracts(services).items():
+            with self.subTest(path=path):
+                models = updater.model_enum(snapshot["contracts"][api_id]["definition"], path)
+                self.assertIn("gpt-6.3-astra", models)
+                self.assertTrue({"gpt-6.2-astra", "gpt-6.2-sol"} <= set(models))
+                self.assertFalse(retired & set(models))
+                for name in updater.selected_outputs(services):
+                    if not name.endswith(".json") or name == updater.OUTPUTS[0]:
+                        continue
+                    document = json.loads((COZE / name).read_text())
+                    if path in document["paths"]:
+                        self.assertEqual(models, updater.model_enum(document, path))
+
     def test_responses_and_messages_models_stay_in_their_protocols(self):
         gemini = {
             "gemini-3.8-flash", "gemini-4-argon", "gemini-4-carbon",

@@ -5134,7 +5134,8 @@
                     "claude-3-haiku-20240307",
                     "claude-3-sonnet-20240229",
                     "gpt-6.2-astra",
-                    "gpt-6.2-sol"
+                    "gpt-6.2-sol",
+                    "gpt-6.3-astra"
                   ],
                   "type": "string",
                   "description": "A model used for counting token numbers."
@@ -5225,6 +5226,15 @@
             "gpt-6.2-sol"
           ],
           "scope": "request model enum additions only; no live publication claim"
+        },
+        {
+          "revision": "677b7ae8c22ad7012952487921c77b1a40c6aea8",
+          "source_file": "openapi/01011450-70f7-430f-a8a3-97b0903b0a24.json",
+          "source_file_sha256": "99eb220a650835481a7095d5f263d5092bf6a7d9e0c6e3f8fee4fd84bbb49cd9",
+          "models_added": [
+            "gpt-6.3-astra"
+          ],
+          "scope": "request model enum changes only; no live publication claim"
         }
       ]
     },
@@ -7418,7 +7428,8 @@
                     "grok-4.7",
                     "grok-4.5",
                     "grok-4",
-                    "grok-3"
+                    "grok-3",
+                    "gpt-6.3-astra"
                   ],
                   "type": "string",
                   "description": "Used to complete the model you prompted."
@@ -7655,6 +7666,15 @@
             "grok-4.5",
             "grok-4",
             "grok-3"
+          ],
+          "scope": "request model enum changes only; no live publication claim"
+        },
+        {
+          "revision": "677b7ae8c22ad7012952487921c77b1a40c6aea8",
+          "source_file": "openapi/a43a98fc-f833-4cfb-8596-8066faad2c42.json",
+          "source_file_sha256": "76872d2f5d768d04e5c242e2d7b504f54a95d8f3443637b2154be39e7b29338d",
+          "models_added": [
+            "gpt-6.3-astra"
           ],
           "scope": "request model enum changes only; no live publication claim"
         }
@@ -13751,7 +13771,8 @@
                             "mimo-v2.6-pro",
                             "mimo-v2.6-flash",
                             "gpt-6.2-astra",
-                            "gpt-6.2-sol"
+                            "gpt-6.2-sol",
+                            "gpt-6.3-astra"
                           ],
                           "rank": 0,
                           "type": "string",
@@ -14471,6 +14492,15 @@
             "gpt-5-all"
           ],
           "scope": "request model enum changes only; no live publication claim"
+        },
+        {
+          "revision": "677b7ae8c22ad7012952487921c77b1a40c6aea8",
+          "source_file": "openapi/c9969b66-effb-4753-b504-a82c4d16f83f.json",
+          "source_file_sha256": "f980081b4d1705202ff81d6ed358764f35fa0dc6e2a04483c5de90b6bd46e80b",
+          "models_added": [
+            "gpt-6.3-astra"
+          ],
+          "scope": "request model enum changes only; no live publication claim"
         }
       ]
     },
@@ -14788,7 +14818,8 @@
                             "gemini-4-argon",
                             "gemini-4-carbon",
                             "gemini-4-hydrogen",
-                            "gemini-4-neon"
+                            "gemini-4-neon",
+                            "gpt-6.3-astra"
                           ],
                           "rank": 0,
                           "type": "string",
@@ -15595,6 +15626,15 @@
             "gpt-4o-all",
             "gpt-4o-image",
             "gpt-5-all"
+          ],
+          "scope": "request model enum changes only; no live publication claim"
+        },
+        {
+          "revision": "677b7ae8c22ad7012952487921c77b1a40c6aea8",
+          "source_file": "openapi/ed972a38-ecef-4fcb-af33-750de42d25dc.json",
+          "source_file_sha256": "32526e5c6274dadc49aec0c509d4596c9273bb58483cefc013ed36d829e4225b",
+          "models_added": [
+            "gpt-6.3-astra"
           ],
           "scope": "request model enum changes only; no live publication claim"
         }
@@ -21108,12 +21148,13 @@
                         },
                         "model": {
                           "enum": [
-                            "omni-flash"
+                            "omni-flash",
+                            "omni-1.2-flash"
                           ],
                           "rank": 20,
                           "type": "string",
                           "default": "omni-flash",
-                          "description": "Models used for generating videos. Currently, only `omni-flash` is supported."
+                          "description": "Supports omni-flash (default) and omni-1.2-flash."
                         },
                         "prompt": {
                           "rank": 10,
@@ -21126,17 +21167,19 @@
                           "items": {
                             "type": "string"
                           },
-                          "description": "An optional array of reference image URLs for guiding video generation; blank entries will be ignored. This parameter is required when using `video_urls` for video editing (at least one image)."
+                          "description": "Accessible reference image URLs. omni-1.2-flash supports up to 10: one defaults to a first frame, multiple to references. For omni-flash, a video reference also requires at least one image."
                         },
                         "resolution": {
                           "enum": [
+                            "360p",
                             "720p",
-                            "1080p"
+                            "1080p",
+                            "4K"
                           ],
                           "rank": 35,
                           "type": "string",
                           "default": "720p",
-                          "description": "Output resolution for the generated video. Options are `720p` or `1080p`, default is `720p`."
+                          "description": "omni-flash supports 720p and 1080p. omni-1.2-flash supports 360p, 720p (default), 1080p and 4K."
                         },
                         "video_urls": {
                           "rank": 50,
@@ -21145,7 +21188,7 @@
                             "type": "string"
                           },
                           "maxItems": 1,
-                          "description": "Optional reference video URL array (up to 1), for video editing / video reference. At least one `image_urls` must be provided when available."
+                          "description": "At most one reference video. For omni-1.2-flash explicitly select edit or extend and omit images; omni-flash requires at least one reference image."
                         },
                         "aspect_ratio": {
                           "enum": [
@@ -21161,6 +21204,22 @@
                           "rank": 100,
                           "type": "string",
                           "description": "The URL for the callback after the video generation is complete. Once provided, the request will immediately return `task_id`, and the results will be pushed asynchronously."
+                        },
+                        "duration": {
+                          "type": "integer",
+                          "minimum": 3,
+                          "maximum": 15,
+                          "description": "omni-1.2-flash generation is 3–15 seconds; extension is 3–10 seconds, default 10. Omit for editing, which bills actual source-video seconds."
+                        },
+                        "generation_type": {
+                          "type": "string",
+                          "enum": [
+                            "frame",
+                            "reference",
+                            "edit",
+                            "extend"
+                          ],
+                          "description": "For omni-1.2-flash: frame requires one image; reference requires 1–10 images; edit and extend require one video and no images. Omit for pure text."
                         }
                       }
                     }
@@ -21187,7 +21246,15 @@
           }
         }
       },
-      "source_definition_sha256": "4d4aa786417dcbe24486b43a74f9e099124dedda1f8e783906dfae9250f7429d"
+      "source_definition_sha256": "4d4aa786417dcbe24486b43a74f9e099124dedda1f8e783906dfae9250f7429d",
+      "backend_contract_updates": [
+        {
+          "revision": "677b7ae8c22ad7012952487921c77b1a40c6aea8",
+          "source_file": "openapi/d9d2fd18-5b1e-4218-b572-a75cf46f5451.json",
+          "scope": "Omni 1.2 Flash request fields only; no live publication claim",
+          "source_file_sha256": "86dae4f588164572774d6371335a4d0bbec39aae4c8cab9728d9237f6d4c1493"
+        }
+      ]
     },
     "e6bd925d-0c49-47be-a5c5-d087604a8e75": {
       "id": "e6bd925d-0c49-47be-a5c5-d087604a8e75",
@@ -23123,6 +23190,7 @@
                         },
                         "model": {
                           "enum": [
+                            "veo31-lite",
                             "veo3",
                             "veo3-fast",
                             "veo31-fast",
@@ -23131,7 +23199,14 @@
                           ],
                           "rank": 5,
                           "type": "string",
-                          "description": "The model used for generating videos has a default value of `veo3-fast`, with an example using `veo31-fast`. If the `resolution` is `4k`, this must be filled with `veo31` (and the `action` must be `text2video`)."
+                          "x-deprecated-enum": [
+                            "veo3",
+                            "veo3-fast",
+                            "veo31-fast",
+                            "veo31",
+                            "veo31-fast-ingredients"
+                          ],
+                          "description": "Select veo31-lite explicitly for new calls (0.90 Credits per video). Older IDs generate with Veo 3.1 Lite and retain their requested-ID prices; omitted model defaults to veo3-fast."
                         },
                         "action": {
                           "enum": [
@@ -23163,13 +23238,13 @@
                         },
                         "resolution": {
                           "enum": [
-                            "4k",
-                            "1080p",
-                            "gif"
+                            "720p",
+                            "1080p"
                           ],
                           "rank": 5,
                           "type": "string",
-                          "description": "The resolution of the generated video can be `4k`, `1080p`, or `gif`, with the default value being `1080p`. `4k` is only available when `action` is `text2video` and `model` is `veo31`; other combinations will fail during the generation phase."
+                          "default": "720p",
+                          "description": "Generation supports 720p (default) and 1080p at an 8-second duration."
                         },
                         "translation": {
                           "rank": 10,
@@ -23320,7 +23395,15 @@
           }
         }
       },
-      "source_definition_sha256": "a957d25adfc4ecd5b12cf601b2d3973449525f4b52d4158d1ade4ca928ffb208"
+      "source_definition_sha256": "a957d25adfc4ecd5b12cf601b2d3973449525f4b52d4158d1ade4ca928ffb208",
+      "backend_contract_updates": [
+        {
+          "revision": "677b7ae8c22ad7012952487921c77b1a40c6aea8",
+          "source_file": "openapi/52a0fa83-3c78-4793-b45a-c1a5c869ae46.json",
+          "scope": "Veo 3.1 Lite model and generation resolutions only; no live publication claim",
+          "source_file_sha256": "1822185d079e0ac5ffc47ca60ac0baf4cf33df2404931b4edd0eb80c30d0eec5"
+        }
+      ]
     },
     "1d58971c-e3cd-4713-a3ce-854a731adb14": {
       "id": "1d58971c-e3cd-4713-a3ce-854a731adb14",
@@ -23636,7 +23719,8 @@
                             "gpt-6.2-sol",
                             "deepseek-flash",
                             "deepseek-v3.2",
-                            "deepseek-v4.1-flash-1017"
+                            "deepseek-v4.1-flash-1017",
+                            "gpt-6.3-astra"
                           ],
                           "rank": 5,
                           "type": "string",
@@ -23738,6 +23822,15 @@
             "gpt-4o-2024-05-13",
             "gpt-4o-all",
             "gpt-4o-image"
+          ],
+          "scope": "request model enum changes only; no live publication claim"
+        },
+        {
+          "revision": "677b7ae8c22ad7012952487921c77b1a40c6aea8",
+          "source_file": "openapi/1d58971c-e3cd-4713-a3ce-854a731adb14.json",
+          "source_file_sha256": "3fcafadee0f08ff181849815b34e8e0d0f8116c2ae79507f99eddbfee8d4035b",
+          "models_added": [
+            "gpt-6.3-astra"
           ],
           "scope": "request model enum changes only; no live publication claim"
         }
@@ -24095,7 +24188,8 @@
                             "deepseek-v3.2",
                             "deepseek-v4.1-flash-1017",
                             "kimi-k2.7-code",
-                            "gemini-4-neon"
+                            "gemini-4-neon",
+                            "gpt-6.3-astra"
                           ],
                           "rank": 10,
                           "type": "string",
@@ -24408,6 +24502,15 @@
             "gpt-4o-image",
             "gpt-5-all",
             "gpt-5.1-all"
+          ],
+          "scope": "request model enum changes only; no live publication claim"
+        },
+        {
+          "revision": "677b7ae8c22ad7012952487921c77b1a40c6aea8",
+          "source_file": "openapi/3769e83e-88f8-4e2c-8f38-6bf20391b094.json",
+          "source_file_sha256": "6ff6090df73eb6c168181ad30f8f7a51a643575cfcbe34ef9abc2c132404771c",
+          "models_added": [
+            "gpt-6.3-astra"
           ],
           "scope": "request model enum changes only; no live publication claim"
         }

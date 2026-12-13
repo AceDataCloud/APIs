@@ -416,6 +416,47 @@ class QuickstartResponsesTests(unittest.TestCase):
         edit_response, = response_blocks(editing)
         self.assertEqual(edit_response["data"][0]["prompt"], edit_request["prompt"])
 
+    def test_veo_lite_quickstart_keeps_same_task_and_current_generation_schema(self):
+        text = (ROOT / 'veo/README.md').read_text()
+        section = quickstart(text)
+        request = json.loads(re.search(r"--data '(.*?)'", section, re.S)[1])
+        accepted, pending, completed = response_blocks(section)
+        self.assertEqual(request['model'], 'veo31-lite')
+        self.assertEqual(request['resolution'], '720p')
+        self.assertEqual(request, pending['request'])
+        self.assertEqual(request, completed['request'])
+        self.assertEqual(accepted['task_id'], pending['id'])
+        self.assertEqual(pending['id'], completed['id'])
+        self.assertEqual(completed['id'], completed['response']['task_id'])
+        self.assertIsNone(pending['finished_at'])
+        self.assertTrue(completed['response']['success'])
+        self.assertTrue(completed['response']['data'][0]['video_url'])
+        contract = json.loads((ROOT / 'coze/plugins/veo.json').read_text())
+        schema = contract['paths']['/veo/videos']['post']['requestBody']['content']['application/json']['schema']
+        OAS30Validator(schema).validate(request)
+        guide = (ROOT / 'veo/docs/veo_videos_generation_api_integration_guide.md').read_text()
+        self.assertIn('not a new verification of Lite', guide)
+        for content in (text, guide):
+            self.assertIn('0.90 Credits', content)
+            self.assertIn('0.72 Credits', content)
+            self.assertIn('7.64 Credits', content)
+            self.assertIn('8-second', content)
+            self.assertIn('platform-credential-create?lang=en', content)
+            self.assertNotIn('veo2', content)
+            self.assertNotIn('class=', content)
+            for private_path in ('/veo/upsample', '/veo/extend', '/veo/reshoot', '/veo/objects'):
+                self.assertNotIn(private_path, content)
+
+    def test_omni_12_procedures_keep_model_specific_editing_and_billing(self):
+        text = (ROOT / 'gemini/README.md').read_text()
+        section = text.split('## Omni 1.2 Flash video generation\n', 1)[1].split('\n## ', 1)[0]
+        for requirement in ('omni-1.2-flash', 'omni-flash', '/gemini/videos', '/gemini/tasks',
+                            'response.data[0].video_url', '3–15 seconds', '3–10 seconds', '1–10 images',
+                            '0.40 Credits', '0.65 Credits', '1.30 Credits', '1.95 Credits',
+                            'omit `image_urls` and `duration`', 'not a recorded Omni 1.2 result'):
+            self.assertIn(requirement, section)
+        self.assertGreater(text.index('## Omni 1.2 Flash video generation'), text.index('### Response JSON'))
+
     def test_wan_happywan_quickstart_reuses_recorded_result_and_same_task(self):
         text = (ROOT / "wan/README.md").read_text()
         section = quickstart(text)

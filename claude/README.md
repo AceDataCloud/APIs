@@ -87,9 +87,9 @@ Prefer Messages for native thinking blocks, signatures, adaptive thinking and na
 
 The shared `/v1/messages` endpoint also accepts `gemini-3.8-flash`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen`, `gemini-4-neon`, `grok-4.7`, `grok-4.5`, `grok-4` and `grok-3`. Keep `messages` and the required `max_tokens`; read text from `content` blocks rather than `choices`. Follow the [Messages guide](docs/claude_messages_api_integration_guide.md#gemini-38-flash-and-gemini-4) for history, streaming and tool results. This does not add these models to Count Tokens.
 
-## GPT-6.2 on Messages
+## GPT-6.3 and GPT-6.2 on Messages
 
-Select `gpt-6.2-astra` or `gpt-6.2-sol` on `/v1/messages` while keeping the Messages request and response format. Send `messages` and `max_tokens`, and read the returned `content` and `usage` fields. Check the selected model's current pricing and account availability; model-specific Claude features depend on the selected model. See the [Messages guide](docs/claude_messages_api_integration_guide.md#basic-usage).
+Select `gpt-6.3-astra`, `gpt-6.2-astra` or `gpt-6.2-sol` on `/v1/messages` while keeping the Messages request and response format. Send `messages` and `max_tokens`, and read the returned `content` and `usage` fields. Check the selected model's current pricing and account availability; model-specific Claude features depend on the selected model. See the [Messages guide](docs/claude_messages_api_integration_guide.md#gpt-63-astra-gpt-62-astra-and-sol) for supported effort levels and long-context billing.
 
 ## Claude Fable 5.2
 

@@ -41,6 +41,16 @@ class VeoEditorImportTest(unittest.TestCase):
         self.assertNotIn('format', task['properties']['trace_id'])
         self.assertEqual(task['properties']['ids']['items']['type'], 'string')
 
+    def test_lite_default_and_resolutions_preserve_legacy_model_aliases(self):
+        for document in (self.api, self.editor):
+            fields = document['paths']['/veo/videos']['post']['requestBody']['content']['application/json']['schema']['properties']
+            self.assertEqual(fields['model']['default'], 'veo31-lite')
+            legacy = {'veo3', 'veo3-fast', 'veo31-fast', 'veo31', 'veo31-fast-ingredients'}
+            self.assertEqual(set(fields['model']['enum']), legacy | {'veo31-lite'})
+            self.assertEqual(set(fields['model']['x-deprecated-enum']), legacy)
+            self.assertEqual(fields['resolution']['enum'], ['720p', '1080p'])
+            self.assertEqual(fields['resolution']['default'], '720p')
+
     def test_editor_import_keeps_single_and_batch_task_results(self):
         task = self.editor['paths']['/veo/tasks']['post']['responses']['200']['content']['application/json']['schema']
         for record in (task, task['properties']['items']['items']):

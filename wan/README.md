@@ -156,6 +156,12 @@ HappyWan's official Standard list prices are $0.05/second at 480P, $0.10/second 
 
 Automatic HappyWan duration uses a 45-second output upper bound for preflight checks, not a fixed final charge. See [current Wan pricing](https://platform.acedata.cloud/services/wan?tab=pricing&lang=en) for platform Credits and current rates; historical results do not establish today's price.
 
+## Prime acceleration and final charges
+
+`happywan-prime` uses HappyWan's parameters and 2–45 second limit; `wan3.0-video-prime` uses Wan 3's parameters and 2–30 second limit, including file/link references. Both accept `duration: -1` for automatic duration. Submit with `async: true` and query the original task ID to completion, just as in the Quickstart.
+
+HappyWan Prime bills input reference-video seconds and output seconds at different rates. Wan 3 Prime bills actual input/output video seconds at the rate selected by `response.usage.served_model`: `wan3.0-video-prime` for accelerated execution, or `wan3.0-video` for Standard execution. Check the completed result's `cost` for actual charges; requesting Prime alone does not establish the final rate. Text, image and audio inputs do not add video seconds. See [current pricing](https://platform.acedata.cloud/services/wan?tab=pricing&lang=en).
+
 ## APIs and Guides
 
 Explore the supported endpoints and integration guides for Wan Video Generation.
@@ -181,5 +187,3 @@ A new billable request returns `429 too_many_requests` while another is running.
 For async APIs, acceptance or a task ID is not completion: keep querying the same task until its final result. A disconnect or proxy timeout does not mean execution stopped. If a task has no terminal result for a long time, contact support with `trace_id`.
 
 This restriction changes neither trial API availability nor pricing; fees are settled after execution based on actual usage.
-
-For accelerated generation, select `happywan-prime` or `wan3.0-video-prime`. Use the same task lookup and read terminal usage and cost.

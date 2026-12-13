@@ -1627,6 +1627,7 @@ paths:
                   - mimo-v2.6-flash
                   - gpt-6.2-astra
                   - gpt-6.2-sol
+                  - gpt-6.3-astra
                   type: string
                   description: Model ID to be used.
                 store:
@@ -3085,6 +3086,7 @@ paths:
                   - gemini-4-carbon
                   - gemini-4-hydrogen
                   - gemini-4-neon
+                  - gpt-6.3-astra
                   type: string
                   description: Model ID to be used.
                 store:

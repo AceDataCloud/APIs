@@ -292,4 +292,6 @@ print(response.text)
 
 ## Prime models
 
-Set `model` to `happywan-prime` for accelerated HappyWan or `wan3.0-video-prime` for accelerated Wan 3. HappyWan Prime charges separate rates for input and output video seconds. For Wan 3 Prime, `usage.served_model` determines the rate for actual video seconds. Query the original task ID for the final usage and cost. [Wan API and pricing](https://platform.acedata.cloud/documents/wan-videos?lang=en)
+Set `model` to `happywan-prime` for accelerated HappyWan with the same 2–45 second limit, editing, extension and last-frame options. Select `wan3.0-video-prime` for accelerated Wan 3 with the same 2–30 second limit and file/link references. Both support `duration: -1`. Keep all other parameters for the matching Standard model.
+
+HappyWan Prime charges separate rates for input reference-video and output seconds. For Wan 3 Prime, `response.usage.served_model` in the completed task determines the rate: `wan3.0-video-prime` means accelerated execution, while `wan3.0-video` means Standard execution at Standard rates. Text-only generation bills output seconds only. Query the original task ID until completion and inspect the completed result's `cost`; do not infer final charges from the requested model alone. [Current Wan pricing](https://platform.acedata.cloud/services/wan?tab=pricing&lang=en)

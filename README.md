@@ -86,6 +86,7 @@ Illustrative response. Read `choices[0].message.content` for the answer.
 | `kimi/` | [KimiAPI](https://github.com/AceDataCloud/KimiAPI) | Kimi chat completions API docs |
 | `deepseek/` | [DeepSeekAPI](https://github.com/AceDataCloud/DeepSeekAPI) | [deepseek API quickstart](deepseek/README.md) |
 | `mimo/` | [MiMoAPI](https://github.com/AceDataCloud/MiMoAPI) | [mimo API quickstart](mimo/README.md) |
+| `minimax/` | MiniMax API | [MiniMax M4 chat and H3 video quickstarts](minimax/README.md) |
 | `dreamina/` | [DreaminaAPI](https://github.com/AceDataCloud/DreaminaAPI) | [dreamina API quickstart](dreamina/README.md) |
 | `digitalhuman/` | [DigitalHumanAPI](https://github.com/AceDataCloud/DigitalHumanAPI) | [Private; historical reference only](digitalhuman/README.md) |
 | `turnstile/` | [TurnstileAPI](https://github.com/AceDataCloud/TurnstileAPI) | [turnstile API quickstart](turnstile/README.md) |
