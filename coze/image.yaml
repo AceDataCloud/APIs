@@ -1605,7 +1605,6 @@ paths:
                   - gpt-5.4-pro
                   - gpt-5.2
                   - gpt-5.1
-                  - gpt-5.1-all
                   - gpt-5
                   - gpt-5-pro
                   - gpt-5-mini
@@ -1615,9 +1614,6 @@ paths:
                   - gpt-4.1-mini
                   - gpt-4.1-nano
                   - gpt-4o
-                  - gpt-4o-2024-05-13
-                  - gpt-4o-all
-                  - gpt-4o-image
                   - gpt-4o-mini
                   - gpt-35-turbo-16k
                   - o1
@@ -1631,7 +1627,6 @@ paths:
                   - mimo-v2.6-flash
                   - gpt-6.2-astra
                   - gpt-6.2-sol
-                  - gpt-5-all
                   type: string
                   description: Model ID to be used.
                 store:
@@ -3025,7 +3020,6 @@ paths:
                   - gpt-5.4-pro
                   - gpt-5.1
                   - gpt-5.2
-                  - gpt-5.1-all
                   - gpt-5
                   - gpt-5-pro
                   - gpt-5-mini
@@ -3044,11 +3038,8 @@ paths:
                   - gpt-4.5-preview
                   - gpt-4.5-preview-2025-02-27
                   - gpt-4o
-                  - gpt-4o-2024-05-13
                   - gpt-4o-2024-08-06
                   - gpt-4o-2024-11-20
-                  - gpt-4o-all
-                  - gpt-4o-image
                   - gpt-4o-mini
                   - gpt-4o-mini-2024-07-18
                   - gpt-4o-mini-search-preview
@@ -3089,7 +3080,6 @@ paths:
                   - o4-mini-high-all
                   - gpt-6.2-astra
                   - gpt-6.2-sol
-                  - gpt-5-all
                   - gemini-3.8-flash
                   - gemini-4-argon
                   - gemini-4-carbon
