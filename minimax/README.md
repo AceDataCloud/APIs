@@ -1,8 +1,8 @@
 # MiniMax API
 
-Generate videos through Ace Data Cloud and retrieve the completed video by task ID.
+Chat with MiniMax M4, or generate videos with MiniMax H3 and retrieve the finished video by task ID.
 
-[API documentation](https://platform.acedata.cloud/documents/minimax-videos-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [Models and pricing](https://platform.acedata.cloud/services/minimax?utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [中文文档](https://platform.acedata.cloud/documents/minimax-videos-integration?lang=zh-cn&utm_source=github&utm_medium=referral&utm_campaign=evergreen)
+[Chat guide](https://platform.acedata.cloud/documents/minimax-chat-completions-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [Video guide](https://platform.acedata.cloud/documents/minimax-videos-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [Models and pricing](https://platform.acedata.cloud/services/minimax?utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [中文文档](https://platform.acedata.cloud/documents/minimax?lang=zh-cn&utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 
 ## Get an API key
 
@@ -19,7 +19,38 @@ export ACEDATACLOUD_API_KEY='YOUR_API_KEY'
 
 [Detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en)
 
+## Chat with MiniMax M4
+
+Use a key authorized for the MiniMax service. The branded path and the OpenAI-compatible `/v1/chat/completions` alias accept the same request and use the same token prices.
+
+```bash
+curl --fail-with-body --silent --show-error https://api.acedata.cloud/minimax/chat/completions \
+  --header "Authorization: Bearer $ACEDATACLOUD_API_KEY" \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "model": "MiniMax-M4",
+    "messages": [{"role": "user", "content": "Reply with just the word OK."}],
+    "max_tokens": 120
+  }'
+```
+
+### Response JSON
+
+Selected fields from a short MiniMax M4 response. Token counts vary with each request.
+
+```json
+{
+  "model": "MiniMax-M4",
+  "choices": [{"message": {"content": "OK"}, "finish_reason": "stop"}],
+  "usage": {"prompt_tokens": 205, "completion_tokens": 3}
+}
+```
+
+Read `choices[0].message.content` for the reply. For streaming, set `stream` to `true` and `stream_options.include_usage` to `true` to receive the final usage totals. Cached input is part of `prompt_tokens` and reasoning is part of `completion_tokens`. [Chat API reference](https://platform.acedata.cloud/documents/minimax-chat-completions?lang=en)
+
 ## Quickstart
+
+Submit an H3 video job, then query its task ID for the result.
 
 ### Submit a request
 
@@ -104,6 +135,7 @@ Keep querying the original task after a timeout or page reload. Submit again whe
 
 ## API reference
 
+- [`/minimax/chat/completions`](https://platform.acedata.cloud/documents/minimax-chat-completions?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) (also available at `/v1/chat/completions`)
 - [`/minimax/videos`](https://platform.acedata.cloud/documents/minimax-videos?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 - [`/minimax/tasks`](https://platform.acedata.cloud/documents/minimax-tasks?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 
