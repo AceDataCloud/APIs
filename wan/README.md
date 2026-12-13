@@ -181,3 +181,5 @@ A new billable request returns `429 too_many_requests` while another is running.
 For async APIs, acceptance or a task ID is not completion: keep querying the same task until its final result. A disconnect or proxy timeout does not mean execution stopped. If a task has no terminal result for a long time, contact support with `trace_id`.
 
 This restriction changes neither trial API availability nor pricing; fees are settled after execution based on actual usage.
+
+For accelerated generation, select `happywan-prime` or `wan3.0-video-prime`. Use the same task lookup and read terminal usage and cost.

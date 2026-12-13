@@ -289,3 +289,7 @@ print(response.text)
 ```
 
 `duration` 支持 2–30 秒整数，或 `-1` 让模型选择时长。参考素材与首尾帧模式不能混用。生成后继续通过 `/wan/tasks` 查询。
+
+## Prime models
+
+Set `model` to `happywan-prime` for accelerated HappyWan or `wan3.0-video-prime` for accelerated Wan 3. HappyWan Prime charges separate rates for input and output video seconds. For Wan 3 Prime, `usage.served_model` determines the rate for actual video seconds. Query the original task ID for the final usage and cost. [Wan API and pricing](https://platform.acedata.cloud/documents/wan-videos?lang=en)

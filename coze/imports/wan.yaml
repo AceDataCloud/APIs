@@ -414,6 +414,13 @@ paths:
                             type: string
                           video_count:
                             type: integer
+                          served_model:
+                            type: string
+                            enum:
+                            - wan3.0-video
+                            - wan3.0-video-prime
+                            description: The actual model used for a Wan 3 Prime task determines its final
+                              rate.
                       status:
                         type: string
                       model:
@@ -437,6 +444,13 @@ paths:
                         type: string
                       video_count:
                         type: integer
+                      served_model:
+                        type: string
+                        enum:
+                        - wan3.0-video
+                        - wan3.0-video-prime
+                        description: The actual model used for a Wan 3 Prime task determines its final
+                          rate.
           description: Wan Videos Response 200
       parameters:
       - in: header
@@ -540,6 +554,8 @@ paths:
                   - wan2.6-t2v
                   - wan3.0-video
                   - happywan
+                  - happywan-prime
+                  - wan3.0-video-prime
                   type: string
                   description: Wan 2.6 uses action. wan3.0-video and happywan use prompt or media.
                   default: wan2.6-t2v
@@ -629,6 +645,7 @@ paths:
                     - wan2.6-i2v-flash
                     - wan2.6-t2v
                     - wan3.0-video
+                    - wan3.0-video-prime
                   duration:
                     maximum: 30
                   media:
@@ -645,6 +662,7 @@ paths:
                   model:
                     enum:
                     - happywan
+                    - happywan-prime
                   prompt:
                     maxLength: 25000
                   media:
