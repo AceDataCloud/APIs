@@ -73,7 +73,7 @@ class CozeCatalogTests(unittest.TestCase):
             original=self.plugins['openai']['paths'][uri]['post']['requestBody']['content']['application/json']['schema']['properties']
             self.assertEqual(original['model']['enum'],fields['model']['enum'])
             self.assertIn('gpt-image-2:reverse',fields['model']['enum'])
-            self.assertTrue({'dall-e-2','dall-e-3','nano-banana','nano-banana-2-lite','nano-banana-2','nano-banana-2.1','nano-banana-pro'} <= set(fields['model']['enum']))
+            self.assertTrue({'nano-banana','nano-banana-2-lite','nano-banana-2','nano-banana-2.1','nano-banana-pro'} <= set(fields['model']['enum']))
             self.assertEqual('gpt-image-2',fields['model']['default'])
             for name in ('size','quality','style','background','moderation','output_format','partial_images'):
                 self.assertNotIn('default',fields.get(name,{}))
@@ -89,6 +89,55 @@ class CozeCatalogTests(unittest.TestCase):
         validate_spec(projected)
         result=projected['paths']['/openai/tasks']['post']['responses']['200']['content']['application/json']['schema']['properties']['response']['properties']
         self.assertIn('url',result['data']['items']['properties'])
+
+    def test_retired_models_are_not_offered_by_existing_forms(self):
+        retired = {
+            'gpt-5', 'gpt-5-mini', 'gpt-5-nano', 'gpt-5-pro', 'gpt-4', 'gpt-4.1-nano',
+            'o1', 'o1-mini', 'o1-pro', 'o3', 'o3-mini', 'o3-pro', 'o4-mini',
+            'claude-sonnet-4-5-20250929', 'claude-opus-4-1-20250805',
+            'claude-opus-4-20250514', 'claude-sonnet-4-20250514',
+            'claude-3-7-sonnet-20250219', 'claude-3-5-sonnet-20241022',
+            'claude-3-5-sonnet-20240620', 'claude-3-5-haiku-20241022',
+            'claude-3-sonnet-20240229', 'claude-3-haiku-20240307',
+            'dall-e-2', 'dall-e-3', 'gpt-image-1', 'gpt-image-1.5',
+        }
+        def check(value):
+            if isinstance(value, dict):
+                field = value.get('properties', {}).get('model', {})
+                if 'enum' in field:
+                    self.assertFalse(retired & set(field['enum']))
+                    if 'default' in field:
+                        self.assertIn(field['default'], field['enum'])
+                for child in value.values():
+                    check(child)
+            elif isinstance(value, list):
+                for child in value:
+                    check(child)
+        for folder in ('plugins', 'imports'):
+            for key in ('openai', 'claude', 'gpt-image'):
+                with self.subTest(folder=folder, key=key):
+                    check(json.loads((ROOT / folder / f'{key}.json').read_text()))
+        for contract in self.source['contracts'].values():
+            check(contract['definition'])
+
+    def test_localization_model_and_nano_banana_framing_survive_projection(self):
+        import yaml
+        for folder, key in (('plugins', 'localization'), ('imports', 'localization-md')):
+            document = json.loads((ROOT / folder / f'{key}.json').read_text())
+            self.assertEqual(document, yaml.safe_load((ROOT / folder / f'{key}.yaml').read_text()))
+            fields = document['paths']['/localization/translate']['post']['requestBody']['content']['application/json']['schema']['properties']
+            self.assertEqual(['gpt-4o-mini'], fields['model']['enum'])
+            self.assertEqual('gpt-4o-mini', fields['model']['default'])
+            OAS30Validator(fields['model']).validate('gpt-4o-mini')
+            for retired in ('gpt-3.5', 'gpt-4'):
+                with self.assertRaises(ValidationError):
+                    OAS30Validator(fields['model']).validate(retired)
+        for folder in ('plugins', 'imports'):
+            document = json.loads((ROOT / folder / 'nano-banana.json').read_text())
+            description = document['paths']['/nano-banana/images']['post']['requestBody']['content']['application/json']['schema']['properties']['aspect_ratio']['description']
+            self.assertIn('omit aspect_ratio', description)
+            self.assertIn('actual pixel dimensions depend on the model', description)
+            self.assertNotIn('automatically adopt the aspect ratio of the first image', description)
 
     def test_image_quality_survives_building_and_projection(self):
         import yaml

@@ -8,9 +8,7 @@ This document mainly describes the usage process of the Claude Messages Count To
 
 ## Application Process
 
-To use the Claude Messages Count Tokens API, you can first go to the [Claude Messages Count Tokens API](https://platform.acedata.cloud/documents/claude-messages-count-tokens) page and click the "Acquire" button to obtain the credentials needed for the request.
-
-If you are not logged in or registered, you will be automatically redirected to the login page inviting you to register and log in. After logging in or registering, you will be automatically returned to the current page.
+Use the same General Application key as your Messages request. Follow the [key steps and annotated copy-key screenshot](../README.md#get-an-api-key) or the [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en). No separate service application is needed. See the [Count Tokens reference](https://platform.acedata.cloud/documents/claude-messages-count-tokens?lang=en) for this endpoint's current model list.
 
 This API is completely free to use and does not consume any quota.
 
@@ -92,7 +90,7 @@ client = Anthropic(
 )
 
 result = client.messages.count_tokens(
-    model="claude-sonnet-4-5-20250929",
+    model="claude-fable-5-1",
     messages=[
         {
             "role": "user",
@@ -109,7 +107,7 @@ If your request includes tool definitions, these tools will also be included in 
 
 ```python
 result = client.messages.count_tokens(
-    model="claude-sonnet-4-5-20250929",
+    model="claude-fable-5-1",
     messages=[
         {
             "role": "user",
@@ -142,7 +140,7 @@ System prompts will also be included in the token count:
 
 ```python
 result = client.messages.count_tokens(
-    model="claude-sonnet-4-5-20250929",
+    model="claude-fable-5-1",
     system="You are a helpful assistant that speaks Chinese.",
     messages=[
         {

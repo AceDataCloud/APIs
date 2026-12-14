@@ -63,7 +63,7 @@ def apply_discovery_copy(listings):
 
 IDS = {'seedream','flux','serp','shorturl'}
 OMIT_PATHS = {'/v1/live/sessions':'Requires a live session transport; not a conventional JSON tool.', '/v1/audio/speech':'Binary audio response needs a media URL adapter for Coze.', '/v1/audio/transcriptions':'Multipart file upload needs a tested Coze file adapter.'}
-DEFAULTS = {'/seedream/images':{'model':'doubao-seedream-5-0-lite-260128','size':'2K'}, '/flux/images':{'model':'flux-2-pro','size':'1:1','action':'generate','count':1}, '/serp/google':{'type':'search','number':3}, '/nano-banana/images':{'model':'nano-banana-2','action':'generate'}, '/veo/videos':{'model':'veo31-lite','action':'text2video'}, '/kling/videos':{'model':'kling-v2-6','action':'text2video'}, '/producer/audios':{'model':'FUZZ-2.0','action':'generate'}, '/wan/videos':{'model':'wan2.6-t2v'}, '/suno/lyrics':{'model':'default'}, '/openai/images/generations':{'model':'gpt-image-1'}, '/openai/images/edits':{'model':'gpt-image-1'}, '/openai/embeddings':{'model':'text-embedding-3-small'}}
+DEFAULTS = {'/seedream/images':{'model':'doubao-seedream-5-0-lite-260128','size':'2K'}, '/flux/images':{'model':'flux-2-pro','size':'1:1','action':'generate','count':1}, '/serp/google':{'type':'search','number':3}, '/nano-banana/images':{'model':'nano-banana-2','action':'generate'}, '/veo/videos':{'model':'veo31-lite','action':'text2video'}, '/kling/videos':{'model':'kling-v2-6','action':'text2video'}, '/producer/audios':{'model':'FUZZ-2.0','action':'generate'}, '/wan/videos':{'model':'wan2.6-t2v'}, '/suno/lyrics':{'model':'default'}, '/openai/images/generations':{'model':'gpt-image-2'}, '/openai/images/edits':{'model':'gpt-image-2'}, '/openai/embeddings':{'model':'text-embedding-3-small'}}
 IMAGE_TASK_FIELDS = {
     'success':{'type':'boolean'},
     'task_id':{'type':'string'},
@@ -491,7 +491,7 @@ def build_gpt_image_variant(coverage, listings, cases):
     routes = {'/openai/images/generations', '/openai/images/edits', '/openai/tasks'}
     doc = json.loads((ROOT/'plugins/openai.json').read_text())
     doc['paths'] = {path: op for path, op in doc['paths'].items() if path in routes}
-    description = 'Generate and edit images through the OpenAI-compatible image API, including GPT Image and supported DALL-E and Nano Banana aliases, then retrieve completed results.'
+    description = 'Generate and edit images through the OpenAI-compatible image API, including GPT Image and supported Nano Banana aliases, then retrieve completed results.'
     source = next(row for row in coverage if row['key'] == 'openai')
     row = copy.deepcopy(source)
     row.update(key=key, variant_of='openai', name='GPT Image', title='GPT Image',

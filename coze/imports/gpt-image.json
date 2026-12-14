@@ -3,7 +3,7 @@
   "info": {
     "title": "GPT Image",
     "version": "2.0.0",
-    "description": "Generate and edit images through the OpenAI-compatible image API, including GPT Image and supported DALL-E and Nano Banana aliases, then retrieve completed results. Bind your own Ace Data Cloud credential privately as Bearer YOUR_API_TOKEN in Authorization. Usage is billed to your account. Never place a token in chat or shared examples. Start: https://platform.acedata.cloud/services/06f2acb7-e4d4-43de-9909-76e27b4e2355?from=coze&utm_source=coze&utm_medium=referral&utm_campaign=evergreen"
+    "description": "Generate and edit images through the OpenAI-compatible image API, including GPT Image and supported Nano Banana aliases, then retrieve completed results. Bind your own Ace Data Cloud credential privately as Bearer YOUR_API_TOKEN in Authorization. Usage is billed to your account. Never place a token in chat or shared examples. Start: https://platform.acedata.cloud/services/06f2acb7-e4d4-43de-9909-76e27b4e2355?from=coze&utm_source=coze&utm_medium=referral&utm_campaign=evergreen"
   },
   "servers": [
     {
@@ -76,13 +76,13 @@
                     "default": 1,
                     "maximum": 10,
                     "minimum": 1,
-                    "description": "The number of images to be generated ranges from 1 to 10. `dall-e-3` is fixed at `1`. The `dall-e-2`, `gpt-image-1` / `gpt-image-1.5` / `gpt-image-2` series, as well as the `nano-banana` / `nano-banana-2-lite` / `nano-banana-2` / `nano-banana-pro` series all support `n>1`: they will return and charge for the corresponding number of images. Note that `response_format=b64_json` only supports `n=1`, and for `n>1`, please use the default URL return. If some images fail to generate, only the successful parts will be returned and charged."
+                    "description": "The number of images to be generated ranges from 1 to 10. The `gpt-image-2` series, as well as the `nano-banana` / `nano-banana-2-lite` / `nano-banana-2` / `nano-banana-pro` series all support `n>1`: they will return and charge for the corresponding number of images. Note that `response_format=b64_json` only supports `n=1`, and for `n>1`, please use the default URL return. If some images fail to generate, only the successful parts will be returned and charged."
                   },
                   "size": {
                     "type": "string",
                     "pattern": "^(auto|\\d+x\\d+)$",
                     "nullable": true,
-                    "description": "Static PNG/JPEG/WebP size: auto or WIDTHxHEIGHT. GPT Image 2, 2.5 Flare/Sunburst, and 2.6 Flare/Sunburst (including :reverse and :official) support custom sizes with both dimensions multiples of 16, longer side at most 3840, total pixels 655,360–8,294,400, and aspect ratio at most 3:1. Presets: 1K (1024x1024, 1536x1024, 1024x1536, 1792x1024, 1024x1792), 2K (2048x2048, 2048x1536, 1536x2048, 2048x1152, 1152x2048), 4K (2880x2880, 3264x2448, 2448x3264, 3840x2160, 2160x3840). Pass concrete pixels, not 4K; 4096x4096 exceeds the pixel limit. Standard and :reverse variants bill per successful image; :official size and quality affect actual token usage. dall-e-2 supports 256x256, 512x512, 1024x1024; dall-e-3 supports 1024x1024, 1792x1024, 1024x1792. Explicit auto uses prompt dimensions, ratios, named standards, medium conventions, and composition, normalized to model limits; if unavailable it falls back to the model default. Omitted size uses the model default. For GPT Image 2.6 GIF, omitted or auto uses the 512x512 preset; start with 512x512, frame_count=9, frame_duration_ms=200. Actual dimensions may be adjusted by the model. GIF size, frames, and n share a model pixel budget; do not apply static 4K rules."
+                    "description": "Static PNG/JPEG/WebP size: auto or WIDTHxHEIGHT. GPT Image 2, 2.5 Flare/Sunburst, and 2.6 Flare/Sunburst (including :reverse and :official) support custom sizes with both dimensions multiples of 16, longer side at most 3840, total pixels 655,360–8,294,400, and aspect ratio at most 3:1. Presets: 1K (1024x1024, 1536x1024, 1024x1536, 1792x1024, 1024x1792), 2K (2048x2048, 2048x1536, 1536x2048, 2048x1152, 1152x2048), 4K (2880x2880, 3264x2448, 2448x3264, 3840x2160, 2160x3840). Pass concrete pixels, not 4K; 4096x4096 exceeds the pixel limit. Standard and :reverse variants bill per successful image; :official size and quality affect actual token usage. Explicit auto uses prompt dimensions, ratios, named standards, medium conventions, and composition, normalized to model limits; if unavailable it falls back to the model default. Omitted size uses the model default. For GPT Image 2.6 GIF, omitted or auto uses the 512x512 preset; start with 512x512, frame_count=9, frame_duration_ms=200. Actual dimensions may be adjusted by the model. GIF size, frames, and n share a model pixel budget; do not apply static 4K rules."
                   },
                   "async": {
                     "type": "boolean",
@@ -91,10 +91,6 @@
                   },
                   "model": {
                     "enum": [
-                      "dall-e-2",
-                      "dall-e-3",
-                      "gpt-image-1",
-                      "gpt-image-1.5",
                       "gpt-image-2",
                       "gpt-image-2.5-flare",
                       "gpt-image-2.5-flare:reverse",
@@ -126,11 +122,11 @@
                       "natural"
                     ],
                     "type": "string",
-                    "description": "The style of `dall-e-3`: `vivid` (hyper-realistic/dramatic) or `natural` (more naturally neutral)."
+                    "description": "Legacy style parameter; omit for current models."
                   },
                   "prompt": {
                     "type": "string",
-                    "description": "Text description of the required image. The GPT image model supports up to 32,000 characters, `dall-e-2` supports up to 1,000 characters, and `dall-e-3` supports up to 4,000 characters. A selection of example prompts is provided in the dropdown list (source: [EvoLinkAI/awesome-gpt-image-2-prompts](https://github.com/EvoLinkAI/awesome-gpt-image-2-prompts), Apache-2.0 license); you can also enter your own."
+                    "description": "Text description of the required image. The GPT image model supports up to 32,000 characters. A selection of example prompts is provided in the dropdown list (source: [EvoLinkAI/awesome-gpt-image-2-prompts](https://github.com/EvoLinkAI/awesome-gpt-image-2-prompts), Apache-2.0 license); you can also enter your own."
                   },
                   "quality": {
                     "enum": [
@@ -144,7 +140,7 @@
                       "standard"
                     ],
                     "type": "string",
-                    "description": "Image quality. GPT Image models support `auto` (default), `low`, `medium`, and `high`. `gpt-image-2.5-flare`, `gpt-image-2.5-sunburst`, `gpt-image-2.6-flare`, and `gpt-image-2.6-sunburst`, including their `:reverse` and `:official` variants, additionally support `xhigh` and `max`. `dall-e-3` supports `hd` or `standard`; `dall-e-2` supports only `standard`. Official variants bill actual token usage."
+                    "description": "Image quality. GPT Image models support `auto` (default), `low`, `medium`, and `high`. `gpt-image-2.5-flare`, `gpt-image-2.5-sunburst`, `gpt-image-2.6-flare`, and `gpt-image-2.6-sunburst`, including their `:reverse` and `:official` variants, additionally support `xhigh` and `max`. Official variants bill actual token usage."
                   },
                   "background": {
                     "enum": [
@@ -212,7 +208,7 @@
                     "type": "string",
                     "default": "url",
                     "nullable": true,
-                    "description": "The return format for `dall-e-2` / `dall-e-3` images: `url` or `b64_json`. The GPT image model does not support this parameter (always returns base64 encoded)."
+                    "description": "Response format: url or b64_json. Base64 output requires n=1; use URL output for multiple images."
                   },
                   "output_compression": {
                     "type": "integer",
@@ -732,13 +728,13 @@
                     "default": 1,
                     "maximum": 10,
                     "minimum": 1,
-                    "description": "Number of images to generate (1-10). `dall-e-3` is fixed at `1`. The `dall-e-2`, `gpt-image-1` / `gpt-image-1.5` / `gpt-image-2` series, as well as the `nano-banana` / `nano-banana-2-lite` / `nano-banana-2` / `nano-banana-pro` series all support `n>1`: they will return and charge for the corresponding number of edited results. Note that `response_format=b64_json` only supports `n=1`, for `n>1` please use the default URL return. If some images fail to generate, only the successful parts will be returned and charged."
+                    "description": "Number of images to generate (1-10). The `gpt-image-2` series, as well as the `nano-banana` / `nano-banana-2-lite` / `nano-banana-2` / `nano-banana-pro` series all support `n>1`: they will return and charge for the corresponding number of edited results. Note that `response_format=b64_json` only supports `n=1`, for `n>1` please use the default URL return. If some images fail to generate, only the successful parts will be returned and charged."
                   },
                   "size": {
                     "type": "string",
                     "pattern": "^(auto|\\d+x\\d+)$",
                     "nullable": true,
-                    "description": "Static PNG/JPEG/WebP size: auto or WIDTHxHEIGHT. GPT Image 2, 2.5 Flare/Sunburst, and 2.6 Flare/Sunburst (including :reverse and :official) support custom sizes with both dimensions multiples of 16, longer side at most 3840, total pixels 655,360–8,294,400, and aspect ratio at most 3:1. Presets: 1K (1024x1024, 1536x1024, 1024x1536, 1792x1024, 1024x1792), 2K (2048x2048, 2048x1536, 1536x2048, 2048x1152, 1152x2048), 4K (2880x2880, 3264x2448, 2448x3264, 3840x2160, 2160x3840). Pass concrete pixels, not 4K; 4096x4096 exceeds the pixel limit. Standard and :reverse variants bill per successful image; :official size and quality affect actual token usage. dall-e-2 supports 256x256, 512x512, 1024x1024. Omitted or auto size considers prompt size intent, falling back to the first reference image if no intent is found or automatic planning is unavailable, then normalizes to model limits. For GPT Image 2.6 GIF, omitted or auto uses the 512x512 preset; start with 512x512, frame_count=9, frame_duration_ms=200. Actual dimensions may be adjusted by the model. GIF size, frames, and n share a model pixel budget; do not apply static 4K rules."
+                    "description": "Static PNG/JPEG/WebP size: auto or WIDTHxHEIGHT. GPT Image 2, 2.5 Flare/Sunburst, and 2.6 Flare/Sunburst (including :reverse and :official) support custom sizes with both dimensions multiples of 16, longer side at most 3840, total pixels 655,360–8,294,400, and aspect ratio at most 3:1. Presets: 1K (1024x1024, 1536x1024, 1024x1536, 1792x1024, 1024x1792), 2K (2048x2048, 2048x1536, 1536x2048, 2048x1152, 1152x2048), 4K (2880x2880, 3264x2448, 2448x3264, 3840x2160, 2160x3840). Pass concrete pixels, not 4K; 4096x4096 exceeds the pixel limit. Standard and :reverse variants bill per successful image; :official size and quality affect actual token usage. Omitted or auto size considers prompt size intent, falling back to the first reference image if no intent is found or automatic planning is unavailable, then normalizes to model limits. For GPT Image 2.6 GIF, omitted or auto uses the 512x512 preset; start with 512x512, frame_count=9, frame_duration_ms=200. Actual dimensions may be adjusted by the model. GIF size, frames, and n share a model pixel budget; do not apply static 4K rules."
                   },
                   "async": {
                     "type": "boolean",
@@ -746,7 +742,7 @@
                     "default": true
                   },
                   "image": {
-                    "description": "Reference image URL. Accepts a single URL string or an array of URL strings (up to 16 for the GPT Image series models, `dall-e-2` supports only 1). The JSON mode **does not** accept uploaded file bytes—if you need to upload files directly, please use `multipart/form-data`.",
+                    "description": "Reference image URL. Accepts a single URL string or an array of URL strings (up to 16 for the GPT Image series models). The JSON mode **does not** accept uploaded file bytes—if you need to upload files directly, please use `multipart/form-data`.",
                     "type": "array",
                     "items": {
                       "type": "string",
@@ -755,10 +751,6 @@
                   },
                   "model": {
                     "enum": [
-                      "dall-e-2",
-                      "dall-e-3",
-                      "gpt-image-1",
-                      "gpt-image-1.5",
                       "gpt-image-2",
                       "gpt-image-2.5-flare",
                       "gpt-image-2.5-flare:reverse",
@@ -781,12 +773,12 @@
                       "nano-banana-2.1"
                     ],
                     "type": "string",
-                    "default": "gpt-image-2",
-                    "description": "Select an image model supported by this OpenAI-compatible endpoint explicitly. Model-specific parameters and prices apply; no automatic model substitution."
+                    "description": "Select an image model supported by this OpenAI-compatible endpoint explicitly. Model-specific parameters and prices apply; no automatic model substitution.",
+                    "default": "gpt-image-2"
                   },
                   "prompt": {
                     "type": "string",
-                    "description": "Describe the text of the desired editing effect. `dall-e-2` up to 1000 characters, GPT Image series models up to 32000 characters."
+                    "description": "Describe the text of the desired editing effect. GPT Image series models up to 32000 characters."
                   },
                   "quality": {
                     "enum": [
