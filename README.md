@@ -63,6 +63,7 @@ Illustrative response. Read `choices[0].message.content` for the answer.
 | `sora/` | [SoraAPI](https://github.com/AceDataCloud/SoraAPI) | Retired; migration guidance and historical documentation |
 | `veo/` | [VeoAPI](https://github.com/AceDataCloud/VeoAPI) | Veo video generation API docs |
 | `flux/` | [FluxAPI](https://github.com/AceDataCloud/FluxAPI) | Flux image generation API docs |
+| `magi/` | MAGI Video API | [MAGI-2 quickstart and runnable examples](magi/README.md) |
 | `happyhorse/` | [HappyHorseAPI](https://github.com/AceDataCloud/HappyHorseAPI) | Happy Horse video generation and editing API docs |
 | `serp/` | [SerpAPI](https://github.com/AceDataCloud/SerpAPI) | Web search API docs |
 | `nanobanana/` | [NanoBananaAPI](https://github.com/AceDataCloud/NanoBananaAPI) | NanoBanana image generation API docs |

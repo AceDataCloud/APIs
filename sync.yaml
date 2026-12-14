@@ -666,3 +666,13 @@ mappings:
     exclude:
       - .github
       - .gitbooks
+  magi:
+    repo: AceDataCloud/MagiAPI
+    create_missing: true
+    metadata:
+      description: MAGI-2 video API examples for generation, polling and batch retrieval with Ace Data Cloud.
+      homepage: https://platform.acedata.cloud/services/magi?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen
+      topics: [magi, magi-2, video-generation, api, acedatacloud]
+    exclude:
+      - .github
+      - .gitbooks
