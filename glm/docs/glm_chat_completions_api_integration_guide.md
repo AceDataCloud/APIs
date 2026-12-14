@@ -1,18 +1,12 @@
 # GLM Chat Completion API Integration Guide
 
-GLM (General Language Model) is the next-generation large language model series by Zhipu AI (Z.ai), featuring powerful Chinese and English understanding and generation capabilities. The flagship GLM-5.2, along with GLM-5.1, GLM-5, GLM-4.7, GLM-4.6 and other new-generation models, has been extensively optimized for long-context, tool calling, and code tasks. They are widely applicable to intelligent Q&A, content creation, code assistance, customer service bots, and more.
+GLM (General Language Model) is Zhipu AI's model family for Chinese and English dialogue, reasoning, code and tool use. GLM-5.4 and the GLM-5.3 Flash variants accept text and image input. See the [Quickstart](../README.md#quickstart) for a complete first request and response, and [current pricing](https://platform.acedata.cloud/services/glm?lang=en) before choosing a model.
 
 This document introduces the usage process of the GLM Chat Completion API. It provides a unified OpenAI-compatible interface to easily call GLM series models.
 
 ## Application Process
 
-To use the GLM Chat Completion API, you can first visit the [GLM Chat Completion API](https://platform.acedata.cloud/documents/ccfbc8fa-0dce-424b-85a4-99c280ddb5cf) page and click the "Acquire" button to obtain the credentials needed for the request:
-
-![](https://cdn.acedata.cloud/nyq0xz.png)
-
-If you are not logged in or registered, you will be automatically redirected to the login page inviting you to register and log in. After logging in or registering, you will be automatically returned to the current page.
-
-When applying for the first time, there will be a free quota available for you to use the API for free.
+Follow the [General Application key steps](../README.md#get-an-api-key), including the annotated copy-key screenshot, then run the [Quickstart](../README.md#quickstart). No separate service application is needed. See the [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en) and [GLM API reference](https://platform.acedata.cloud/documents/glm-chat-completions?lang=en).
 
 ## Basic Usage
 
@@ -22,7 +16,11 @@ When using this interface for the first time, you need to fill in at least three
 
 - `authorization`: Select the Bearer Token directly from the dropdown list.
 - `model`: The GLM model to call. Currently supported models include:
-  - `glm-5.2`: The latest flagship model with the strongest overall capabilities.
+  - `glm-5.4`: Flagship text/image model for complex reasoning and code tasks.
+  - `glm-5.3-flash`: Lower-cost text/image dialogue for extraction and batch classification.
+  - `glm-5.3-flashx`: Text/image dialogue with separate input, cache-read and output rates.
+  - `glm-5.3`: Reasoning model; the README Quickstart uses this model.
+  - `glm-5.2`: Previous-generation flagship model.
   - `glm-5.1`: High-capability model for reasoning, tool calling, and code tasks.
   - `glm-5`: General-purpose flagship-tier dialogue model.
   - `glm-5-turbo`: Faster, cost-efficient variant of the GLM-5 series.

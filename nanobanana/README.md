@@ -61,6 +61,7 @@ Set `model` to `nano-banana-3` for text-to-image generation or reference-image e
 
 - `resolution`: `1K` (default), `2K`, `4K` or `8K` for both generation and editing. Only `nano-banana-3` supports `8K`. With `aspect_ratio: "1:1"`, Nano Banana 3 returns 1024 × 1024, 2048 × 2048, 4096 × 4096 or 8192 × 8192 pixels respectively.
 - `aspect_ratio`: `auto`, `1:1`, `3:2`, `2:3`, `16:9`, `9:16`, `4:3`, `3:4`, `21:9`, `5:4`, `4:5`, `1:4`, `4:1`, `1:8` or `8:1`. Availability depends on the model; Nano Banana 3 supports the long formats `1:4`, `4:1`, `1:8` and `8:1`.
+- For editing with any Nano Banana model, omit `aspect_ratio` to let the model choose the frame from the input images. Set `resolution` independently for the output tier; actual pixel dimensions depend on the model. For example, editing a 4000 × 2000 image with only `resolution: "2K"` uses the reference proportions, not a guaranteed pixel size. Explicit `auto` follows proportions requested in the prompt; without a framing request (including prompts that only request higher clarity or 2K), editing uses the reference-image framing policy. Send a concrete ratio when you need a fixed frame; this can redraw the image.
 - `count`: request 1–4 images (default 1). Only successfully returned images are billed; `data` can contain fewer images than requested.
 
 | Model | 1K / 2K, per successful image | 4K, per successful image | 8K, per successful image |

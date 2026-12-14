@@ -49,6 +49,9 @@ SERVICE_CONTRACTS = {
     "openai-embeddings": {
         "a0840c8a-2b9a-4407-8aaf-0057f0e1f65c": "/openai/embeddings",
     },
+    "localization": {
+        "f7322d41-51dc-48b2-8584-dabc632b5031": "/localization/translate",
+    },
     "gpt-image": {
         "8f01fe72-8a3e-4872-8d8d-330cde179b3a": "/openai/images/generations",
         "fb74083e-bb68-48d5-8ba6-b5a224400cd3": "/openai/images/edits",
@@ -82,6 +85,7 @@ SERVICE_OUTPUTS = {
     "gemini-native": ("plugins/gemini",),
     "glm": ("plugins/glm", "imports/glm-chat"),
     "openai-embeddings": ("plugins/openai", "imports/openai", "image"),
+    "localization": ("plugins/localization", "imports/localization-md"),
 }
 
 
@@ -140,18 +144,22 @@ def resolve_ref(definition, schema):
     return schema
 
 
-def model_enum(definition, path):
+def model_schema(definition, path):
     item = definition["paths"][path]
     operation = item["post"]
     body = resolve_ref(definition, operation.get("requestBody", {}))
     schema = resolve_ref(definition, body.get("content", {}).get("application/json", {}).get("schema", {}))
     if "model" in schema.get("properties", {}):
-        return resolve_ref(definition, schema["properties"]["model"])["enum"]
+        return resolve_ref(definition, schema["properties"]["model"])
     for parameter in [*item.get("parameters", []), *operation.get("parameters", [])]:
         parameter = resolve_ref(definition, parameter)
         if parameter.get("name") == "model" and parameter.get("in") in ("path", "header", "query"):
-            return resolve_ref(definition, parameter["schema"])["enum"]
+            return resolve_ref(definition, parameter["schema"])
     raise ValueError(f"No declared model enum at {path}")
+
+
+def model_enum(definition, path):
+    return model_schema(definition, path)["enum"]
 
 
 def update_snapshot(snapshot, backend_dir, models, revision, services=("openai",), retired=()):
@@ -173,13 +181,40 @@ def update_snapshot(snapshot, backend_dir, models, revision, services=("openai",
         if not additions and not removed:
             continue
         target_models[:] = [model for model in target_models if model not in retired] + additions
+        target_schema = model_schema(contract["definition"], path)
+        if target_schema.get("default") in removed:
+            source_schema = model_schema(source, path)
+            if source_schema.get("default") in target_models:
+                target_schema["default"] = source_schema["default"]
+            else:
+                target_schema.pop("default")
+        operation = contract["definition"]["paths"][path]["post"]
+        source_operation = source["paths"][path]["post"]
+        for media_type, media in operation.get("requestBody", {}).get("content", {}).items():
+            schema = resolve_ref(contract["definition"], media.get("schema", {}))
+            if "model" not in schema.get("properties", {}):
+                continue
+            field = resolve_ref(contract["definition"], schema["properties"]["model"])
+            if field is target_schema:
+                continue
+            source_media = source_operation["requestBody"]["content"][media_type]
+            source_body = resolve_ref(source, source_media["schema"])
+            source_field = resolve_ref(source, source_body["properties"]["model"])
+            if set(retired).intersection(source_field["enum"]):
+                raise ValueError(f"Retired model still present in Backend {media_type}")
+            field["enum"][:] = [model for model in field["enum"] if model not in retired]
+            if field.get("default") in retired:
+                if source_field.get("default") in field["enum"]:
+                    field["default"] = source_field["default"]
+                else:
+                    field.pop("default")
         contract.setdefault("backend_model_enum_updates", []).append({
             "revision": revision,
             "source_file": source_file,
             "source_file_sha256": hashlib.sha256(source_bytes).hexdigest(),
             "models_added": additions,
             **({"models_removed": removed} if removed else {}),
-            "scope": "request model enum changes only; no live publication claim",
+            "scope": "request model enum changes and retired defaults only; no live publication claim",
         })
     return result
 
@@ -209,10 +244,12 @@ def regenerate(root, snapshot, services=("openai",)):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--backend-dir", type=Path, required=True)
-    parser.add_argument("--model", action="append", required=True)
+    parser.add_argument("--model", action="append", default=[])
     parser.add_argument("--remove-model", action="append", default=[], help="Remove a model only if absent from the selected Backend contracts")
     parser.add_argument("--service", action="append", choices=tuple(SERVICE_CONTRACTS))
     args = parser.parse_args()
+    if not args.model and not args.remove_model:
+        parser.error("Select at least one model to add or remove")
     services = args.service or ["openai"]
     backend_dir = args.backend_dir.resolve()
     inputs = [f"openapi/{api_id}.json" for api_id in selected_contracts(services)]

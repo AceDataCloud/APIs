@@ -404,15 +404,10 @@ paths:
                   - '4:3'
                   - '3:4'
                   type: string
-                  description: 'Aspect ratio for generating images. Supported values are `1:1`, `3:2`,
-                    `2:3`, `16:9`, `9:16`, `4:3`, `3:4`. If this parameter is specified, the specified
-                    aspect ratio will be used for generation regardless of whether `action` is `generate`
-                    or `edit`; if not specified, the default for `action` as `generate` is `1:1`, and
-                    for `action` as `edit`, it will automatically adopt the aspect ratio of the first
-                    image in `image_urls` to preserve the original composition. Note: In `edit` mode,
-                    specifying an aspect ratio that differs significantly from the original image will
-                    cause the model to redraw according to the new ratio, which may deviate from the reference
-                    image.'
+                  description: Output aspect ratio. For editing with any Nano Banana model, omit aspect_ratio
+                    to let the model choose the frame from the input images; actual pixel dimensions depend
+                    on the model. resolution independently selects the output resolution tier. A concrete
+                    ratio such as 16:9 fixes the output frame and may cause the image to be redrawn.
                 callback_url:
                   type: string
                   description: The callback URL to be called after the image generation is completed,

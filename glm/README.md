@@ -69,6 +69,12 @@ Illustrative response. Your request returns its own ID, text and token usage.
 
 Read `choices[0].message.content` for the answer and `usage` for token counts.
 
+## Choose a model
+
+`glm-5.4` accepts text and image input for complex reasoning and code tasks. `glm-5.3-flash` is a lower-cost text/image option for field extraction and batch classification; `glm-5.3-flashx` has separate input, cache-read and output rates. To use one, change only `model` in the Quickstart request and read the same `choices[0].message.content` field. The response above illustrates `glm-5.3`, not a recorded result for the new models.
+
+These three models also support the [Messages format](https://platform.acedata.cloud/documents/claude-messages?lang=en) on `/v1/messages` (alias `/claude/messages`), with `model`, `messages` and `max_tokens`; read text blocks in `content`. The [Count Tokens API](https://platform.acedata.cloud/documents/claude-messages-count-tokens?lang=en) accepts them on `/v1/messages/count_tokens`. Keep each endpoint's request format rather than sending Chat Completions fields to Messages. Check [current GLM pricing](https://platform.acedata.cloud/services/glm?lang=en) before switching models.
+
 ## APIs and Guides
 
 Explore the supported endpoints and integration guides for GLM.

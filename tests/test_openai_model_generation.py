@@ -125,6 +125,52 @@ class OpenAIModelGenerationTests(unittest.TestCase):
         openai = json.loads((COZE / "imports/openai.json").read_text())
         self.assertNotIn("text-embedding-ada-002", updater.model_enum(openai, "/openai/embeddings"))
 
+    def test_retirement_updates_multipart_models_and_removes_invalid_defaults(self):
+        services = ("gpt-image",)
+        snapshot = json.loads((COZE / updater.OUTPUTS[0]).read_text())
+        before = copy.deepcopy(snapshot)
+        retired = "fixture-retired-model"
+        with tempfile.TemporaryDirectory() as temp:
+            backend = Path(temp)
+            (backend / "openapi").mkdir()
+            for api_id, path in updater.selected_contracts(services).items():
+                definition = snapshot["contracts"][api_id]["definition"]
+                source = copy.deepcopy(definition)
+                content = definition["paths"][path]["post"]["requestBody"]["content"]
+                source_content = source["paths"][path]["post"]["requestBody"]["content"]
+                for media_type, media in content.items():
+                    field = media["schema"]["properties"]["model"]
+                    field["enum"].append(retired)
+                    field["default"] = retired
+                    source_field = source_content[media_type]["schema"]["properties"]["model"]
+                    source_field.pop("default", None)
+                    if media_type == "application/json":
+                        source_field["default"] = "gpt-image-2"
+                (backend / "openapi" / f"{api_id}.json").write_text(json.dumps(source))
+            updated = updater.update_snapshot(snapshot, backend, [], "revision", services, [retired])
+            self.assertEqual(updated, updater.update_snapshot(updated, backend, [], "revision", services, [retired]))
+            for api_id, path in updater.selected_contracts(services).items():
+                content = updated["contracts"][api_id]["definition"]["paths"][path]["post"]["requestBody"]["content"]
+                for media_type, media in content.items():
+                    field = media["schema"]["properties"]["model"]
+                    self.assertNotIn(retired, field["enum"])
+                    if media_type == "application/json":
+                        self.assertEqual("gpt-image-2", field["default"])
+                    else:
+                        self.assertNotIn("default", field)
+                original = before["contracts"][api_id]["definition"]
+                self.assertEqual(updater.model_enum(original, path), updater.model_enum(updated["contracts"][api_id]["definition"], path))
+
+    def test_current_glm_models_follow_endpoint_specific_contracts(self):
+        models = {"glm-5.4", "glm-5.3-flash", "glm-5.3-flashx"}
+        snapshot = json.loads((COZE / updater.OUTPUTS[0]).read_text())
+        for service in ("glm", "claude", "aichat"):
+            for api_id, path in updater.selected_contracts((service,)).items():
+                self.assertTrue(models <= set(updater.model_enum(snapshot["contracts"][api_id]["definition"], path)))
+        for service in ("openai", "claude-chat"):
+            for api_id, path in updater.selected_contracts((service,)).items():
+                self.assertFalse(models & set(updater.model_enum(snapshot["contracts"][api_id]["definition"], path)))
+
     def test_native_model_refresh_keeps_model_in_the_path_only(self):
         services = ("gemini-native",)
         snapshot = json.loads((COZE / updater.OUTPUTS[0]).read_text())

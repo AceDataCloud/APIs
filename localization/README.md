@@ -47,6 +47,10 @@ Illustrative response with placeholder identifiers and output values.
 
 Read `data` for the translated Markdown and `locale` for its language.
 
+## Translation model
+
+`gpt-4o-mini` is the supported translation model and the default when `model` is omitted, as in the Quickstart. To select it explicitly, add `"model": "gpt-4o-mini"` to the request body. The retired `gpt-3.5` and `gpt-4` values are no longer accepted. Check [current pricing](https://platform.acedata.cloud/services/bd4eaf26-4efe-4904-a045-8b83ed56f885?lang=en) before calling.
+
 ## API reference
 
 - [`/localization/translate`](https://platform.acedata.cloud/documents/localization-translate?utm_source=github&utm_medium=referral&utm_campaign=evergreen)

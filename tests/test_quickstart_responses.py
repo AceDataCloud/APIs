@@ -52,6 +52,28 @@ class QuickstartResponsesTests(unittest.TestCase):
         for field in ("message_stop", "tool_result", "tool_use_id", "200,000 tokens or more"):
             self.assertIn(field, text)
 
+    def test_recent_glm_localization_and_image_guidance_keeps_first_call_intact(self):
+        glm = (ROOT / 'glm/README.md').read_text()
+        for model in ('glm-5.4', 'glm-5.3-flash', 'glm-5.3-flashx'):
+            self.assertIn(f'`{model}`', glm)
+        self.assertIn('/v1/messages/count_tokens', glm)
+        self.assertIn('max_tokens', glm)
+        self.assertIn('choices[0].message.content', glm)
+        self.assertIn('"model": "glm-5.3"', quickstart(glm))
+        localization = (ROOT / 'localization/README.md').read_text()
+        self.assertIn('`gpt-4o-mini`', localization)
+        self.assertIn('default when `model` is omitted', localization)
+        for filename in ('nanobanana/README.md', 'nanobanana/docs/nano_banana_images_api_integration_guide.md'):
+            text = (ROOT / filename).read_text()
+            self.assertIn('omit `aspect_ratio`', text)
+            self.assertIn('actual pixel dimensions depend on the model', text)
+            self.assertIn('resolution: "2K"', text)
+        for service in ('glm', 'localization', 'nanobanana'):
+            text = (ROOT / service / 'README.md').read_text()
+            self.assertIn('get-api-key-en.png', text)
+            self.assertIn('platform-credential-create?lang=en', text)
+            self.assertTrue(response_blocks(quickstart(text)))
+
     def test_all_api_quickstarts_include_response_json_after_the_request(self):
         mappings = yaml.safe_load((ROOT / "sync.yaml").read_text())["mappings"]
         paths = [ROOT / "README.md"] + [

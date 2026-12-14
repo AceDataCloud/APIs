@@ -332,11 +332,11 @@
                   },
                   "model": {
                     "enum": [
-                      "gpt-3.5",
-                      "gpt-4"
+                      "gpt-4o-mini"
                     ],
                     "type": "string",
-                    "description": "The large language model used for translation is `gpt-3.5` by default."
+                    "description": "Translation model. Supports gpt-4o-mini; omitting model selects the same model.",
+                    "default": "gpt-4o-mini"
                   },
                   "locale": {
                     "enum": [
