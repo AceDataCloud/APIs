@@ -431,6 +431,8 @@ paths:
                   - chirp-v6
                   - chirp-v6-wild
                   - chirp-v6-mini
+                  - chirp-v6.1
+                  - chirp-v6.1-wild
                   - chirp-v5-5
                   - chirp-v5
                   - chirp-v4-5-plus
@@ -439,9 +441,9 @@ paths:
                   - chirp-v3-5
                   - chirp-v3-0
                   type: string
-                  description: Use chirp-v6, chirp-v6-wild or chirp-v6-mini for new integrations; the
-                    default is chirp-v6. Existing integrations may keep previous model aliases and rates.
-                    Omit model for source-based remastering.
+                  description: Use chirp-v6.1, chirp-v6.1-wild, chirp-v6, chirp-v6-wild or chirp-v6-mini
+                    for new integrations; the default is chirp-v6. Existing integrations may keep previous
+                    model aliases and rates. Omit model for source-based remastering.
                   default: chirp-v6
                   x-deprecated-enum:
                   - chirp-v5-5
@@ -5448,6 +5450,8 @@ paths:
                     - chirp-v6
                     - chirp-v6-wild
                     - chirp-v6-mini
+                    - chirp-v6.1
+                    - chirp-v6.1-wild
                     - chirp-v5-5
                     - chirp-v5
                     - chirp-v4-5-plus
@@ -5515,6 +5519,8 @@ paths:
                     - chirp-v6
                     - chirp-v6-wild
                     - chirp-v6-mini
+                    - chirp-v6.1
+                    - chirp-v6.1-wild
                     - chirp-v5-5
                     - chirp-v5
                     - chirp-v4-5-plus
@@ -5737,6 +5743,8 @@ paths:
                   - chirp-v6
                   - chirp-v6-wild
                   - chirp-v6-mini
+                  - chirp-v6.1
+                  - chirp-v6.1-wild
                   - chirp-v5-5
                   - chirp-v5
                   - chirp-v4-5-plus

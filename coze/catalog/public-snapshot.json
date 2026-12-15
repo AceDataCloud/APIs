@@ -41474,6 +41474,8 @@
                             "chirp-v6",
                             "chirp-v6-wild",
                             "chirp-v6-mini",
+                            "chirp-v6.1",
+                            "chirp-v6.1-wild",
                             "chirp-v5-5",
                             "chirp-v5",
                             "chirp-v4-5-plus",
@@ -41484,7 +41486,7 @@
                           ],
                           "rank": 20,
                           "type": "string",
-                          "description": "Use chirp-v6, chirp-v6-wild or chirp-v6-mini for new integrations; the default is chirp-v6. Existing integrations may keep previous model aliases and rates. Omit model for source-based remastering.",
+                          "description": "Use chirp-v6.1, chirp-v6.1-wild, chirp-v6, chirp-v6-wild or chirp-v6-mini for new integrations; the default is chirp-v6. Existing integrations may keep previous model aliases and rates. Omit model for source-based remastering.",
                           "default": "chirp-v6",
                           "x-deprecated-enum": [
                             "chirp-v5-5",
@@ -41808,6 +41810,12 @@
           "source_file": "openapi/09a26295-5972-4392-9318-dcd9b218f90d.json",
           "source_file_sha256": "97555a94b9f04c9625b62f44f000d19a041901b15c9c874d42950a5493923747",
           "scope": "Request model default/deprecation and lyric/style/title descriptions only; no live publication claim"
+        },
+        {
+          "revision": "6bddf94dbb891f790085131fc96ccb296b95f427",
+          "source_file": "openapi/09a26295-5972-4392-9318-dcd9b218f90d.json",
+          "source_file_sha256": "e0cb180922d300a98b1b4002b326fa14c4e2d48c7d8e17cb2af5bf36d94cec6a",
+          "scope": "Suno V6.1 and V6.1 Wild model choices only; no live publication claim"
         }
       ]
     },
@@ -48743,6 +48751,8 @@
                     "chirp-v6",
                     "chirp-v6-wild",
                     "chirp-v6-mini",
+                    "chirp-v6.1",
+                    "chirp-v6.1-wild",
                     "chirp-v5-5",
                     "chirp-v5",
                     "chirp-v4-5-plus",
@@ -48882,6 +48892,8 @@
                     "chirp-v6",
                     "chirp-v6-wild",
                     "chirp-v6-mini",
+                    "chirp-v6.1",
+                    "chirp-v6.1-wild",
                     "chirp-v5-5",
                     "chirp-v5",
                     "chirp-v4-5-plus",
@@ -49065,6 +49077,12 @@
           "source_file": "openapi/ea455d55-7129-44ae-80a3-bf71aae074d8.json",
           "source_file_sha256": "4a95c4c9b3142e705a26cbaab34454a1201073537d546600dc149edfb9bdcaf3",
           "scope": "GenerateTrackRequest and ReplaceSectionRequest model enum ordering, compatible chirp-v3-0 alias and deprecation metadata only; no live publication claim"
+        },
+        {
+          "revision": "6bddf94dbb891f790085131fc96ccb296b95f427",
+          "source_file": "openapi/ea455d55-7129-44ae-80a3-bf71aae074d8.json",
+          "source_file_sha256": "44c81b2870fb7ee56a2f8d78112ce777c38a33527eb8a2521fd74c5fbe14c7fd",
+          "scope": "Suno V6.1 and V6.1 Wild model choices only; no live publication claim"
         }
       ]
     },

@@ -528,7 +528,7 @@ class CozeCatalogTests(unittest.TestCase):
 
     def test_suno_v6_defaults_and_compatible_models_survive_projection(self):
         import yaml
-        current = ['chirp-v6', 'chirp-v6-wild', 'chirp-v6-mini']
+        current = ['chirp-v6', 'chirp-v6-wild', 'chirp-v6-mini', 'chirp-v6.1', 'chirp-v6.1-wild']
         previous = ['chirp-v5-5', 'chirp-v5', 'chirp-v4-5-plus', 'chirp-v4-5',
                     'chirp-v4', 'chirp-v3-5', 'chirp-v3-0']
         projected = json.loads((ROOT / 'imports/suno.json').read_text())
@@ -562,7 +562,7 @@ class CozeCatalogTests(unittest.TestCase):
         for api_id in ('09a26295-5972-4392-9318-dcd9b218f90d',
                        'ea455d55-7129-44ae-80a3-bf71aae074d8'):
             update = self.source['contracts'][api_id]['backend_schema_metadata_updates'][-1]
-            self.assertEqual('70207bb145c10dae13aa98bb0401b214168d965b', update['revision'])
+            self.assertEqual('6bddf94dbb891f790085131fc96ccb296b95f427', update['revision'])
             self.assertIn('no live publication claim', update['scope'])
 
     def test_suno_action_scope_guidance_survives_projection(self):
