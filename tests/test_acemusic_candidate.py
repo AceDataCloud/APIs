@@ -1,8 +1,10 @@
 """ACE Music original candidate and current Coze editor import contracts."""
 import json
 from pathlib import Path
+import re
 import unittest
 import yaml
+from openapi_schema_validator import OAS30Validator
 from openapi_spec_validator import validate_spec
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +23,24 @@ class AceMusicCandidateTests(unittest.TestCase):
         self.assertIn('acemusic-v1.1', json.dumps(spec))
         self.assertIn('retrieve_batch', json.dumps(spec))
         self.assertIn('partial_failed', json.dumps(spec))
+
+    def test_documented_image_import_and_generation_match_the_api_contract(self):
+        service = ROOT / 'acemusic'
+        spec = json.loads((service / 'openapi.json').read_text())
+        assets_guide = (service / 'assets.md').read_text()
+        upload, retrieve, _, generate = (
+            json.loads(block) for block in re.findall(r'```json\n(.*?)\n```', assets_guide, re.S)
+        )
+        asset_id = '00000000-0000-4000-8000-000000000001'
+        self.assertEqual(upload['action'], 'upload')
+        self.assertEqual(upload['type'], 'image')
+        self.assertEqual(gen_type := generate['asset_type'], upload['type'])
+        self.assertEqual(gen_type, 'image')
+        for route, body in (('assets', upload), ('assets', {**retrieve, 'id': asset_id}),
+                            ('audios', {**generate, 'asset_id': asset_id})):
+            with self.subTest(route=route, action=body['action']):
+                schema = spec['paths'][f'/acemusic/{route}']['post']['requestBody']['content']['application/json']['schema']
+                OAS30Validator(schema).validate(body)
 
     def test_editor_import_and_mcp_discovery_are_distinct(self):
         coze = ROOT / 'coze'

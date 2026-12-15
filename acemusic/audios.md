@@ -1,6 +1,6 @@
 # ACE Music 歌曲与参考音频 API
 
-通过 `POST /acemusic/audios` 从灵感或自定义歌词创作歌曲、导入参考音频、翻唱已有作品，或融合两首参考。歌曲创作、翻唱和融合各以两首候选为一组；音频上传导入一首参考。两类操作分别计费。
+通过 `POST /acemusic/audios` 从灵感或自定义歌词创作歌曲、导入参考音频、翻唱已有作品，或融合两首或三首参考。歌曲创作、翻唱和融合各以两首候选为一组；音频上传导入一首参考。两类操作分别计费。
 
 ## 获取凭据
 
@@ -42,13 +42,13 @@ curl --request POST 'https://api.acedata.cloud/acemusic/audios' \
 
 ## 使用 MIDI、图片或视频参考
 
-从[素材接口](assets.md)完成导入或查询，取同一素材的 `id` 和 `type`。MIDI 和视频可用于 v1.1 灵感生成。引用图片生成新歌曲暂时返回 HTTP 503，已有图片素材的详情和历史仍可查询。
+从[素材接口](assets.md)导入 MIDI、图片或视频，查询导入任务完成后，从 `response.data` 获取同一素材的 `id` 和 `type`。在 v1.1 灵感模式中成对提交 `asset_id` 和 `asset_type`：
 
 ```json
-{"action":"generate","model":"acemusic-v1.1","prompt":"创作一首温暖的民谣","asset_id":"YOUR_ASSET_ID","asset_type":"midi","async":true}
+{"action":"generate","model":"acemusic-v1.1","custom":false,"prompt":"用海岸照片的氛围创作一首温暖的民谣","asset_id":"YOUR_ASSET_ID","asset_type":"image","async":true}
 ```
 
-两项参考字段须成对出现，成功结果沿用原有的双曲音轨结构。保留任务 ID 查询交付结果。
+保存新任务 ID 并查询该任务，成功后从 `response.data[*].audio_url` 获取两首候选。图片有效时可以复用同一个素材 ID；过期后重新导入原图，换用新 ID。不要为了查询进度而重复提交。
 
 ## 上传参考音频
 

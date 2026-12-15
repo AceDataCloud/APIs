@@ -1,8 +1,8 @@
 # ACE Music API
 
-Create songs from a short description or your own lyrics through Ace Data Cloud.
+Create two song candidates from a short description or your own lyrics through Ace Data Cloud.
 
-[API documentation](https://platform.acedata.cloud/documents/acemusic-audios-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [Models and pricing](https://platform.acedata.cloud/services/acemusic?utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [中文文档](https://platform.acedata.cloud/documents/acemusic-audios-integration?lang=zh-cn&utm_source=github&utm_medium=referral&utm_campaign=evergreen)
+[API documentation](https://platform.acedata.cloud/documents/acemusic-audios-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [Models and pricing](https://platform.acedata.cloud/services/acemusic?tab=pricing&lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [中文文档](https://platform.acedata.cloud/documents/acemusic-audios-integration?lang=zh-cn&utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 
 ## Get an API key
 
@@ -31,14 +31,14 @@ curl --fail-with-body --silent --show-error https://api.acedata.cloud/acemusic/a
   "action": "generate",
   "model": "acemusic-v1.1",
   "custom": false,
-  "prompt": "An uplifting acoustic folk song about a new beginning, with warm vocals",
+  "prompt": "一首关于坐末班车回家的中文民谣，木吉他伴奏，温暖而充满希望",
   "async": true
 }'
 ```
 
 ### Submission response JSON
 
-The following JSON examples illustrate the documented fields. IDs, timestamps and output URLs are placeholders. Use the values returned by your own request.
+The submission and completed excerpts come from the recorded last-train folk song in the [audio guide](https://platform.acedata.cloud/documents/acemusic-audios-integration?lang=en). Task and trace IDs are replaced below; the pending example shows documented fields. Use the values returned by your own request.
 
 ```json
 {
@@ -65,16 +65,7 @@ curl --fail-with-body --silent --show-error https://api.acedata.cloud/acemusic/t
 {
   "id": "TASK_ID",
   "type": "audios",
-  "created_at": 1790000000,
   "trace_id": "TRACE_ID",
-  "request": {
-    "action": "generate",
-    "model": "acemusic-v1.1",
-    "custom": false,
-    "prompt": "An uplifting acoustic folk song about a new beginning, with warm vocals",
-    "async": true
-  },
-  "finished_at": null,
   "state": "processing"
 }
 ```
@@ -87,40 +78,29 @@ Query again after a few seconds while processing continues.
 {
   "id": "TASK_ID",
   "type": "audios",
-  "created_at": 1790000000,
-  "trace_id": "TRACE_ID",
-  "request": {
-    "action": "generate",
-    "model": "acemusic-v1.1",
-    "custom": false,
-    "prompt": "An uplifting acoustic folk song about a new beginning, with warm vocals",
-    "async": true
-  },
-  "finished_at": 1790000045,
-  "elapsed": 45,
+  "state": "succeeded",
   "response": {
     "success": true,
-    "task_id": "TASK_ID",
-    "trace_id": "TRACE_ID",
+    "status": "succeeded",
     "data": [
       {
-        "id": "AUDIO_ID_1",
+        "id": "3966103b-b0e3-4799-aa6d-b90dfc3e30ee",
         "model": "acemusic-v1.1",
+        "title": "末班车的温热",
         "state": "succeeded",
-        "title": "A New Beginning",
-        "audio_url": "https://media.example.com/song-1.mp3"
+        "duration": 182,
+        "audio_url": "https://cdn.acedata2.cloud/acemusic/ae17781e-b4cd-4ad9-869a-34b8cf96b057-3966103b-b0e3-4799-aa6d-b90dfc3e30ee.mp3"
       },
       {
-        "id": "AUDIO_ID_2",
+        "id": "51b08e57-a990-4aaf-9418-fe3750a833f1",
         "model": "acemusic-v1.1",
+        "title": "末班车的温热",
         "state": "succeeded",
-        "title": "A New Beginning",
-        "audio_url": "https://media.example.com/song-2.mp3"
+        "duration": 174,
+        "audio_url": "https://cdn.acedata2.cloud/acemusic/ae17781e-b4cd-4ad9-869a-34b8cf96b057-51b08e57-a990-4aaf-9418-fe3750a833f1.mp3"
       }
-    ],
-    "status": "succeeded"
-  },
-  "state": "succeeded"
+    ]
+  }
 }
 ```
 
@@ -133,6 +113,7 @@ Keep querying the original task after a timeout or page reload. Submit again whe
 - [`/acemusic/audios`](https://platform.acedata.cloud/documents/acemusic-audios?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 - [`/acemusic/lyrics`](https://platform.acedata.cloud/documents/acemusic-lyrics?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 - [`/acemusic/tasks`](https://platform.acedata.cloud/documents/acemusic-tasks?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
+- [`/acemusic/assets`](https://platform.acedata.cloud/documents/acemusic-assets?lang=en)
 
 ## More examples and integrations
 
@@ -142,11 +123,11 @@ Keep querying the original task after a timeout or page reload. Submit again whe
 
 ## Reference assets
 
-Import a MIDI file, image or video with `POST /acemusic/assets` and reuse its asset ID for another v1.1 idea. Use `action: "upload"`, the file `type`, and its public HTTPS `url`. Keep the original task ID and idempotency key. A completed import delivers an owned asset in `response.data`.
+1. Import a reference with `POST /acemusic/assets`: send `action: "upload"`, a `type` of `midi`, `image` or `video`, and a publicly downloadable HTTPS `url`. Images can be PNG, JPEG or WebP. Save the original task ID and idempotency key. Poll `/acemusic/tasks` until the import succeeds, then save `response.data.id` and `response.data.type`.
+2. To create two songs from the reference, send the matching `asset_id` and `asset_type` in an `acemusic-v1.1` idea request (`custom: false` with a `prompt`) to `/acemusic/audios`. Poll the new task and play `response.data[*].audio_url` when ready. Import and generation are billed separately on successful delivery.
+3. Reuse an available image ID for another song without reimporting it. Check `status` and any `expires_at` using `{"action":"retrieve","id":"YOUR_ASSET_ID"}` on `/acemusic/assets`. Asset reads are free. If the image expires, reimport the original file and use the new ID.
 
-Use `{"action":"retrieve","id":"YOUR_ASSET_ID"}` on the same assets endpoint for details, or omit `id` to page through your assets. Reads are free. To generate two songs, include both `asset_id` and `asset_type` in an idea request to `POST /acemusic/audios` using v1.1. Import and generation are billed separately on successful delivery. See the [request examples and recovery guide](assets.md).
-
-Try the workflow with the [four-bar MIDI](examples/melody.mid) or the [four-second coastal video](examples/clip.mp4). For URL imports, use the raw download URL for your chosen revision.
+Try the [coast image](examples/coast.png), [four-bar MIDI](examples/melody.mid), or [four-second coastal video](examples/clip.mp4). For URL imports, use the raw download URL for your chosen revision. See the [asset integration guide](https://platform.acedata.cloud/documents/acemusic-assets-integration?lang=en) for details.
 
 ## Troubleshooting
 

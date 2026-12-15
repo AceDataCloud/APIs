@@ -452,6 +452,41 @@ class CozeCatalogTests(unittest.TestCase):
         self.assertEqual({'id', 'ids', 'action'}, set(tasks['properties']))
         self.assertEqual(['retrieve', 'retrieve_batch'], tasks['properties']['action']['enum'])
 
+    def test_wan_27_and_reference_flash_request_shapes(self):
+        editor = json.loads((ROOT / 'imports/wan.json').read_text())
+        for spec in (self.plugins['wan'], editor):
+            schema = spec['paths']['/wan/videos']['post']['requestBody']['content']['application/json']['schema']
+            validator = OAS30Validator(schema)
+
+            def media(kind, **extra):
+                return {'type': kind, 'url': 'https://example.com/reference', **extra}
+
+            cases = {
+                'wan2.7-t2v': {'prompt': 'Coastal sunrise', 'duration': 15},
+                'wan2.7-i2v': {'media': [media('first_clip'), media('last_frame')], 'duration': 15},
+                'wan2.7-r2v': {'prompt': 'Coastal sunrise', 'duration': 10,
+                               'media': [media('reference_video', reference_voice='https://example.com/voice.wav')]},
+                'wan2.7-videoedit': {'media': [media('video')], 'duration': 0, 'audio_setting': 'origin'},
+                'wan2.6-r2v-flash': {'prompt': 'Coastal sunrise', 'media': [media('reference_image')],
+                                    'duration': 10, 'audio': False},
+            }
+            for model, payload in cases.items():
+                with self.subTest(model=model):
+                    valid = {'model': model, 'resolution': '720P', 'async': True, **payload}
+                    validator.validate(valid)
+                    with self.assertRaises(ValidationError):
+                        validator.validate({**valid, 'resolution': '480P'})
+                    required = 'prompt' if model == 'wan2.7-t2v' else 'media'
+                    with self.assertRaises(ValidationError):
+                        validator.validate({k: v for k, v in valid.items() if k != required})
+            for model, payload in (
+                ('wan2.7-t2v', {'media': [media('first_frame')]}),
+                ('wan2.7-videoedit', {'duration': 1}),
+                ('wan2.6-r2v-flash', {'duration': 11}),
+            ):
+                with self.subTest(invalid_model=model), self.assertRaises(ValidationError):
+                    validator.validate({'model': model, **cases[model], **payload})
+
     def test_omni_12_video_inputs_preserve_legacy_model_and_task_results(self):
         route = '/gemini/videos'
         contract = self.source['contracts']['d9d2fd18-5b1e-4218-b572-a75cf46f5451']

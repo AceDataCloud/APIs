@@ -1,6 +1,6 @@
 # Wan API
 
-Generate videos from text, first/last frames or reference media through Ace Data Cloud. HappyWan Standard (`happywan`) supports up to 45 seconds, editing and extension on the same Wan API; Wan 3 and Wan 2.6 remain available.
+Generate or edit videos through Ace Data Cloud using HappyWan, Wan 3, Wan 2.7 or Wan 2.6. Supported inputs include text, frames and reference media.
 
 [API documentation](https://platform.acedata.cloud/documents/wan-videos?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [Models and pricing](https://platform.acedata.cloud/services/wan?tab=pricing&lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [中文文档](https://platform.acedata.cloud/documents/wan-videos?lang=zh-cn&utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 
@@ -111,7 +111,7 @@ Query again after a few seconds while processing continues.
 }
 ```
 
-Repeat the same `/wan/tasks` request while `finished_at` is null or absent; do not submit a new generation to check progress. When the task finishes, inspect `response.success`. On HappyWan success, open `response.data.video_url` to play or download the video. Legacy Wan 2.6 results use `response.video_url`. On failure, inspect `response.error` and retain the original task ID and `trace_id` for support.
+Repeat the same `/wan/tasks` request while `finished_at` is null or absent; do not submit a new generation to check progress. When the task finishes, inspect `response.success`. On success, open `response.data.video_url` for HappyWan, Wan 2.7 and Wan 2.6 Reference Flash. Older Wan 2.6 models use `response.video_url`. On failure, inspect `response.error` and retain the original task ID and `trace_id` for support.
 
 Keep querying the original task after a timeout or page reload. Submit again when you intend to start another generation.
 
@@ -148,9 +148,16 @@ Keep `model: "happywan"` and `async: true`. Provide a non-empty `prompt` (up to 
 | --- | --- |
 | `happywan` | Text or frames/references; 2–45 seconds or `-1`; editing, extension, MOV and last-frame output. |
 | `wan3.0-video` | Text or `media`, including `file` and `link`; 2–30 seconds or `-1`; at most 10 media entries. No `21:9` ratio. |
+| `wan2.7-t2v` | Text prompt, optional `audio_url`; 2–15 seconds. |
+| `wan2.7-i2v` | A first frame or clip in `media`, with optional last frame; 2–15 seconds. |
+| `wan2.7-r2v` | One to five reference images or videos in `media`, plus optional first frame; 2–10 seconds with video references, otherwise 2–15. |
+| `wan2.7-videoedit` | One source `video` in `media`, plus up to four reference images; omit `duration` or use `0` to keep the source length. |
+| `wan2.6-r2v-flash` | One to five image or video references in `media`, including up to three videos; 2–10 seconds. |
 | `wan2.6-t2v` | `action: "text2video"` and `prompt`; 5, 10 or 15 seconds. |
 | `wan2.6-i2v`, `wan2.6-i2v-flash` | `action: "image2video"`, `image_url` and `prompt`. |
 | `wan2.6-r2v` | Legacy reference-video input via `reference_video_urls`. |
+
+For Wan 2.7 and Reference Flash, see the [model-specific inputs and billing guide](docs/wan_videos_generation_api_integration_guide.md#wan-27-and-wan-26-reference-flash). All five support `720P` (default) and `1080P`.
 
 HappyWan's official Standard list prices are $0.05/second at 480P, $0.10/second at 720P and $0.20/second at 1080P. Final billing uses actual input reference-video seconds plus successful output-video seconds, reported in `response.usage.billable_video_seconds`; text, images and audio inputs do not add video seconds. A 3-second reference video plus a 2-second output at 480P totals 5 billable seconds ($0.25 at the official list price).
 

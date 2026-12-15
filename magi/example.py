@@ -26,7 +26,15 @@ def main():
     commands.add_parser("batch").add_argument("ids", nargs="+")
     args = parser.parse_args()
     if args.action == "generate":
-        result = post("videos", {"model": "magi-2", "prompt": args.prompt, "duration": 4, "async": True})
+        result = post("videos", {
+            "model": "magi-2",
+            "prompt": args.prompt,
+            "duration": 4,
+            "resolution": "1080p",
+            "ratio": "16:9",
+            "generate_audio": True,
+            "async": True,
+        })
     elif args.action == "batch":
         if len(args.ids) > 100:
             parser.error("Provide up to 100 task IDs.")

@@ -1250,7 +1250,7 @@
                   },
                   "duration": {
                     "type": "number",
-                    "description": "Wan 2.6 supports 5, 10 or 15 seconds. Wan 3 supports 2–30 seconds and HappyWan supports 2–45 seconds. Both accept -1 for automatic duration.",
+                    "description": "Legacy Wan 2.6 uses 5, 10 or 15 seconds. Wan 2.7 uses 2–15 seconds, capped at 10 seconds for R2V with a video reference and for Reference Flash. For Wan 2.7 editing, omit duration or set 0 to keep the source length; use 2–10 to trim. Wan 3 (2–30 seconds) and HappyWan (2–45 seconds) accept -1 for automatic duration.",
                     "oneOf": [
                       {
                         "type": "integer",
@@ -1260,7 +1260,8 @@
                       {
                         "type": "integer",
                         "enum": [
-                          -1
+                          -1,
+                          0
                         ]
                       }
                     ]
@@ -1299,10 +1300,15 @@
                       "wan3.0-video",
                       "happywan",
                       "happywan-prime",
-                      "wan3.0-video-prime"
+                      "wan3.0-video-prime",
+                      "wan2.6-r2v-flash",
+                      "wan2.7-t2v",
+                      "wan2.7-i2v",
+                      "wan2.7-r2v",
+                      "wan2.7-videoedit"
                     ],
                     "type": "string",
-                    "description": "Wan 2.6 uses action. wan3.0-video and happywan use prompt or media.",
+                    "description": "The Wan 2.6, Wan 2.7, Wan 3 or HappyWan video model.",
                     "default": "wan2.6-t2v"
                   },
                   "callback_url": {
@@ -1337,15 +1343,22 @@
                             "reference_video",
                             "reference_audio",
                             "file",
-                            "link"
+                            "link",
+                            "driving_audio",
+                            "first_clip",
+                            "video"
                           ]
                         },
                         "url": {
                           "type": "string"
+                        },
+                        "reference_voice": {
+                          "type": "string",
+                          "description": "Optional voice URL for a Wan 2.7 reference image or video."
                         }
                       }
                     },
-                    "description": "Wan 3 and HappyWan support frames and reference images, video and audio. HappyWan accepts up to 50 reference images, 10 videos and 10 audio clips (45 seconds total per clip type). file and link are exclusive to Wan 3."
+                    "description": "Wan 3 and HappyWan support frames and reference images, video and audio. HappyWan accepts up to 50 reference images, 10 videos and 10 audio clips (45 seconds total per clip type). file and link are exclusive to Wan 3. Wan 2.7 also accepts first_clip, driving_audio, or video in the corresponding frame, continuation, and edit workflows."
                   },
                   "ratio": {
                     "type": "string",
@@ -1393,6 +1406,14 @@
                       "mov"
                     ],
                     "description": "HappyWan video container, default mp4."
+                  },
+                  "audio_setting": {
+                    "type": "string",
+                    "enum": [
+                      "auto",
+                      "origin"
+                    ],
+                    "description": "Wan 2.7 video editing. Use origin to retain the source audio."
                   }
                 },
                 "oneOf": [
@@ -1409,10 +1430,30 @@
                         ]
                       },
                       "duration": {
-                        "maximum": 30
+                        "maximum": 30,
+                        "not": {
+                          "enum": [
+                            0
+                          ]
+                        }
                       },
                       "media": {
-                        "maxItems": 10
+                        "maxItems": 10,
+                        "items": {
+                          "properties": {
+                            "type": {
+                              "enum": [
+                                "first_frame",
+                                "last_frame",
+                                "reference_image",
+                                "reference_video",
+                                "reference_audio",
+                                "file",
+                                "link"
+                              ]
+                            }
+                          }
+                        }
                       },
                       "ratio": {
                         "enum": [
@@ -1451,6 +1492,13 @@
                             }
                           }
                         }
+                      },
+                      "duration": {
+                        "not": {
+                          "enum": [
+                            0
+                          ]
+                        }
                       }
                     },
                     "anyOf": [
@@ -1480,6 +1528,211 @@
                         "seed"
                       ]
                     }
+                  },
+                  {
+                    "properties": {
+                      "model": {
+                        "enum": [
+                          "wan2.6-r2v-flash"
+                        ]
+                      },
+                      "resolution": {
+                        "enum": [
+                          "720P",
+                          "1080P"
+                        ]
+                      },
+                      "duration": {
+                        "type": "integer",
+                        "minimum": 2,
+                        "maximum": 10
+                      },
+                      "media": {
+                        "minItems": 1,
+                        "maxItems": 5,
+                        "items": {
+                          "properties": {
+                            "type": {
+                              "enum": [
+                                "reference_image",
+                                "reference_video"
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      "prompt": {
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "model",
+                      "media",
+                      "prompt"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "model": {
+                        "enum": [
+                          "wan2.7-t2v"
+                        ]
+                      },
+                      "resolution": {
+                        "enum": [
+                          "720P",
+                          "1080P"
+                        ]
+                      },
+                      "duration": {
+                        "type": "integer",
+                        "minimum": 2,
+                        "maximum": 15
+                      },
+                      "prompt": {
+                        "minLength": 1
+                      },
+                      "media": {
+                        "maxItems": 0
+                      }
+                    },
+                    "required": [
+                      "model",
+                      "prompt"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "model": {
+                        "enum": [
+                          "wan2.7-i2v"
+                        ]
+                      },
+                      "resolution": {
+                        "enum": [
+                          "720P",
+                          "1080P"
+                        ]
+                      },
+                      "duration": {
+                        "type": "integer",
+                        "minimum": 2,
+                        "maximum": 15
+                      },
+                      "media": {
+                        "minItems": 1,
+                        "maxItems": 3,
+                        "items": {
+                          "properties": {
+                            "type": {
+                              "enum": [
+                                "first_frame",
+                                "last_frame",
+                                "first_clip",
+                                "driving_audio"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "model",
+                      "media"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "model": {
+                        "enum": [
+                          "wan2.7-r2v"
+                        ]
+                      },
+                      "resolution": {
+                        "enum": [
+                          "720P",
+                          "1080P"
+                        ]
+                      },
+                      "duration": {
+                        "type": "integer",
+                        "minimum": 2,
+                        "maximum": 15
+                      },
+                      "media": {
+                        "minItems": 1,
+                        "maxItems": 6,
+                        "items": {
+                          "properties": {
+                            "type": {
+                              "enum": [
+                                "first_frame",
+                                "reference_image",
+                                "reference_video"
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      "prompt": {
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "model",
+                      "media",
+                      "prompt"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "model": {
+                        "enum": [
+                          "wan2.7-videoedit"
+                        ]
+                      },
+                      "resolution": {
+                        "enum": [
+                          "720P",
+                          "1080P"
+                        ]
+                      },
+                      "duration": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10,
+                        "enum": [
+                          0,
+                          2,
+                          3,
+                          4,
+                          5,
+                          6,
+                          7,
+                          8,
+                          9,
+                          10
+                        ]
+                      },
+                      "media": {
+                        "minItems": 1,
+                        "maxItems": 5,
+                        "items": {
+                          "properties": {
+                            "type": {
+                              "enum": [
+                                "video",
+                                "reference_image"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "model",
+                      "media"
+                    ]
                   }
                 ]
               }

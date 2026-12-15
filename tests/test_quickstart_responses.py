@@ -1,9 +1,12 @@
 """Every first-call example includes a readable, parseable response at that step."""
 
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 from pathlib import Path
 import re
 import unittest
+from unittest.mock import call, patch
 
 import yaml
 from jsonschema import ValidationError
@@ -183,6 +186,31 @@ class QuickstartResponsesTests(unittest.TestCase):
         readme = (ROOT / "gemini/README.md").read_text()
         self.assertIn("gemini_generate_content_api_integration_guide.md#native-pricing", readme)
         self.assertIn("/v1beta", readme)
+
+    def test_magi_example_submits_the_quickstart_payload_and_polls_the_same_task(self):
+        from magi import example
+
+        section = quickstart((ROOT / 'magi/README.md').read_text())
+        request = json.loads(re.search(r"-d '(.*?)'", section)[1])
+        accepted, pending, completed = response_blocks(section)
+        task_id = accepted['task_id']
+        self.assertEqual(task_id, pending['id'])
+        self.assertEqual(task_id, completed['id'])
+        self.assertEqual(task_id, completed['response']['task_id'])
+        self.assertNotIn('response', pending)
+        result = completed['response']['data']
+        for field in ('model', 'duration', 'ratio', 'resolution'):
+            self.assertEqual(request[field], result[field])
+        with patch.object(example, 'post', return_value=accepted) as post, redirect_stdout(StringIO()):
+            with patch('sys.argv', ['example.py', 'generate', request['prompt']]):
+                example.main()
+            post.assert_called_once_with('videos', request)
+        with patch.object(example, 'post', side_effect=[pending, completed]) as post, \
+                patch.object(example.time, 'sleep'), redirect_stdout(StringIO()) as output:
+            with patch('sys.argv', ['example.py', 'wait', task_id]):
+                example.main()
+            self.assertEqual(post.call_args_list, [call('tasks', {'action': 'retrieve', 'id': task_id})] * 2)
+            self.assertEqual(output.getvalue().strip(), result['video_url'])
 
     def test_suno_quickstart_keeps_same_task_and_recorded_v6_results(self):
         readme = (ROOT / 'suno/README.md').read_text()

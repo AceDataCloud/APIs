@@ -13,14 +13,14 @@
 ```json
 {
   "action": "upload",
-  "type": "midi",
-  "url": "https://example.com/melody.mid",
-  "name": "副歌旋律",
+  "type": "image",
+  "url": "https://example.com/coast.png",
+  "name": "海岸照片",
   "async": true
 }
 ```
 
-导入时，`type=midi` 接受标准 MIDI 文件，`type=video` 接受不超过 60 秒的 MP4。每次导入一个文件，单文件上限为 32 MiB。导入支持原任务幂等恢复，可为同一操作的重试复用同一个 `Idempotency-Key` 和原请求体。成功受理时保存返回的 `task_id`，通过任务 API 的 `retrieve` 查看进度。也可以传入 HTTPS `callback_url` 接收完成通知。[原任务查询](https://platform.acedata.cloud/documents/acemusic-tasks-integration)
+导入时，`type=midi` 接受标准 MIDI 文件，`type=image` 接受 PNG、JPEG 或 WebP，`type=video` 接受不超过 60 秒的 MP4。每次导入一个文件，单文件上限为 32 MiB。导入支持原任务幂等恢复，可为同一操作的重试复用同一个 `Idempotency-Key` 和原请求体。成功受理时保存返回的 `task_id`，通过任务 API 的 `retrieve` 查看进度。也可以传入 HTTPS `callback_url` 接收完成通知。[原任务查询](https://platform.acedata.cloud/documents/acemusic-tasks-integration)
 
 完成后，任务的 `response.data` 是素材对象。保存 `data.id` 与 `data.type` 供创作时使用。视频在已核验时返回 `duration_seconds`。有已知失效时间时可读取 `expires_at`（Unix 秒）。若操作状态为 `submission_unknown`，请保存原任务 ID 和 trace ID 供支持人员核查。
 
@@ -32,7 +32,7 @@
 {"action":"retrieve","id":"YOUR_ASSET_ID"}
 ```
 
-同步响应的 `data` 包含 `id`、`type`、`name` 与 `status`。可用素材的状态为 `available`。已过期的素材记录可在元数据仍保留时查询，其状态为 `expired`。
+同步响应的 `data` 包含 `id`、`type`、`name` 与 `status`。可用素材的状态为 `available`。已过期的素材记录可在元数据仍保留时查询，其状态为 `expired`。图片是临时参考素材：请保留原图，有效期内复用素材 ID，过期后重新导入并使用新的 `data.id`。
 
 ## 素材历史
 
@@ -51,8 +51,9 @@
   "action": "generate",
   "model": "acemusic-v1.1",
   "asset_id": "YOUR_ASSET_ID",
-  "asset_type": "midi",
-  "prompt": "保留这段旋律，编成一首轻快的民谣。",
+  "asset_type": "image",
+  "custom": false,
+  "prompt": "根据照片中的海岸风景，创作一首轻快的民谣。",
   "async": true
 }
 ```
