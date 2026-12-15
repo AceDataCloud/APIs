@@ -67,9 +67,9 @@ curl --request POST 'https://api.acedata.cloud/acemusic/audios' \
 
 若希望将新参考与某首已有作品组合使用，可在上传时传入该作品的平台 `audio_id`。上传完成后的 `data` 包含一首音轨，其 `id` 可用于翻唱或融合。将本地文件上传到文件服务与本接口的参考导入是不同操作，参考导入成功后按上传价格收费。
 
-## 翻唱与双参考融合
+## 翻唱与多曲融合
 
-这两种操作使用 `acemusic-v1.1`，默认仍为该模型。填写 `lyric`、`style`，可选 `title`；不要再传 `custom` 或灵感 `prompt`。`audio_influence` 控制音频参考程度，范围为 1–100，默认 60。当前不接受风格强度、纯音乐、续写、分轨或音色参数。
+这两种操作使用 `acemusic-v1.1`，默认仍为该模型。填写 `lyric`、`style`，可选 `title`；不要再传 `custom` 或灵感 `prompt`。`audio_influence` 控制音频参考程度，范围为 1–100，默认 60。v1.1 自定义生成、翻唱和融合可另传 `style_influence` 调整文字风格的影响程度。
 
 `cover` 使用一个自己可访问的平台音轨 `audio_id`。请从先前成功任务的 `response.data[*].id` 取值；它不是生成任务的 `task_id`。以下 ID 是需要替换的请求占位值，不是示例结果。
 
@@ -85,7 +85,7 @@ curl --request POST 'https://api.acedata.cloud/acemusic/audios' \
 }
 ```
 
-`mashup` 使用 `mashup_audio_ids`，当前要求恰好两首不同的平台音轨。参考可来自已完成的上传或歌曲任务，必须属于自己可访问且相互兼容的作品；不兼容的组合会被拒绝。
+`mashup` 使用 `mashup_audio_ids`，当前要求两首或三首不同的平台音轨。参考可来自已完成的上传或歌曲任务，必须属于自己可访问且相互兼容的作品；不兼容的组合会被拒绝。
 
 ```json
 {
@@ -108,7 +108,8 @@ curl --request POST 'https://api.acedata.cloud/acemusic/audios' \
 | `lyric` / `style` / `title` | 自定义生成要求全部填写；翻唱与融合要求歌词、风格，标题可选 |
 | `audio_url` / `name` | 待导入 MP3 文件的 HTTPS 地址与可选显示名称 |
 | `audio_id` | 翻唱的参考音轨，或上传时用于关联已有参考的音轨 |
-| `mashup_audio_ids` | 融合的两首不同参考音轨 |
+| `mashup_audio_ids` | 融合的两首或三首不同参考音轨 |
+| `style_influence` | v1.1 自定义、翻唱和融合的文字风格强度，整数 1–100，默认 80 |
 | `audio_influence` | 翻唱 / 融合的音频参考程度，1–100，默认 60 |
 | `async` | 默认 `true`；返回任务 ID 后查询结果 |
 | `callback_url` | 可选的 HTTPS 完成回调地址；传入后采用异步执行 |

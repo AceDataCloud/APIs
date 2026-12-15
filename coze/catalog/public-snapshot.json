@@ -60236,7 +60236,7 @@
             "post": {
               "operationId": "acemusic_audios",
               "summary": "ACE Music Audios",
-              "description": "Generate, cover or mash up one group of two song candidates, or import one MP3 audio reference from an HTTPS URL. Complete two-track groups and successful one-track imports have separate prices. Final failed or partial generation groups are free. Save the original task ID and query it instead of resubmitting. Guide an acemusic-v1.1 idea with one imported MIDI or video asset by sending asset_id and asset_type together. New image-based song requests temporarily return HTTP 503. Existing image asset details, history, and previously accepted tasks remain readable.",
+              "description": "Generate, cover or mash up one group of two song candidates, or import one MP3 audio reference from an HTTPS URL. Complete two-track groups and successful one-track imports have separate prices. Final failed or partial generation groups are free. Save the original task ID and query it instead of resubmitting. Reference-enabled callers can guide an acemusic-v1.1 idea with one previously imported MIDI, image or video asset by sending asset_id and asset_type together.",
               "security": [
                 {
                   "bearerAuth": []
@@ -60262,7 +60262,7 @@
                             "mashup"
                           ],
                           "default": "generate",
-                          "description": "generate creates new songs, upload imports one MP3 audio reference, cover reworks one owned track, and mashup blends exactly two owned tracks."
+                          "description": "generate creates new songs, upload imports one MP3 audio reference, cover reworks one owned track, and mashup blends two or three owned tracks."
                         },
                         "model": {
                           "type": "string",
@@ -60342,9 +60342,9 @@
                             "maxLength": 20000
                           },
                           "minItems": 2,
-                          "maxItems": 2,
+                          "maxItems": 3,
                           "uniqueItems": true,
-                          "description": "Exactly two distinct caller-owned public track IDs. The selected references must be compatible with each other."
+                          "description": "Two or three distinct, compatible, caller-owned platform track IDs."
                         },
                         "audio_influence": {
                           "type": "number",
@@ -60352,6 +60352,12 @@
                           "maximum": 100,
                           "default": 60,
                           "description": "Audio reference strength for cover and mashup. Defaults to 60."
+                        },
+                        "style_influence": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 100,
+                          "description": "Style influence for acemusic-v1.1 custom generation, cover and mashup. Defaults to 80 when omitted."
                         },
                         "asset_id": {
                           "type": "string",
@@ -60365,7 +60371,7 @@
                             "image",
                             "video"
                           ],
-                          "description": "Use midi or video for a new song. The type must match the imported asset. New requests using image temporarily return HTTP 503."
+                          "description": "Reference asset type. It must match the imported asset."
                         }
                       },
                       "oneOf": [
@@ -60436,6 +60442,11 @@
                                 "required": [
                                   "asset_type"
                                 ]
+                              },
+                              {
+                                "required": [
+                                  "style_influence"
+                                ]
                               }
                             ]
                           }
@@ -60500,6 +60511,19 @@
                                 "required": [
                                   "asset_type"
                                 ]
+                              },
+                              {
+                                "required": [
+                                  "style_influence",
+                                  "model"
+                                ],
+                                "properties": {
+                                  "model": {
+                                    "enum": [
+                                      "acemusic-v1"
+                                    ]
+                                  }
+                                }
                               }
                             ]
                           }
@@ -60566,6 +60590,11 @@
                               {
                                 "required": [
                                   "asset_type"
+                                ]
+                              },
+                              {
+                                "required": [
+                                  "style_influence"
                                 ]
                               }
                             ]
@@ -60753,6 +60782,11 @@
                                 "required": [
                                   "audio_influence"
                                 ]
+                              },
+                              {
+                                "required": [
+                                  "style_influence"
+                                ]
                               }
                             ]
                           }
@@ -60913,7 +60947,7 @@
                   }
                 },
                 "503": {
-                  "description": "New image-based song requests are temporarily unavailable.",
+                  "description": "The selected reference type is currently unavailable.",
                   "content": {
                     "application/json": {
                       "schema": {
@@ -61098,9 +61132,9 @@
                         "maxLength": 20000
                       },
                       "minItems": 2,
-                      "maxItems": 2,
+                      "maxItems": 3,
                       "uniqueItems": true,
-                      "description": "Exactly two distinct caller-owned public track IDs. The selected references must be compatible with each other."
+                      "description": "Two or three distinct, compatible, caller-owned platform track IDs."
                     },
                     "audio_influence": {
                       "type": "number",
@@ -61108,6 +61142,12 @@
                       "maximum": 100,
                       "default": 60,
                       "description": "Audio reference strength for cover and mashup. Defaults to 60."
+                    },
+                    "style_influence": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100,
+                      "description": "Style influence for acemusic-v1.1 custom generation, cover and mashup. Defaults to 80 when omitted."
                     },
                     "asset_id": {
                       "type": "string",
@@ -61314,12 +61354,12 @@
           }
         }
       },
-      "source_definition_sha256": "adfa8f812843e373acf0b8690c24bb18a9bfe5e5bc47020a8c63064cc47cbaaf",
+      "source_definition_sha256": "5e6413b1d3930b20b16880c759e3892da7cb0546ecaf86a323f33568e215c94d",
       "verified_url": "https://platform.acedata.cloud/api/v1/apis/4c52eae4-e361-5ccb-9af4-1892e918649f/?lang=en",
       "verified_date": "2026-11-22",
       "contract_source": "PlatformBackend/openapi/4c52eae4-e361-5ccb-9af4-1892e918649f.json",
       "source_status": "prepared_pending_backend_release",
-      "source_revision": "f47c6ae70205c32ce60abe76a24ca417ebc264c9"
+      "source_revision": "4dd914257e9903daf5130a3a6706ed5a635f567a"
     },
     "b3637223-92ae-5e2f-8536-6df3ef16c509": {
       "id": "b3637223-92ae-5e2f-8536-6df3ef16c509",
@@ -61701,9 +61741,9 @@
                         "maxLength": 20000
                       },
                       "minItems": 2,
-                      "maxItems": 2,
+                      "maxItems": 3,
                       "uniqueItems": true,
-                      "description": "Exactly two distinct caller-owned public track IDs. The selected references must be compatible with each other."
+                      "description": "Two or three distinct, compatible, caller-owned platform track IDs."
                     },
                     "audio_influence": {
                       "type": "number",
@@ -61711,6 +61751,12 @@
                       "maximum": 100,
                       "default": 60,
                       "description": "Audio reference strength for cover and mashup. Defaults to 60."
+                    },
+                    "style_influence": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100,
+                      "description": "Style influence for acemusic-v1.1 custom generation, cover and mashup. Defaults to 80 when omitted."
                     },
                     "asset_id": {
                       "type": "string",
@@ -61917,12 +61963,12 @@
           }
         }
       },
-      "source_definition_sha256": "dad264aeb0731bc9be886d6330d00d1060a6c529d18172aa8a0b746eb8bf9f0f",
+      "source_definition_sha256": "71d1273430090775b14acec6d3899bfca62be8cae2f34c7e16fdb8c5b86fe1ca",
       "verified_url": "https://platform.acedata.cloud/api/v1/apis/b3637223-92ae-5e2f-8536-6df3ef16c509/?lang=en",
       "verified_date": "2026-11-22",
       "contract_source": "PlatformBackend/openapi/b3637223-92ae-5e2f-8536-6df3ef16c509.json",
       "source_status": "prepared_pending_backend_release",
-      "source_revision": "0d416e38fcc4759399437885412e7afc02bd64c7"
+      "source_revision": "4dd914257e9903daf5130a3a6706ed5a635f567a"
     },
     "cd422d13-3e61-5d2e-88fc-7281ff471565": {
       "id": "cd422d13-3e61-5d2e-88fc-7281ff471565",
@@ -62397,9 +62443,9 @@
                         "maxLength": 20000
                       },
                       "minItems": 2,
-                      "maxItems": 2,
+                      "maxItems": 3,
                       "uniqueItems": true,
-                      "description": "Exactly two distinct caller-owned public track IDs. The selected references must be compatible with each other."
+                      "description": "Two or three distinct, compatible, caller-owned platform track IDs."
                     },
                     "audio_influence": {
                       "type": "number",
@@ -62407,6 +62453,12 @@
                       "maximum": 100,
                       "default": 60,
                       "description": "Audio reference strength for cover and mashup. Defaults to 60."
+                    },
+                    "style_influence": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100,
+                      "description": "Style influence for acemusic-v1.1 custom generation, cover and mashup. Defaults to 80 when omitted."
                     },
                     "asset_id": {
                       "type": "string",
@@ -62613,12 +62665,12 @@
           }
         }
       },
-      "source_definition_sha256": "ef4c810bb47bf024ff4559145c383dd101abeda3de819678c068588aba447181",
+      "source_definition_sha256": "35d7dfa69223ffde6fea55b184a228d3a918bb1850c19041e5a7c99192bfcf9c",
       "verified_url": "https://platform.acedata.cloud/api/v1/apis/cd422d13-3e61-5d2e-88fc-7281ff471565/?lang=en",
       "verified_date": "2026-11-22",
       "contract_source": "PlatformBackend/openapi/cd422d13-3e61-5d2e-88fc-7281ff471565.json",
       "source_status": "prepared_pending_backend_release",
-      "source_revision": "0d416e38fcc4759399437885412e7afc02bd64c7"
+      "source_revision": "4dd914257e9903daf5130a3a6706ed5a635f567a"
     },
     "64b99ab2-e475-5229-bc45-4f291c2e9fc2": {
       "id": "64b99ab2-e475-5229-bc45-4f291c2e9fc2",
@@ -62641,7 +62693,7 @@
             "post": {
               "operationId": "acemusic_assets",
               "summary": "Import and retrieve ACE Music reference assets",
-              "description": "Import a MIDI or video reference from HTTPS for use in idea generation. A successful import is charged once. New image imports and new image-based song requests temporarily return HTTP 503. Reading an owned asset by ID or listing owned assets is free, including existing images. Previously accepted tasks remain readable.",
+              "description": "Import a MIDI, image or video reference from HTTPS for use in idea generation. Availability is enabled by asset type. Import is a paid operation when an available asset is delivered. Reading an asset by ID or listing owned assets is free and requires authentication.",
               "security": [
                 {
                   "bearerAuth": []
@@ -62676,7 +62728,7 @@
                             "image",
                             "video"
                           ],
-                          "description": "Use midi for a standard MIDI file or video for an MP4 up to 60 seconds. Existing image assets can be retrieved by ID or filtered using type=image."
+                          "description": "Reference type. Imports accept standard MIDI, PNG/JPEG/WebP images, or MP4 video up to 60 seconds. Each type is enabled independently."
                         },
                         "url": {
                           "type": "string",
@@ -63044,7 +63096,7 @@
                   }
                 },
                 "503": {
-                  "description": "New image imports are temporarily unavailable.",
+                  "description": "The selected reference type is currently unavailable.",
                   "content": {
                     "application/json": {
                       "schema": {
@@ -63166,10 +63218,10 @@
           }
         }
       },
-      "source_definition_sha256": "5194be85c6ac974a145af7f0d3f235bc40eb35fcec75f6235ecb9b63cbdcb1f3",
+      "source_definition_sha256": "c35b6f19f3ae6a91f0dfb85a6cf047efc9214e89abd131a15209be2902c2abde",
       "contract_source": "PlatformBackend/openapi/64b99ab2-e475-5229-bc45-4f291c2e9fc2.json",
       "source_status": "prepared_pending_backend_release",
-      "source_revision": "f47c6ae70205c32ce60abe76a24ca417ebc264c9"
+      "source_revision": "4dd914257e9903daf5130a3a6706ed5a635f567a"
     },
     "62ec82bd-7de3-427f-b71a-ab3551ac7677": {
       "id": "62ec82bd-7de3-427f-b71a-ab3551ac7677",
