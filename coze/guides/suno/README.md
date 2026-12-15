@@ -42,6 +42,8 @@ Only the Authorization header gets the literal `Bearer ` prefix; a token-only fi
 
 For an authorized first generation, select **generateMusic** and use the exact documented model rather than asking the Agent to substitute one. Check current pricing and intended spend before running. This example is a request template, **not a new executed test**:
 
+For V6.1, set `model` to `chirp-v6.1` or `chirp-v6.1-wild`.
+
 ```json
 {
   "model": "chirp-v6-mini",

@@ -40,6 +40,8 @@
 
 确认当前价格和本次调用意图后选 **generateMusic**，明确指定模型，不让Agent静默替换。以下仅为请求模板，**不是本轮实际生成**：
 
+如需 V6.1，在 `model` 中选择 `chirp-v6.1` 或 `chirp-v6.1-wild`。
+
 ```json
 {
   "model": "chirp-v6-mini",
