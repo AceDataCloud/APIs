@@ -3,9 +3,9 @@ info:
   title: ACE Music
   version: 2.0.0
   description: 'Create songs from ideas or lyrics, import an authorized reference MP3, cover a track,
-    combine two tracks, write lyrics and retrieve original tasks. Bind your own Ace Data Cloud credential
-    privately as Bearer YOUR_API_TOKEN in Authorization. Usage is billed to your account. Never place
-    a token in chat or shared examples. Start: https://platform.acedata.cloud/services/024e09b4-52cf-5e98-a91a-efedf43104c4?from=coze&utm_source=coze&utm_medium=referral&utm_campaign=evergreen'
+    combine two or three tracks, write lyrics and retrieve original tasks. Bind your own Ace Data Cloud
+    credential privately as Bearer YOUR_API_TOKEN in Authorization. Usage is billed to your account. Never
+    place a token in chat or shared examples. Start: https://platform.acedata.cloud/services/024e09b4-52cf-5e98-a91a-efedf43104c4?from=coze&utm_source=coze&utm_medium=referral&utm_campaign=evergreen'
 servers:
 - url: https://api.acedata.cloud
 paths:
@@ -16,12 +16,11 @@ paths:
       description: 'Generate, cover or mash up one group of two song candidates, or import one MP3 audio
         reference from an HTTPS URL. Complete two-track groups and successful one-track imports have separate
         prices. Final failed or partial generation groups are free. Save the original task ID and query
-        it instead of resubmitting. Guide an acemusic-v1.1 idea with one imported MIDI or video asset
-        by sending asset_id and asset_type together. New image-based song requests temporarily return
-        HTTP 503. Existing image asset details, history, and previously accepted tasks remain readable.
-        Full input requirements: https://platform.acedata.cloud/documents/acemusic-audios Submit once
-        with async=true. Retain task_id and poll the matching task tool; a task ID is not a completed
-        result. Do not resubmit while pending.'
+        it instead of resubmitting. Reference-enabled callers can guide an acemusic-v1.1 idea with one
+        previously imported MIDI, image or video asset by sending asset_id and asset_type together. Full
+        input requirements: https://platform.acedata.cloud/documents/acemusic-audios Submit once with
+        async=true. Retain task_id and poll the matching task tool; a task ID is not a completed result.
+        Do not resubmit while pending.'
       requestBody:
         required: true
         content:
@@ -39,7 +38,7 @@ paths:
                   - mashup
                   default: generate
                   description: generate creates new songs, upload imports one MP3 audio reference, cover
-                    reworks one owned track, and mashup blends exactly two owned tracks.
+                    reworks one owned track, and mashup blends two or three owned tracks.
                 model:
                   type: string
                   enum:
@@ -111,16 +110,21 @@ paths:
                     minLength: 1
                     maxLength: 20000
                   minItems: 2
-                  maxItems: 2
+                  maxItems: 3
                   uniqueItems: true
-                  description: Exactly two distinct caller-owned public track IDs. The selected references
-                    must be compatible with each other.
+                  description: Two or three distinct, compatible, caller-owned platform track IDs.
                 audio_influence:
                   type: number
                   minimum: 1
                   maximum: 100
                   default: 60
                   description: Audio reference strength for cover and mashup. Defaults to 60.
+                style_influence:
+                  type: integer
+                  minimum: 1
+                  maximum: 100
+                  description: Style influence for acemusic-v1.1 custom generation, cover and mashup.
+                    Defaults to 80 when omitted.
                 asset_id:
                   type: string
                   format: uuid
@@ -131,8 +135,7 @@ paths:
                   - midi
                   - image
                   - video
-                  description: Use midi or video for a new song. The type must match the imported asset.
-                    New requests using image temporarily return HTTP 503.
+                  description: Reference asset type. It must match the imported asset.
               oneOf:
               - properties:
                   action:
@@ -165,6 +168,8 @@ paths:
                     - asset_id
                   - required:
                     - asset_type
+                  - required:
+                    - style_influence
               - properties:
                   action:
                     enum:
@@ -195,6 +200,13 @@ paths:
                     - asset_id
                   - required:
                     - asset_type
+                  - required:
+                    - style_influence
+                    - model
+                    properties:
+                      model:
+                        enum:
+                        - acemusic-v1
               - properties:
                   action:
                     enum:
@@ -224,6 +236,8 @@ paths:
                     - asset_id
                   - required:
                     - asset_type
+                  - required:
+                    - style_influence
               - properties:
                   action:
                     enum:
@@ -312,6 +326,8 @@ paths:
                     - mashup_audio_ids
                   - required:
                     - audio_influence
+                  - required:
+                    - style_influence
       responses:
         '200':
           description: Request accepted or result available. Generation, cover and mashup target two tracks;
@@ -965,16 +981,22 @@ paths:
                             minLength: 1
                             maxLength: 20000
                           minItems: 2
-                          maxItems: 2
+                          maxItems: 3
                           uniqueItems: true
-                          description: Exactly two distinct caller-owned public track IDs. The selected
-                            references must be compatible with each other.
+                          description: Two or three distinct, compatible, caller-owned platform track
+                            IDs.
                         audio_influence:
                           type: number
                           minimum: 1
                           maximum: 100
                           default: 60
                           description: Audio reference strength for cover and mashup. Defaults to 60.
+                        style_influence:
+                          type: integer
+                          minimum: 1
+                          maximum: 100
+                          description: Style influence for acemusic-v1.1 custom generation, cover and
+                            mashup. Defaults to 80 when omitted.
                         asset_id:
                           type: string
                           format: uuid
@@ -1187,10 +1209,10 @@ paths:
                                   minLength: 1
                                   maxLength: 20000
                                 minItems: 2
-                                maxItems: 2
+                                maxItems: 3
                                 uniqueItems: true
-                                description: Exactly two distinct caller-owned public track IDs. The selected
-                                  references must be compatible with each other.
+                                description: Two or three distinct, compatible, caller-owned platform
+                                  track IDs.
                               audio_influence:
                                 type: number
                                 minimum: 1
@@ -1198,6 +1220,12 @@ paths:
                                 default: 60
                                 description: Audio reference strength for cover and mashup. Defaults to
                                   60.
+                              style_influence:
+                                type: integer
+                                minimum: 1
+                                maximum: 100
+                                description: Style influence for acemusic-v1.1 custom generation, cover
+                                  and mashup. Defaults to 80 when omitted.
                               asset_id:
                                 type: string
                                 format: uuid
@@ -1406,16 +1434,21 @@ paths:
                           minLength: 1
                           maxLength: 20000
                         minItems: 2
-                        maxItems: 2
+                        maxItems: 3
                         uniqueItems: true
-                        description: Exactly two distinct caller-owned public track IDs. The selected
-                          references must be compatible with each other.
+                        description: Two or three distinct, compatible, caller-owned platform track IDs.
                       audio_influence:
                         type: number
                         minimum: 1
                         maximum: 100
                         default: 60
                         description: Audio reference strength for cover and mashup. Defaults to 60.
+                      style_influence:
+                        type: integer
+                        minimum: 1
+                        maximum: 100
+                        description: Style influence for acemusic-v1.1 custom generation, cover and mashup.
+                          Defaults to 80 when omitted.
                       asset_id:
                         type: string
                         format: uuid
@@ -1623,10 +1656,10 @@ paths:
                                 minLength: 1
                                 maxLength: 20000
                               minItems: 2
-                              maxItems: 2
+                              maxItems: 3
                               uniqueItems: true
-                              description: Exactly two distinct caller-owned public track IDs. The selected
-                                references must be compatible with each other.
+                              description: Two or three distinct, compatible, caller-owned platform track
+                                IDs.
                             audio_influence:
                               type: number
                               minimum: 1
@@ -1634,6 +1667,12 @@ paths:
                               default: 60
                               description: Audio reference strength for cover and mashup. Defaults to
                                 60.
+                            style_influence:
+                              type: integer
+                              minimum: 1
+                              maximum: 100
+                              description: Style influence for acemusic-v1.1 custom generation, cover
+                                and mashup. Defaults to 80 when omitted.
                             asset_id:
                               type: string
                               format: uuid
@@ -1918,11 +1957,11 @@ paths:
     post:
       operationId: manageReferenceAssets
       summary: Import and retrieve ACE Music reference assets
-      description: 'Import a MIDI or video reference from HTTPS for use in idea generation. A successful
-        import is charged once. New image imports and new image-based song requests temporarily return
-        HTTP 503. Reading an owned asset by ID or listing owned assets is free, including existing images.
-        Previously accepted tasks remain readable. Full input requirements: https://platform.acedata.cloud/documents/acemusic-assets
-        Upload: save the task ID. Retrieve: use id for one asset or omit id for free paginated history.'
+      description: 'Import a MIDI, image or video reference from HTTPS for use in idea generation. Availability
+        is enabled by asset type. Import is a paid operation when an available asset is delivered. Reading
+        an asset by ID or listing owned assets is free and requires authentication. Full input requirements:
+        https://platform.acedata.cloud/documents/acemusic-assets Upload: save the task ID. Retrieve: use
+        id for one asset or omit id for free paginated history.'
       requestBody:
         required: true
         content:
@@ -1945,8 +1984,8 @@ paths:
                   - midi
                   - image
                   - video
-                  description: Use midi for a standard MIDI file or video for an MP4 up to 60 seconds.
-                    Existing image assets can be retrieved by ID or filtered using type=image.
+                  description: Reference type. Imports accept standard MIDI, PNG/JPEG/WebP images, or
+                    MP4 video up to 60 seconds. Each type is enabled independently.
                 url:
                   type: string
                   format: uri

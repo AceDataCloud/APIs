@@ -2772,7 +2772,7 @@
       "service_id": "024e09b4-52cf-5e98-a91a-efedf43104c4",
       "service_type": "Api",
       "title": "ACE Music",
-      "description": "Create songs from ideas or lyrics, import an authorized reference MP3, cover a track, combine two tracks, write lyrics and retrieve original tasks.",
+      "description": "Create songs from ideas or lyrics, import an authorized reference MP3, cover a track, combine two or three tracks, write lyrics and retrieve original tasks.",
       "source_url": "https://platform.acedata.cloud/services/024e09b4-52cf-5e98-a91a-efedf43104c4",
       "icon": "icons/acemusic.png",
       "operations": [
