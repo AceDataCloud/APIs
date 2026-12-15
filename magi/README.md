@@ -1,4 +1,4 @@
-# MAGI-2 Video API
+# MAGI API
 
 Generate a 4–30 second 1080p MP4 from text, start and end frames, or reference images, video and audio. The service charges 0.88 Credits per output second. Task queries are free. [Service and pricing](https://platform.acedata.cloud/services/magi?lang=en) · [API reference](https://platform.acedata.cloud/documents/magi-videos?lang=en)
 
