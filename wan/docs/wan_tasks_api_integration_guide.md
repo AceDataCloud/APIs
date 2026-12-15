@@ -10,9 +10,9 @@ Follow the [General Application key steps](../README.md#get-an-api-key), includi
 
 Start with the [Wan Quickstart](../README.md#quickstart) to submit a new generation and save its `task_id`. The examples below look up existing tasks, rather than generating a new video. For the current schemas, see [Wan Videos](https://platform.acedata.cloud/documents/wan-videos?lang=en) and [Wan Tasks](https://platform.acedata.cloud/documents/wan-tasks?lang=en).
 
-## HappyWan task results
+## Task results by model
 
-For `model: "happywan"`, keep querying the original task with `{"action":"retrieve","id":"TASK_ID"}` while `finished_at` is null or absent. A task ID or a progress response is not a finished video. Once finished, check `response.success` and read `response.data.video_url`; if requested, the last frame is at `response.data.last_frame_url`. MP4 and MOV use the same video URL field. Legacy Wan 2.6 results use `response.video_url`.
+Keep querying the original task with `{"action":"retrieve","id":"TASK_ID"}` while `finished_at` is null or absent. A task ID or a progress response is not a finished video. Once finished, check `response.success`. HappyWan, Wan 2.7 and Wan 2.6 Reference Flash return the video at `response.data.video_url`; older Wan 2.6 models use `response.video_url`. For HappyWan, MP4 and MOV use the same field and a requested last frame is at `response.data.last_frame_url`.
 
 `response.usage.input_video_duration` and `response.usage.output_video_duration` report actual reference-video input and output seconds; their billable total is `response.usage.billable_video_seconds`. Querying does not repeat the generation charge. On failure, inspect `response.error` and retain the original task ID and `trace_id` for support. See the Quickstart for matching submission, pending and completed response JSON, and the [recorded HappyWan result](wan_videos_generation_api_integration_guide.md#recorded-result) for the existing completed excerpt.
 

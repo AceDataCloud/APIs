@@ -1,6 +1,6 @@
 # Wan Video Generation API Integration Guide
 
-`POST https://api.acedata.cloud/wan/videos` supports HappyWan Standard (`happywan`), Wan 3 and the existing Wan 2.6 models. Generate from text or supported reference media, then retrieve the finished video with `POST /wan/tasks`.
+`POST https://api.acedata.cloud/wan/videos` supports HappyWan, Wan 3, Wan 2.7 and Wan 2.6 models. Generate from text or supported reference media, then retrieve the finished video with `POST /wan/tasks`.
 
 [API reference](https://platform.acedata.cloud/documents/wan-videos?lang=en) · [Current pricing](https://platform.acedata.cloud/services/wan?tab=pricing&lang=en) · [中文文档](https://platform.acedata.cloud/documents/wan-videos?lang=zh-cn)
 
@@ -70,6 +70,34 @@ Final usage is actual input reference-video seconds plus successful output-video
 | 1080P | $0.20/second |
 
 A 3-second reference video plus a 2-second successful output at 480P totals 5 billable seconds ($0.25 at the official list price). Automatic duration uses a 45-second output upper bound for preflight checks, not final billing. Consult [current Wan pricing](https://platform.acedata.cloud/services/wan?tab=pricing&lang=en) for platform Credits and current rates; the recorded result above is not current pricing evidence.
+
+## Wan 2.7 and Wan 2.6 Reference Flash
+
+Send the exact `model` to `POST /wan/videos`. These five models use `720P` (default) or `1080P`. Each `media` entry has a `type` and a public `url`. Use `media`, not the older `image_url` or `reference_video_urls`, for the workflows below.
+
+| Model | Required inputs and duration |
+| --- | --- |
+| `wan2.7-t2v` | Non-empty `prompt` with optional `audio_url`; no media entries. Duration: 2–15 seconds. |
+| `wan2.7-i2v` | Start with `first_frame` and optionally add `last_frame` and `driving_audio`. To continue a clip, use `first_clip` with an optional `last_frame` instead. Duration: 2–15 seconds. |
+| `wan2.7-r2v` | Non-empty `prompt` and 1–5 `reference_image` or `reference_video` entries combined, plus an optional `first_frame`. A reference entry can include a `reference_voice` audio URL. Duration: 2–10 seconds with reference video, otherwise 2–15. |
+| `wan2.7-videoedit` | One `video` entry (source 2–10 seconds) and up to four `reference_image` entries. Describe the edit in `prompt`. Omit `duration` or set `0` to keep the source length; use 2–10 to trim. Use `audio_setting: "origin"` to keep the source audio. |
+| `wan2.6-r2v-flash` | Non-empty `prompt` and 1–5 `reference_image` or `reference_video` entries, at most three videos. Duration: 2–10 seconds. `audio` defaults to `false`; enabling it selects a different price. |
+
+Example request body for a text-to-video job:
+
+```json
+{
+  "model": "wan2.7-t2v",
+  "prompt": "Sunlight glints on the sea as the camera drifts along the coast.",
+  "resolution": "720P",
+  "duration": 5,
+  "async": true
+}
+```
+
+Save the returned `task_id` and query that same ID in `POST /wan/tasks` until it finishes. On success, open `response.data.video_url`. On failure, inspect `response.error` rather than resubmitting automatically.
+
+T2V and I2V bill output seconds; for I2V continuation the output includes the starting clip. R2V and Reference Flash count input reference-video seconds plus output seconds, and video editing counts source plus output seconds. For Credits, use the completed result's `response.usage.billable_video_seconds` and `response.cost` to reconcile the charge. The estimate can be lower than the final charge when it excludes input video; for editing with `duration` omitted or set to `0`, the estimate uses 10 output seconds. See [current pricing](https://platform.acedata.cloud/services/wan?tab=pricing&lang=en).
 
 ## Existing Wan models
 

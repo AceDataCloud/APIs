@@ -1,12 +1,21 @@
 # MAGI API
 
-Generate a 4–30 second 1080p MP4 from text, start and end frames, or reference images, video and audio. The service charges 0.88 Credits per output second. Task queries are free. [Service and pricing](https://platform.acedata.cloud/services/magi?lang=en) · [API reference](https://platform.acedata.cloud/documents/magi-videos?lang=en)
+Generate a 4–30 second 1080p MP4 from text, start and end frames, or reference images, video and audio. [Service and pricing](https://platform.acedata.cloud/services/magi?tab=pricing&lang=en) · [API reference](https://platform.acedata.cloud/documents/magi-videos?lang=en)
 
 ## Get an API key
 
-Open [Applications](https://platform.acedata.cloud/console/applications?lang=en), initialize General Application if needed and copy its API key. Store it in `ACEDATACLOUD_API_TOKEN`. [Credential guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en)
+1. Open [Applications](https://platform.acedata.cloud/console/applications?lang=en) and sign in or register.
+2. Find **General Application** and click the copy button marked **1**. If needed, select **Initialize General Application** first.
 
-![Copy the General Application API key](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+![Copy the API key from General Application using the button marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+
+3. Save the copied key in your terminal. The commands add the `Bearer` prefix.
+
+```bash
+export ACEDATACLOUD_API_TOKEN='YOUR_API_KEY'
+```
+
+[Detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en)
 
 ## Quickstart
 
@@ -15,14 +24,14 @@ Submit once and keep the returned ID. The following commands need curl and jq.
 ```bash
 receipt=$(curl --fail-with-body -sS https://api.acedata.cloud/magi/videos \
   -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" -H 'Content-Type: application/json' \
-  -d '{"model":"magi-2","prompt":"A blue paper boat drifting across a pond at sunrise","duration":4,"ratio":"16:9","generate_audio":true,"async":true}')
+  -d '{"model":"magi-2","prompt":"A blue paper boat bobs on gentle ripples in a sunlit pond. Static camera. Soft water sounds.","duration":4,"ratio":"16:9","resolution":"1080p","generate_audio":true,"async":true}')
 printf '%s\n' "$receipt"
 TASK_ID=$(jq -er .task_id <<< "$receipt")
 ```
 
 ### Submission response JSON
 
-Examples show selected response fields. IDs have been replaced with placeholders. The output link points to a durable copy of the four-second example.
+The submission and completed responses show the recorded four-second result with IDs replaced. The processing example shows documented fields while waiting. Use the IDs and output URL returned by your own request.
 
 ```json
 {"task_id":"TASK_ID","trace_id":"TRACE_ID"}
@@ -45,7 +54,25 @@ curl --fail-with-body -sS https://api.acedata.cloud/magi/tasks \
 ### Completed response JSON
 
 ```json
-{"id":"TASK_ID","response":{"success":true,"task_id":"TASK_ID","data":{"model":"magi-2","duration":4,"resolution":"1080p","ratio":"16:9","video_url":"https://cdn.acedata.cloud/uploads/magi-2-8511623e626a.mp4"}}}
+{
+  "id": "TASK_ID",
+  "trace_id": "TRACE_ID",
+  "created_at": 1797256000.8075144,
+  "finished_at": 1797256299.2300324,
+  "response": {
+    "success": true,
+    "task_id": "TASK_ID",
+    "trace_id": "TRACE_ID",
+    "data": {
+      "model": "magi-2",
+      "duration": 4,
+      "resolution": "1080p",
+      "ratio": "16:9",
+      "video_url": "https://cdn.acedata.cloud/uploads/magi-2-8511623e626a.mp4"
+    },
+    "cost": {"list_amount": 3.52, "amount": 3.168, "currency": "credit"}
+  }
+}
 ```
 
 If `response` is missing, poll the same ID. On `response.success == true` download `response.data.video_url` before the link expires. On `false`, report `response.error`. An empty record means the ID was not found. The sample cost 3.52 Credits at list price. [Play the sample MP4](https://cdn.acedata.cloud/uploads/magi-2-8511623e626a.mp4)
@@ -58,12 +85,18 @@ If `response` is missing, poll the same ID. On `response.success == true` downlo
 | Frames | Send `first_frame_url` and an optional `last_frame_url`. |
 | References | Send up to 10 `image_urls`, 5 `video_urls` and 5 `audio_urls`. |
 
-Use accessible HTTPS media URLs. Choose frames or references per request. Set `generate_audio` to `false` for silent output. Supported ratios are `21:9`, `16:9`, `4:3`, `1:1`, `3:4`, `9:16` and `adaptive`. The default duration is 5 seconds.
+Use public HTTPS media URLs. Choose frames or references per request. Referenced video and audio can each total up to 30 seconds. Set `generate_audio` to `false` for silent output. Supported ratios are `21:9`, `16:9`, `4:3`, `1:1`, `3:4`, `9:16` and `adaptive`. The default duration is 5 seconds. See the [video integration guide](https://platform.acedata.cloud/documents/magi-videos-integration?lang=en) for frame and mixed-reference requests.
+
+## Delivery and billing
+
+For a synchronous response, omit `async` and `callback_url`; read `data.video_url` on success. For an HTTPS callback, pass `callback_url`, save the receipt, and deduplicate deliveries by `task_id`. Callbacks also put the URL at `data.video_url`; when polling, use `response.data.video_url` instead.
+
+The list price is 0.88 Credits per output second; task queries are free. In a completed task, use `response.data.duration` for actual output duration and `response.cost` for list and charged amounts when present. Check [current pricing](https://platform.acedata.cloud/services/magi?tab=pricing&lang=en) before submitting.
 
 ## Run the Python example
 
 ```bash
-python3 example.py generate "A blue paper boat drifting across a pond"
+python3 example.py generate "A blue paper boat bobs on gentle ripples in a sunlit pond. Static camera. Soft water sounds."
 python3 example.py wait "$TASK_ID"
 python3 example.py batch "$TASK_ID" "$SECOND_TASK_ID"
 ```
