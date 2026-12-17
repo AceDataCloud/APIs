@@ -1,6 +1,6 @@
 # Grok API
 
-Generate text and build conversations with Grok models through Ace Data Cloud.
+Generate text and build conversations with Grok, or create videos from text or images with Grok Imagine through Ace Data Cloud.
 
 [API documentation](https://platform.acedata.cloud/documents/grok-chat-completion-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [Models and pricing](https://platform.acedata.cloud/services/grok?utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [中文文档](https://platform.acedata.cloud/documents/grok-chat-completion-integration?lang=zh-cn&utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 
@@ -76,6 +76,19 @@ Explore the supported endpoints and integration guides for Grok.
 | API | Path | Integration Guidance |
 | ---- | ---- | ------------ |
 | [Grok Chat Completion API](https://platform.acedata.cloud/documents/grok-chat-completions?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/grok/chat/completions` | [Grok Chat Completion API Integration Guide](docs/grok_chat_completions_api_integration_guide.md) |
+| [Grok Video Generation API](https://platform.acedata.cloud/documents/grok-videos?lang=en) | `/grok/videos` | [Video generation guide](https://platform.acedata.cloud/documents/grok-videos-integration?lang=en) |
+| [Grok Tasks API](https://platform.acedata.cloud/documents/grok-tasks?lang=en) | `/grok/tasks` | [Video task retrieval guide](https://platform.acedata.cloud/documents/grok-tasks-integration?lang=en) |
+
+## Video pricing
+
+| Model | Duration | Price |
+| --- | --- | --- |
+| `grok-imagine-video-1.5-fast:reverse` (default) | 6–10 seconds | 0.77 Credits per video |
+| `grok-imagine-video-1.5-fast:reverse` | 11–20 seconds | 1.97 Credits per video |
+| `grok-imagine-video-1.5-fast:reverse` | 21–30 seconds | 3.06 Credits per video |
+| `grok-imagine-video:reverse` | 1–15 seconds | 0.126 Credits per output second |
+
+These rates are the same at every supported resolution. For example, a 10-second video with `grok-imagine-video:reverse` costs 1.26 Credits. Models ending in `:official` are billed per output second at rates that depend on resolution. See [current Grok pricing](https://platform.acedata.cloud/services/grok?tab=pricing&lang=en).
 
 ## Messages format
 

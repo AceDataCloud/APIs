@@ -119,6 +119,13 @@ class MirrorOwnershipTests(unittest.TestCase):
                 ):
                     self.assertIn(requirement, guidance)
 
+    def test_trial_guidance_distinguishes_claiming_and_creating_cards(self):
+        text = (ROOT / 'README.md').read_text()
+        guidance = text.split('## Trial account concurrency\n', 1)[1]
+        self.assertIn("adds the card's stated entitlement without lifting the trial concurrency limit", guidance)
+        self.assertIn('a successful paid top-up or a manual credit addition from an administrator, plus a transferable balance', guidance)
+        self.assertIn('Initial trial credits are for use on your own account and cannot be gifted.', guidance)
+
     def test_trial_limit_does_not_redefine_realtime_billing(self):
         for path in (ROOT / "README.md", ROOT / "openai/README.md"):
             with self.subTest(readme=path.relative_to(ROOT)):
