@@ -279,6 +279,28 @@ class QuickstartResponsesTests(unittest.TestCase):
         self.assertIn("`claude-sonnet-5-5`", basic)
         self.assertIn("`claude-fable-5` remains available", basic)
 
+    def test_grok_video_pricing_keeps_chat_as_the_first_call(self):
+        text = (ROOT / 'grok/README.md').read_text()
+        first_call = quickstart(text)
+        request = json.loads(re.search(r"--data '(.*?)'", first_call, re.S)[1])
+        response, = response_blocks(first_call)
+        self.assertIn('https://api.acedata.cloud/grok/chat/completions', first_call)
+        self.assertEqual(request['model'], response['model'])
+        self.assertTrue(request['messages'])
+        self.assertTrue(response['choices'][0]['message']['content'])
+
+        pricing = text.split('## Video pricing\n', 1)[1].split('\n## ', 1)[0]
+        rows = re.findall(r'^\| `(grok-imagine-video[^`]+)`[^|]*\| ([^|]+) \| ([^|]+) \|$', pricing, re.M)
+        self.assertEqual(rows, [
+            ('grok-imagine-video-1.5-fast:reverse', '6–10 seconds', '0.77 Credits per video'),
+            ('grok-imagine-video-1.5-fast:reverse', '11–20 seconds', '1.97 Credits per video'),
+            ('grok-imagine-video-1.5-fast:reverse', '21–30 seconds', '3.06 Credits per video'),
+            ('grok-imagine-video:reverse', '1–15 seconds', '0.126 Credits per output second'),
+        ])
+        self.assertIn('services/grok?tab=pricing&lang=en', pricing)
+        for alias in ('grok-videos', 'grok-tasks'):
+            self.assertIn(f'https://platform.acedata.cloud/documents/{alias}?lang=en', text)
+
     def test_seedance_defaults_and_billing_keep_same_task_quickstart(self):
         text = (ROOT / "seedance/README.md").read_text()
         guide = (ROOT / "seedance/docs/seedance_videos_generation_api_integration_guide.md").read_text()

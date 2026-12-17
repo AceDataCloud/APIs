@@ -156,6 +156,8 @@ private/retired services are skipped.
 
 Accounts with neither a successful paid top-up nor an administrator's manual credit addition may run **one billable request at a time across the entire account**, shared by all API keys and services. Rewards, redemption cards and transferred credits do not count as paid top-ups. A successful paid top-up or manual credit addition removes this trial restriction; balance and key usage-limit checks still apply.
 
+Redeeming a card or claiming gifted credits adds the card's stated entitlement without lifting the trial concurrency limit. To create gift cards, your account needs a successful paid top-up or a manual credit addition from an administrator, plus a transferable balance. Initial trial credits are for use on your own account and cannot be gifted.
+
 A new billable request returns `429 too_many_requests` while another is running. Wait for the active request's final result before submitting the next one. Free task polling remains available.
 
 For async APIs, acceptance or a task ID is not completion: keep querying the same task until its final result. A disconnect or proxy timeout does not mean execution stopped. If a task has no terminal result for a long time, contact support with `trace_id`.
