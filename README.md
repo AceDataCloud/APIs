@@ -97,6 +97,8 @@ Illustrative response. Read `choices[0].message.content` for the answer.
 | `identity/` | [IdentityAPI](https://github.com/AceDataCloud/IdentityAPI) | [identity API quickstart](identity/README.md) |
 | `localization/` | [LocalizationAPI](https://github.com/AceDataCloud/LocalizationAPI) | [localization API quickstart](localization/README.md) |
 
+To build a documentation menu, use the [Platform Document List guide](https://platform.acedata.cloud/documents/platform-document-list?lang=en). The `view=navigation` option returns paginated public titles and parent IDs without downloading document bodies.
+
 ## MCP Servers
 
 Ace Data Cloud provides [Model Context Protocol (MCP)](https://modelcontextprotocol.io) servers, allowing AI assistants like Claude, Cursor, Windsurf, and others to directly call our APIs.
