@@ -69,6 +69,8 @@ Set `model` to `nano-banana-3` for text-to-image generation or reference-image e
 | `nano-banana-2` | 0.28 Credits | 0.33 Credits | Not supported |
 | `nano-banana-3` | 0.28 Credits | 0.44 Credits | 0.71 Credits |
 
+On `/nano-banana/images`, the `nano-banana` model (including when `model` is omitted) has a 0.35 Credit reservation before execution. The reservation is not a per-image price; the final charge is based on the images successfully returned.
+
 See [current models and pricing](https://platform.acedata.cloud/services/nano-banana?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) and the [image integration guide](docs/nano_banana_images_api_integration_guide.md) for all models and parameters. The recorded Quickstart above uses `nano-banana-pro`; selecting Nano Banana 3 does not change the `data[].image_url` result field.
 
 ## Nano Banana 3: transparent backgrounds and layers
