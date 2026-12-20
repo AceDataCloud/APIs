@@ -121,10 +121,28 @@ class MirrorOwnershipTests(unittest.TestCase):
 
     def test_trial_guidance_distinguishes_claiming_and_creating_cards(self):
         text = (ROOT / 'README.md').read_text()
-        guidance = text.split('## Trial account concurrency\n', 1)[1]
-        self.assertIn("adds the card's stated entitlement without lifting the trial concurrency limit", guidance)
-        self.assertIn('a successful paid top-up or a manual credit addition from an administrator, plus a transferable balance', guidance)
-        self.assertIn('Initial trial credits are for use on your own account and cannot be gifted.', guidance)
+        guidance = text.split('## Trial account concurrency\n', 1)[1].split('\n## ', 1)[0]
+        for requirement in (
+            "adds the card's stated entitlement without lifting the trial concurrency limit",
+            "an application's transferable balance",
+            'made a successful paid top-up',
+            'received a manual credit addition from an administrator',
+            'redeemed an administrator-issued recharge card (including past redemptions)',
+            'claimed a personal gift card whose funding the platform verified at issuance',
+            'Initial trial credits and credits from unverified legacy personal gift cards can be spent but cannot be gifted',
+        ):
+            self.assertIn(requirement, guidance)
+
+    def test_public_billing_distinguishes_reservations_from_final_charges(self):
+        openai = (ROOT / 'openai/README.md').read_text()
+        billing = openai.split('## Chat and Responses Billing\n', 1)[1].split('\n## ', 1)[0]
+        self.assertIn('reserve 0.1 Credits before execution', billing)
+        self.assertIn("billed for the selected model's input, output, and cache usage", billing)
+
+        magi = (ROOT / 'magi/README.md').read_text()
+        billing = magi.split('## Delivery and billing\n', 1)[1].split('\n## ', 1)[0]
+        self.assertIn('`POST /magi/videos` reserves 6 Credits', billing)
+        self.assertIn('0.88 Credits per output second, and task queries are free', billing)
 
     def test_trial_limit_does_not_redefine_realtime_billing(self):
         for path in (ROOT / "README.md", ROOT / "openai/README.md"):
