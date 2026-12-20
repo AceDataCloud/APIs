@@ -91,7 +91,7 @@ Use public HTTPS media URLs. Choose frames or references per request. Referenced
 
 For a synchronous response, omit `async` and `callback_url`; read `data.video_url` on success. For an HTTPS callback, pass `callback_url`, save the receipt, and deduplicate deliveries by `task_id`. Callbacks also put the URL at `data.video_url`; when polling, use `response.data.video_url` instead.
 
-When paying with an application balance, MAGI reserves 26.4 Credits before generation, even for a short request. This is not the final charge: the list price remains 0.88 Credits per output second, and task queries are free. In a completed task, use `response.data.duration` for actual output duration and `response.cost` for list and charged amounts when present. Check [current pricing](https://platform.acedata.cloud/services/magi?tab=pricing&lang=en) before submitting.
+When paying with an application balance, `POST /magi/videos` reserves 6 Credits before generation, regardless of the requested duration. This is not the final charge: the list price remains 0.88 Credits per output second, and task queries are free. In a completed task, use `response.data.duration` for actual output duration and `response.cost` for list and charged amounts when present. Check [current pricing](https://platform.acedata.cloud/services/magi?tab=pricing&lang=en) before submitting.
 
 ## Run the Python example
 

@@ -154,11 +154,15 @@ maintain GitHub description, homepage and topics from the public service catalog
 This opt-in preserves the old repo.py coverage without changing repository files;
 private/retired services are skipped.
 
+## Credit reservations and final charges
+
+For requests paid from an application balance, a pre-execution Credit reservation is a temporary hold, not a fee or a cap on the final charge. The amount depends on the API. If a request is rejected for insufficient balance, check the application's available balance. Check [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen) for rates and the completed usage record for the final charge.
+
 ## Trial account concurrency
 
 Accounts with neither a successful paid top-up nor an administrator's manual credit addition may run **one billable request at a time across the entire account**, shared by all API keys and services. Rewards, redemption cards and transferred credits do not count as paid top-ups. A successful paid top-up or manual credit addition removes this trial restriction; balance and key usage-limit checks still apply.
 
-Redeeming a card or claiming gifted credits adds the card's stated entitlement without lifting the trial concurrency limit. To create gift cards, your account needs a successful paid top-up or a manual credit addition from an administrator, plus a transferable balance. Initial trial credits are for use on your own account and cannot be gifted.
+Redeeming a card or claiming gifted credits adds the card's stated entitlement without lifting the trial concurrency limit. You can create personal gift cards from an application's transferable balance if you have made a successful paid top-up, received a manual credit addition from an administrator, redeemed an administrator-issued recharge card (including past redemptions), or claimed a personal gift card whose funding the platform verified at issuance. Initial trial credits and credits from unverified legacy personal gift cards can be spent but cannot be gifted or qualify you to send gifts on their own.
 
 A new billable request returns `429 too_many_requests` while another is running. Wait for the active request's final result before submitting the next one. Free task polling remains available.
 
