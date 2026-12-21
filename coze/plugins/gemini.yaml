@@ -181,6 +181,23 @@ paths:
                                   thought:
                                     type: boolean
                                     description: Is this segment a thinking/reasoning step?
+                                  inlineData:
+                                    type: object
+                                    properties:
+                                      mimeType:
+                                        type: string
+                                      data:
+                                        type: string
+                                        format: byte
+                                  fileData:
+                                    type: object
+                                    properties:
+                                      mimeType:
+                                        type: string
+                                      fileUri:
+                                        type: string
+                                  thoughtSignature:
+                                    type: string
                         finishReason:
                           enum:
                           - STOP
@@ -300,6 +317,9 @@ paths:
           - gemini-4-carbon
           - gemini-4-hydrogen
           - gemini-4-neon
+          - gemini-3.1-flash-lite-image
+          - gemini-nano-banana-2.1
+          - gemini-nano-banana-3
           type: string
         required: true
         description: 'Model for content generation. Format: model name (without the `models/` prefix).'
@@ -461,11 +481,17 @@ paths:
                         imageSize:
                           enum:
                           - '512'
+                          - 512px
+                          - 0.5K
+                          - 1024px
                           - 1K
                           - 2K
                           - 4K
+                          - 8K
                           type: string
-                          description: 'Image size options: `512`, `1K`, `2K`, `4K`.'
+                          description: Defaults to 1K. Nano Banana and 2 Lite support 1K; 2 Lite also
+                            accepts 1024px. Nano Banana 2, 2.1, Pro and 3 support 1K, 2K and 4K. Nano
+                            Banana 2 also supports 512px (512 or 0.5K); Nano Banana 3 also supports 8K.
                         aspectRatio:
                           type: string
                           description: Generate the aspect ratio of the image, such as `1:1`, `16:9`,
@@ -484,7 +510,7 @@ paths:
                       description: Generate a character sequence that stops the output (up to 5 characters).
                     candidateCount:
                       type: integer
-                      description: The number of generated responses to return.
+                      description: Number of candidates. Image models support only one candidate per request.
                     responseSchema:
                       type: object
                       description: Output Schema for generated candidate text (subset of OpenAPI Schema).
@@ -527,7 +553,8 @@ paths:
                         - TEXT
                         - IMAGE
                         type: string
-                      description: The set of response modalities that the model can return.
+                      description: Image models request images by default. If set for an image model,
+                        include IMAGE; TEXT is optional.
                   description: Configuration options for model generation and output.
                 systemInstruction:
                   type: object

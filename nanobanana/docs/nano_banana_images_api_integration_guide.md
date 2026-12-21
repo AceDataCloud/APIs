@@ -133,6 +133,8 @@ Use the exact model ID `nano-banana-3`. Neither `nano-banana-2.1` nor `nano-bana
 
 Use `count` to request 1–4 images (default 1). Only successfully returned images are billed. For example, if you request three images and receive two, you pay for two. Failed or safety-rejected individual images do not prevent other successful images from being returned. Check [current pricing](https://platform.acedata.cloud/services/nano-banana?lang=en) for all models and variants.
 
+For Gemini-native clients, see the [native Generate Content guide](https://platform.acedata.cloud/documents/gemini-generate-content-api?lang=en) for model IDs, sizes and pricing. For example, the Gemini route uses `POST /v1/models/gemini-nano-banana-3:generateContent` with `contents[].parts` for the prompt and reference image. Read the returned Base64 image in `candidates[].content.parts[].inlineData`. The request fields and URL result documented here apply to `/nano-banana/images`, not the native route.
+
 ## Edit Image (`action=edit`)
 
 When you want to edit based on an existing image, set `action` to `edit`, and pass the list of image URLs to be edited through `image_urls` (1 or more), while providing a `prompt` describing the editing goal.

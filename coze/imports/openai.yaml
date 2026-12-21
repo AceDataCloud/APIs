@@ -1706,11 +1706,6 @@ paths:
                   type: array
                   items:
                     type: string
-                background:
-                  type: boolean
-                  default: false
-                  nullable: true
-                  description: Is the model response running in the background?
                 max_tokens:
                   type: number
                   nullable: true

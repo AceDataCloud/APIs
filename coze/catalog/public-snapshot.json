@@ -14899,13 +14899,6 @@
                           "description": "GPT-6.1 Sol's effort supports low, medium, high, xhigh, and max, and does not support none or minimal.",
                           "additionalProperties": true
                         },
-                        "background": {
-                          "rank": 15,
-                          "type": "boolean",
-                          "default": false,
-                          "nullable": true,
-                          "description": "Is the model response running in the background?"
-                        },
                         "max_tokens": {
                           "rank": 20,
                           "type": "number",
@@ -15717,6 +15710,14 @@
             "o4-mini-2025-04-16"
           ],
           "scope": "request model enum changes and retired defaults only; no live publication claim"
+        }
+      ],
+      "backend_schema_updates": [
+        {
+          "revision": "3f7186982fc503883211c98118adbf363a2b9fdf",
+          "source_file": "openapi/ed972a38-ecef-4fcb-af33-750de42d25dc.json",
+          "source_file_sha256": "c5b821912835d6f399c96ffa595a03e39f16af9d4a7456d2a3d53b97c20e1bf3",
+          "scope": "Responses request background removal only; no live publication claim"
         }
       ]
     },
@@ -20385,6 +20386,32 @@
                                           "thought": {
                                             "type": "boolean",
                                             "description": "Is this segment a thinking/reasoning step?"
+                                          },
+                                          "inlineData": {
+                                            "type": "object",
+                                            "properties": {
+                                              "mimeType": {
+                                                "type": "string"
+                                              },
+                                              "data": {
+                                                "type": "string",
+                                                "format": "byte"
+                                              }
+                                            }
+                                          },
+                                          "fileData": {
+                                            "type": "object",
+                                            "properties": {
+                                              "mimeType": {
+                                                "type": "string"
+                                              },
+                                              "fileUri": {
+                                                "type": "string"
+                                              }
+                                            }
+                                          },
+                                          "thoughtSignature": {
+                                            "type": "string"
                                           }
                                         }
                                       }
@@ -20567,7 +20594,10 @@
                       "gemini-3-pro-image",
                       "gemini-4-carbon",
                       "gemini-4-hydrogen",
-                      "gemini-4-neon"
+                      "gemini-4-neon",
+                      "gemini-3.1-flash-lite-image",
+                      "gemini-nano-banana-2.1",
+                      "gemini-nano-banana-3"
                     ],
                     "type": "string"
                   },
@@ -20776,12 +20806,16 @@
                                 "imageSize": {
                                   "enum": [
                                     "512",
+                                    "512px",
+                                    "0.5K",
+                                    "1024px",
                                     "1K",
                                     "2K",
-                                    "4K"
+                                    "4K",
+                                    "8K"
                                   ],
                                   "type": "string",
-                                  "description": "Image size options: `512`, `1K`, `2K`, `4K`."
+                                  "description": "Defaults to 1K. Nano Banana and 2 Lite support 1K; 2 Lite also accepts 1024px. Nano Banana 2, 2.1, Pro and 3 support 1K, 2K and 4K. Nano Banana 2 also supports 512px (512 or 0.5K); Nano Banana 3 also supports 8K."
                                 },
                                 "aspectRatio": {
                                   "type": "string",
@@ -20805,7 +20839,7 @@
                             },
                             "candidateCount": {
                               "type": "integer",
-                              "description": "The number of generated responses to return."
+                              "description": "Number of candidates. Image models support only one candidate per request."
                             },
                             "responseSchema": {
                               "type": "object",
@@ -20857,7 +20891,7 @@
                                 ],
                                 "type": "string"
                               },
-                              "description": "The set of response modalities that the model can return."
+                              "description": "Image models request images by default. If set for an image model, include IMAGE; TEXT is optional."
                             }
                           },
                           "description": "Configuration options for model generation and output."
@@ -21017,6 +21051,17 @@
             "gemini-4-neon"
           ],
           "scope": "request model enum changes only; no live publication claim"
+        },
+        {
+          "revision": "3f7186982fc503883211c98118adbf363a2b9fdf",
+          "source_file": "openapi/7a632630-eb9f-4776-b11c-8cc86ae250d7.json",
+          "source_file_sha256": "aa162d4e553615f713bb96985b4e68dae1321e25424a1cc4a456f1e8cfdf30ad",
+          "models_added": [
+            "gemini-3.1-flash-lite-image",
+            "gemini-nano-banana-2.1",
+            "gemini-nano-banana-3"
+          ],
+          "scope": "request model enum changes and retired defaults only; no live publication claim"
         }
       ],
       "backend_path_update": {
@@ -21024,7 +21069,15 @@
         "source_file": "openapi/7a632630-eb9f-4776-b11c-8cc86ae250d7.json",
         "source_file_sha256": "93420436050a1cedf2b4d889ee1812f5f99b415fec12f7516355b40315636066",
         "scope": "Canonical generation paths, API version and streaming request schema reference."
-      }
+      },
+      "backend_schema_updates": [
+        {
+          "revision": "3f7186982fc503883211c98118adbf363a2b9fdf",
+          "source_file": "openapi/7a632630-eb9f-4776-b11c-8cc86ae250d7.json",
+          "source_file_sha256": "aa162d4e553615f713bb96985b4e68dae1321e25424a1cc4a456f1e8cfdf30ad",
+          "scope": "generateContent image size, modality and candidate descriptions, and response Part fields only; no live publication claim"
+        }
+      ]
     },
     "d9d2fd18-5b1e-4218-b572-a75cf46f5451": {
       "id": "d9d2fd18-5b1e-4218-b572-a75cf46f5451",

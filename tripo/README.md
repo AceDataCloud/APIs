@@ -163,13 +163,3 @@ Prices are in Ace Credits per successful operation.
 | P2 text, single image or multiview | 20 | 22 |
 
 Texture processing costs 2 for `fast` or `standard`, 4 for `detailed` and 6 for `extreme`. Basic and advanced format conversion cost 1 and 2 respectively. Rigging costs 5, and retargeting costs 2 per preset. Import, rig checks and task queries are free. [Service pricing](https://platform.acedata.cloud/services/tripo)
-
-## Trial account concurrency
-
-Accounts with neither a successful paid top-up nor an administrator's manual credit addition may run **one billable request at a time across the entire account**, shared by all API keys and services. Rewards, redemption cards and transferred credits do not count as paid top-ups. A successful paid top-up or manual credit addition removes this trial restriction; balance and key usage-limit checks still apply. The read-only user flag `has_recharged` records this eligibility; it is not a request parameter.
-
-A new billable request returns `429 too_many_requests` while another is running. Wait for the active request's final result before submitting the next one. Free task polling remains available.
-
-For async APIs, acceptance or a task ID is not completion: keep querying the same task until its final result. A disconnect or proxy timeout does not mean execution stopped. If a task has no terminal result for a long time, contact support with `trace_id`.
-
-This restriction changes neither trial API availability nor pricing; fees are settled after execution based on actual usage. Realtime connection authentication does not occupy this ordinary-request slot and retains its existing per-turn billing.

@@ -4322,12 +4322,6 @@
                     "description": "GPT-6.1 Sol's effort supports low, medium, high, xhigh, and max, and does not support none or minimal.",
                     "additionalProperties": true
                   },
-                  "background": {
-                    "type": "boolean",
-                    "default": false,
-                    "nullable": true,
-                    "description": "Is the model response running in the background?"
-                  },
                   "max_tokens": {
                     "type": "number",
                     "nullable": true,
