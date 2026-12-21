@@ -88,6 +88,8 @@ Follow the [transparent background and layer procedure](docs/nano_banana_images_
 
 Explore the supported endpoints and integration guides for Nano Banana Image Generation.
 
+If you already use Gemini's native format, the same six model families (Nano Banana, 2, Pro, 2 Lite, 2.1 and 3) are also available through [`generateContent`](https://platform.acedata.cloud/documents/gemini-generate-content-api?lang=en). Use the native model ID in the URL, for example `gemini-nano-banana-3`, and read the image from `inlineData` rather than `data[].image_url`.
+
 | API | Path | Integration Guidance |
 | ---- | ---- | ------------ |
 | [Nano Banana Images API](https://platform.acedata.cloud/documents/nano-banana-images?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/nano-banana/images` | [Nano Banana Images API Integration Guide](https://platform.acedata.cloud/documents/nano-banana-images-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
@@ -99,13 +101,3 @@ Explore the supported endpoints and integration guides for Nano Banana Image Gen
 - For insufficient balance, open the application and review its balance and the current service price.
 - For request validation errors, compare the model and required fields with the linked API reference.
 - For a long-running or failed task, retain `task_id` and `trace_id` when contacting [support](https://platform.acedata.cloud/support?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
-
-## Trial account concurrency
-
-Accounts with neither a successful paid top-up nor an administrator's manual credit addition may run **one billable request at a time across the entire account**, shared by all API keys and services. Rewards, redemption cards and transferred credits do not count as paid top-ups. A successful paid top-up or manual credit addition removes this trial restriction; balance and key usage-limit checks still apply.
-
-A new billable request returns `429 too_many_requests` while another is running. Wait for the active request's final result before submitting the next one. Free task polling remains available.
-
-For async APIs, acceptance or a task ID is not completion: keep querying the same task until its final result. A disconnect or proxy timeout does not mean execution stopped. If a task has no terminal result for a long time, contact support with `trace_id`.
-
-This restriction changes neither trial API availability nor pricing; fees are settled after execution based on actual usage.

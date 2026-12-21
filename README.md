@@ -154,22 +154,20 @@ maintain GitHub description, homepage and topics from the public service catalog
 This opt-in preserves the old repo.py coverage without changing repository files;
 private/retired services are skipped.
 
-## Credit reservations and final charges
-
-For requests paid from an application balance, a pre-execution Credit reservation is a temporary hold, not a fee or a cap on the final charge. The amount depends on the API. If a request is rejected for insufficient balance, check the application's available balance. Check [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen) for rates and the completed usage record for the final charge.
-
-## Trial account concurrency
-
-Accounts with neither a successful paid top-up nor an administrator's manual credit addition may run **one billable request at a time across the entire account**, shared by all API keys and services. Rewards, redemption cards and transferred credits do not count as paid top-ups. A successful paid top-up or manual credit addition removes this trial restriction; balance and key usage-limit checks still apply.
-
-Redeeming a card or claiming gifted credits adds the card's stated entitlement without lifting the trial concurrency limit. You can create personal gift cards from an application's transferable balance if you have made a successful paid top-up, received a manual credit addition from an administrator, redeemed an administrator-issued recharge card (including past redemptions), or claimed a personal gift card whose funding the platform verified at issuance. Initial trial credits and credits from unverified legacy personal gift cards can be spent but cannot be gifted or qualify you to send gifts on their own.
-
-A new billable request returns `429 too_many_requests` while another is running. Wait for the active request's final result before submitting the next one. Free task polling remains available.
-
-For async APIs, acceptance or a task ID is not completion: keep querying the same task until its final result. A disconnect or proxy timeout does not mean execution stopped. If a task has no terminal result for a long time, contact support with `trace_id`.
-
-This restriction changes neither trial API availability nor pricing; fees are settled after execution based on actual usage.
-
-The read-only user flag `has_recharged` records this eligibility; it is not a request parameter. Realtime connection authentication does not occupy this ordinary-request slot and retains its existing per-turn billing.
-
 Mirrors marked `create_missing: true` are provisioned as public repositories by the post-merge sync. This includes the newly added service packages and the Qwen Image mapping. Each service README remains independently readable from its mirror.
+
+## Optional: restrict a separate API key by source IP
+
+When [creating a separate credential](https://platform.acedata.cloud/documents/platform-credential-create?lang=en), set `allowed_ips` to a list of up to 100 IPv4 or IPv6 addresses or CIDR ranges, such as `192.0.2.0/24`. Omit it or pass `[]` or `null` for no IP restriction. A request with a nonmatching or unrecognized source IP returns `403`, including task lookups. Allow the public egress IP of the server making the calls, including workers that poll tasks.
+
+## Concurrent requests and credit reservations
+
+Trial accounts can submit concurrent requests. Each request still has to pass balance, API key usage-limit, and endpoint rate-limit checks.
+
+For pay-as-you-go requests that use a reservation, the platform temporarily deducts Credits from the application balance. If that balance is insufficient and global balance sharing is enabled, the platform tries to reserve from the global balance instead. Concurrent requests can be rejected if earlier reservations leave too little available balance. At settlement the platform returns any excess, releases the full reservation on confirmed failure, or charges the difference to the original balance. A reservation is not a fee or a cap on the final charge. Check [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and the completed usage record for the final charge.
+
+An accepted async task, a disconnect, or a proxy timeout does not establish that a task failed. If you have a task ID, keep querying that same task to its final result before retrying it. Contact support with `trace_id` if it does not settle.
+
+## Recharge cards and gifting
+
+Redeeming a card or claiming gifted credits adds the card's stated entitlement. You can create personal gift cards from an application's transferable balance if you have made a successful paid top-up, received a manual credit addition from an administrator, redeemed an administrator-issued recharge card (including past redemptions), or claimed a personal gift card whose funding the platform verified at issuance. Initial trial credits and credits from unverified legacy personal gift cards can be spent but cannot be gifted or qualify you to send gifts on their own.

@@ -62,6 +62,44 @@ class OpenAIModelGenerationTests(unittest.TestCase):
                 else:
                     self.assertFalse((gemini | grok) & set(updater.model_enum(document, "/v1/messages/count_tokens")))
 
+    def test_responses_background_is_not_a_request_option(self):
+        service = ("openai-responses",)
+        (api_id, path), = updater.selected_contracts(service).items()
+        snapshot = json.loads((COZE / updater.OUTPUTS[0]).read_text())
+        documents = [snapshot["contracts"][api_id]["definition"]]
+        for name in updater.selected_outputs(service)[1:]:
+            if name.endswith(".json"):
+                documents.append(json.loads((COZE / name).read_text()))
+        for document in documents:
+            schema = document["paths"][path]["post"]["requestBody"]["content"]["application/json"]["schema"]
+            self.assertNotIn("background", schema["properties"])
+            self.assertTrue({"model", "input"} <= set(schema["required"]))
+
+    def test_native_gemini_image_models_and_parts_match_the_plugin(self):
+        service = ("gemini-native",)
+        (api_id, path), = updater.selected_contracts(service).items()
+        snapshot = json.loads((COZE / updater.OUTPUTS[0]).read_text())
+        definition = snapshot["contracts"][api_id]["definition"]
+        plugin = json.loads((COZE / "plugins/gemini.json").read_text())
+        models = {"gemini-3.1-flash-lite-image", "gemini-nano-banana-2.1", "gemini-nano-banana-3"}
+        self.assertTrue(models <= set(updater.model_enum(definition, path)))
+        self.assertFalse(models & set(updater.model_enum(definition, path.replace(":generateContent", ":streamGenerateContent"))))
+        self.assertFalse(models & set(updater.model_enum(plugin, "/gemini/chat/completions")))
+        self.assertEqual(updater.model_enum(definition, path), updater.model_enum(plugin, path))
+        for document in (definition, plugin):
+            op = document["paths"][path]["post"]
+            schema = op["requestBody"]["content"]["application/json"]["schema"]
+            self.assertIn("contents", schema["required"])
+            self.assertNotIn("model", schema["properties"])
+            config = schema["properties"]["generationConfig"]["properties"]
+            self.assertEqual(config["imageConfig"]["properties"]["imageSize"]["enum"],
+                             ["512", "512px", "0.5K", "1024px", "1K", "2K", "4K", "8K"])
+            reply = op["responses"]["200"]["content"]["application/json"]["schema"]
+            candidate = reply["properties"]["candidates"]["items"]["properties"]
+            parts = candidate["content"]["properties"]["parts"]["items"]["properties"]
+            self.assertTrue({"inlineData", "fileData", "thoughtSignature"} <= set(parts))
+            self.assertEqual(parts["inlineData"]["properties"]["data"]["format"], "byte")
+
     def test_single_protocol_regeneration_changes_only_selected_models(self):
         snapshot = json.loads((COZE / updater.OUTPUTS[0]).read_text())
         for services in (("openai-responses",), ("claude-messages",)):

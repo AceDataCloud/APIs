@@ -177,15 +177,32 @@ class QuickstartResponsesTests(unittest.TestCase):
         for model in ("gemini-4-argon", "gemini-4-carbon", "gemini-4-hydrogen", "gemini-4-neon"):
             self.assertIn(f"`{model}`", pricing)
             self.assertIn(f"| `{model}` |", guide)
-        for requirement in ("70%", "Google Gemini API Standard", "maximum-package Credits exchange rate",
+        for requirement in ("40%", "Google Gemini API Standard", "maximum-package Credits exchange rate",
                             "thinking tokens", "cache-read rate", "Tool-use prompt tokens",
-                            "2026-12-01", "2026-11-30", "$4", "$20", "$0.20", "Hydrogen and Neon rates are unchanged",
-                            "optional preview", "finalized bill"):
+                            "$4", "$20", "$0.20", "optional preview", "finalized bill"):
             self.assertIn(requirement, pricing)
         self.assertNotIn("native Generate Content is temporarily unavailable", guide)
         readme = (ROOT / "gemini/README.md").read_text()
         self.assertIn("gemini_generate_content_api_integration_guide.md#native-pricing", readme)
         self.assertIn("/v1beta", readme)
+        self.assertIn("40%", readme)
+        self.assertNotIn("70%", guide + readme)
+
+    def test_native_image_guide_request_matches_gemini_generate_content(self):
+        guide = (ROOT / "gemini/docs/gemini_generate_content_api_integration_guide.md").read_text()
+        section = guide.split("## Generate or edit images with Nano Banana\n", 1)[1].split("\n## ", 1)[0]
+        path = "/v1/models/{model}:generateContent"
+        model, = re.findall(r"https://api\.acedata\.cloud/v1/models/([^:]+):generateContent", section)
+        request = json.loads(re.search(r"--data '(.*?)'", section, re.S)[1])
+        plugin = json.loads((ROOT / "coze/plugins/gemini.json").read_text())
+        operation = plugin["paths"][path]["post"]
+        model_parameter = next(parameter for parameter in operation["parameters"] if parameter["name"] == "model")
+        OAS30Validator(model_parameter["schema"]).validate(model)
+        OAS30Validator(operation["requestBody"]["content"]["application/json"]["schema"]).validate(request)
+        self.assertEqual(request["generationConfig"]["responseModalities"], ["IMAGE"])
+        self.assertTrue(request["contents"][0]["parts"][0]["text"])
+        for field in ("inlineData", "mimeType", "thoughtSignature", "candidateCount"):
+            self.assertIn(field, section)
 
     def test_magi_example_submits_the_quickstart_payload_and_polls_the_same_task(self):
         from magi import example
