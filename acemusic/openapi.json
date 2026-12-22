@@ -1061,16 +1061,6 @@
               }
             }
           },
-          "409": {
-            "description": "Idempotency key reused with a different request.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AceMusicError"
-                }
-              }
-            }
-          },
           "429": {
             "description": "Rate limit exceeded.",
             "content": {
@@ -1253,16 +1243,6 @@
           },
           "404": {
             "description": "Task not found for this caller.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AceMusicError"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Idempotency key reused with a different request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1560,16 +1540,6 @@
           },
           "404": {
             "description": "Task not found for this caller.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AceMusicError"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Idempotency key reused with a different request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1945,16 +1915,6 @@
           },
           "404": {
             "description": "The asset was not found or is not accessible to this caller.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AceMusicError"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Idempotency key reused with a different request.",
             "content": {
               "application/json": {
                 "schema": {

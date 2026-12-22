@@ -810,15 +810,6 @@
         },
         "parameters": [
           {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Reuse the same key for the same creation request to retrieve its original task. A different payload with the same key is rejected."
-          },
-          {
             "name": "Authorization",
             "in": "header",
             "required": true,

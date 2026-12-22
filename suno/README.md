@@ -217,7 +217,7 @@ Create a reusable music model from 6–24 authorized audio files, query its stat
 
 Use `POST /suno/projects` to manage versioned multitrack projects. The [public API reference](https://platform.acedata.cloud/documents/suno-projects?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and [integration guide](https://platform.acedata.cloud/documents/suno-projects-integration?utm_source=github&utm_medium=referral&utm_campaign=evergreen) contain the complete schema and recorded examples.
 
-Send `Authorization: Bearer YOUR_API_KEY`, `Content-Type: application/json`, and an `Idempotency-Key` of 1–128 characters for every action except `retrieve`. Use a new key for each new operation. The same key and request replay the original success or failure without regenerating; changing the request under the same key returns 409. If submission times out, query the original task or replay with the same key before considering a new paid operation.
+Send `Authorization: Bearer YOUR_API_KEY` and `Content-Type: application/json`. If a write times out, check the original task or project before taking further action.
 
 ### Project workflow
 
