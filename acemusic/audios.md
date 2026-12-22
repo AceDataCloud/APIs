@@ -14,7 +14,6 @@
 curl --request POST 'https://api.acedata.cloud/acemusic/audios' \
   --header 'Authorization: Bearer YOUR_API_KEY' \
   --header 'Content-Type: application/json' \
-  --header 'Idempotency-Key: music-draft-001' \
   --data '{
     "action": "generate",
     "model": "acemusic-v1.1",
@@ -120,7 +119,7 @@ curl --request POST 'https://api.acedata.cloud/acemusic/audios' \
 
 上传成功时交付一首参考；生成、翻唱或融合须在两首音频均可交付后才将整个组标记为成功。部分失败保留已完成的音轨，任务标记为 `partial_failed`；封面缺失不影响已有音频播放。浏览器刷新、网络中断后应查询原任务，不要再次提交生成或上传。
 
-同一 `Idempotency-Key` 与同一请求内容返回原任务；使用同键发送不同内容会冲突。超时且受理状态不明确时保留该键和原任务身份，等待查询或联系支持，不要换键自动补发。
+自定义生成、翻唱和融合的 `style` 去掉首尾空白后最多 1000 字符。若回调或查询返回 `submission_unknown`，保留任务 ID 和 Trace ID 联系支持，勿自动补发。
 
 ## 费用
 

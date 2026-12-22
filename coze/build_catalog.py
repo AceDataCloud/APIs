@@ -276,7 +276,7 @@ def build_operation(a,path,method,source):
         op['description']+=' A non-null response can be a progress snapshot. Require terminal success and a non-empty primary media URL or content, not just a cover image or an empty data array.'
     op['externalDocs']={'url':a['document_url']}
     pars=op.setdefault('parameters',[])
-    pars[:]=[x for x in pars if x.get('name','').lower() not in ['authorization','x-api-key']]
+    pars[:]=[x for x in pars if x.get('name','').lower() not in ['authorization','x-api-key','idempotency-key']]
     pars.append({'name':'Authorization','in':'header','required':True,'description':AUTH,'schema':{'type':'string'}})
     rb=op.get('requestBody',{});content=rb.get('content',{})
     if 'application/json' in content:

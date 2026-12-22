@@ -8,13 +8,12 @@ POST https://api.acedata.cloud/suno/custom-models
 
 ## Create a model
 
-Send a stable `Idempotency-Key` header and reuse it if the request must be retried.
+If creation times out, check the original task or list your models before trying again.
 
 ```bash
 curl -X POST 'https://api.acedata.cloud/suno/custom-models' \
   -H 'Authorization: Bearer YOUR_API_TOKEN' \
   -H 'Content-Type: application/json' \
-  -H 'Idempotency-Key: album-sound-v1' \
   -d '{
     "action": "create",
     "name": "My Album Sound",

@@ -33,11 +33,9 @@ Install the [Tripo 3D Skill](https://github.com/AceDataCloud/Skills/tree/main/sk
 The following example checks whether the Khronos sample Box mesh can be rigged. It uses the same submit-and-poll flow as a paid generation. Set `ACEDATACLOUD_API_TOKEN` to your service token, and run from this directory with Node.js 18+ and jq installed. [Khronos glTF sample asset](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Box)
 
 ```bash
-REQUEST_KEY=$(node -p "crypto.randomUUID()")
 RECEIPT=$(curl --fail-with-body --silent --show-error https://api.acedata.cloud/tripo/animations \
   -H "Authorization: Bearer ${ACEDATACLOUD_API_TOKEN:?Set your AceDataCloud token}" \
   -H 'Content-Type: application/json' \
-  -H "Idempotency-Key: $REQUEST_KEY" \
   -d '{
     "action": "rig_check",
     "model_url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Box/glTF-Binary/Box.glb",
@@ -87,14 +85,12 @@ For this Box mesh, the observed result had the following fields (identifiers abb
 
 ## Generate a model
 
-This request generates geometry from text for **2 Ace Credits** on the default H model. Use a fresh idempotency key for each new operation. If transmission fails, retain the original key, request body and task ID so the same submission can be recovered.
+This request generates geometry from text for **2 Ace Credits** on the default H model. Save the task ID and check the original task if the result is uncertain.
 
 ```bash
-REQUEST_KEY=$(node -p "crypto.randomUUID()")
 curl --fail-with-body --silent --show-error https://api.acedata.cloud/tripo/generations \
   -H "Authorization: Bearer ${ACEDATACLOUD_API_TOKEN:?Set your AceDataCloud token}" \
   -H 'Content-Type: application/json' \
-  -H "Idempotency-Key: $REQUEST_KEY" \
   -d '{"prompt":"A wooden chair with four straight legs","texture":"none","async":true}'
 ```
 

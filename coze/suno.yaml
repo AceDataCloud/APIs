@@ -5301,15 +5301,6 @@ paths:
                 additionalProperties: false
           description: Request failed.
       parameters:
-      - in: header
-        name: Idempotency-Key
-        schema:
-          type: string
-          maxLength: 128
-          minLength: 1
-        required: false
-        description: Except for retrieve, all operations must be provided. The same key and the same request
-          return the original result; different requests return 409.
       - name: Authorization
         in: header
         required: true
