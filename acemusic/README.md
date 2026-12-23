@@ -104,9 +104,9 @@ Query again after a few seconds while processing continues.
 }
 ```
 
-Continue while `state` is processing. Stop on `succeeded`, `failed`, or `partial_failed`. For a successful two-song group, read `response.data[*].audio_url`. On failure inspect `response.error`.
+Keep querying the same task while it is processing. On `succeeded`, play or download both tracks from `response.data[*].audio_url`. On `failed` or `partial_failed`, stop and read `response.error`; completed tracks from a partially failed group are still playable.
 
-Keep querying the original task after a timeout or page reload. Submit again when you intend to start another generation.
+If you see `submission_unknown`, stop automatic polling. Read `response.error` on a task record or `error` on a submission response or callback. Save the original task ID and trace ID for support. This status does not confirm failure: do not submit again.
 
 ## API reference
 
@@ -123,7 +123,7 @@ Keep querying the original task after a timeout or page reload. Submit again whe
 
 ## Reference assets
 
-1. Import a reference with `POST /acemusic/assets`: send `action: "upload"`, a `type` of `midi`, `image` or `video`, and a publicly downloadable HTTPS `url`. Images can be PNG, JPEG or WebP. Save the original task ID and idempotency key. Poll `/acemusic/tasks` until the import succeeds, then save `response.data.id` and `response.data.type`.
+1. Import a reference with `POST /acemusic/assets`: send `action: "upload"`, a `type` of `midi`, `image` or `video`, and a publicly downloadable HTTPS `url`. Images can be PNG, JPEG or WebP. Save the returned `task_id` and query `/acemusic/tasks`. On success, save `response.data.id` and `response.data.type`; if the outcome is uncertain, check the original task instead of uploading again.
 2. To create two songs from the reference, send the matching `asset_id` and `asset_type` in an `acemusic-v1.1` idea request (`custom: false` with a `prompt`) to `/acemusic/audios`. Poll the new task and play `response.data[*].audio_url` when ready. Import and generation are billed separately on successful delivery.
 3. Reuse an available image ID for another song without reimporting it. Check `status` and any `expires_at` using `{"action":"retrieve","id":"YOUR_ASSET_ID"}` on `/acemusic/assets`. Asset reads are free. If the image expires, reimport the original file and use the new ID.
 
@@ -133,5 +133,7 @@ Try the [coast image](examples/coast.png), [four-bar MIDI](examples/melody.mid),
 
 - For authentication errors, open [Manage Keys](https://platform.acedata.cloud/console/credentials?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) to check the key’s allowed APIs, expiration and usage limit.
 - For insufficient balance, open the application and review its balance and the current service price.
-- For request validation errors, compare the model and required fields with the linked API reference.
-- For a long-running or failed task, retain `task_id` and `trace_id` when contacting [support](https://platform.acedata.cloud/support?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
+- For custom song generation, covers, and mashups, trim `style` to at most 1,000 Unicode code points. `style_too_long` is returned before a task is queued, so there is no task or callback to wait for.
+- For reference audio, use a downloadable HTTPS MP3. `media_too_large` (HTTP 413) means the source exceeds 32 MiB for external MP3s or 64 MiB for platform files. `unsupported_media` (HTTP 415) means the file contents are not supported. For `invalid_audio_source`, check access and expiration; for `ref_no_melody`, choose a reference with a clearer melody.
+- Use an HTTPS `callback_url` on audio and asset submissions to receive both final results and `submission_unknown` notices. Deduplicate by `task_id` **and** `status` so a later result is not dropped.
+- After a timeout, query the original task. If no task ID was returned, check task history or contact [support](https://platform.acedata.cloud/support?utm_source=github&utm_medium=referral&utm_campaign=evergreen) rather than automatically resubmitting. Include any task ID and trace ID you have, but never send your API key.

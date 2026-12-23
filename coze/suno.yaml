@@ -5135,6 +5135,7 @@ paths:
                       type: string
                     idempotent_replay:
                       type: boolean
+                      description: Whether an existing result was returned for the same internal request.
                   additionalProperties: false
                 type: object
                 properties:
@@ -5169,6 +5170,7 @@ paths:
                     type: string
                   idempotent_replay:
                     type: boolean
+                    description: Whether an existing result was returned for the same internal request.
           description: Request successful. The asynchronous operation immediately returns the task ID.
         '400':
           content:
@@ -5300,23 +5302,6 @@ paths:
                     type: string
                 additionalProperties: false
           description: Request failed.
-      parameters:
-      - in: header
-        name: Idempotency-Key
-        schema:
-          type: string
-          maxLength: 128
-          minLength: 1
-        required: false
-        description: Except for retrieve, all operations must be provided. The same key and the same request
-          return the original result; different requests return 409.
-      - name: Authorization
-        in: header
-        required: true
-        description: Bind your own Ace Data Cloud credential privately as Bearer YOUR_API_TOKEN in Authorization.
-          Usage is billed to your account. Never place a token in chat or shared examples.
-        schema:
-          type: string
       operationId: manageMusicProject
       requestBody:
         content:
@@ -5799,6 +5784,14 @@ paths:
         a completed result. Do not resubmit while pending.'
       externalDocs:
         url: https://platform.acedata.cloud/documents/suno-projects
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        description: Bind your own Ace Data Cloud credential privately as Bearer YOUR_API_TOKEN in Authorization.
+          Usage is billed to your account. Never place a token in chat or shared examples.
+        schema:
+          type: string
   /suno/tasks:
     post:
       summary: Can be used to query the current Suno task status.

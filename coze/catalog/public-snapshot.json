@@ -48734,19 +48734,6 @@
                   "description": "Request failed."
                 }
               },
-              "parameters": [
-                {
-                  "in": "header",
-                  "name": "Idempotency-Key",
-                  "schema": {
-                    "type": "string",
-                    "maxLength": 128,
-                    "minLength": 1
-                  },
-                  "required": false,
-                  "description": "Except for retrieve, all operations must be provided. The same key and the same request return the original result; different requests return 409."
-                }
-              ],
               "operationId": "manageSunoProjects",
               "requestBody": {
                 "content": {
@@ -48943,7 +48930,8 @@
                   "type": "string"
                 },
                 "idempotent_replay": {
-                  "type": "boolean"
+                  "type": "boolean",
+                  "description": "Whether an existing result was returned for the same internal request."
                 }
               },
               "additionalProperties": false
@@ -60598,9 +60586,10 @@
                         },
                         "style": {
                           "type": "string",
-                          "description": "Musical style for custom generation, cover or mashup.",
+                          "description": "Musical style for custom generation, cover or mashup. Up to 1000 Unicode code points after trimming surrounding whitespace. Longer styles return style_too_long before queueing.",
                           "maxLength": 20000,
-                          "minLength": 1
+                          "minLength": 1,
+                          "pattern": "^\\s*\\S(?:[\\s\\S]{0,998}\\S)?\\s*$"
                         },
                         "title": {
                           "type": "string",
@@ -60616,7 +60605,7 @@
                         "callback_url": {
                           "type": "string",
                           "format": "uri",
-                          "description": "Optional HTTPS callback for the final result. Implies asynchronous execution.",
+                          "description": "HTTPS callback for final results and submission_unknown notices. Deduplicate by task_id and status. Implies asynchronous execution.",
                           "maxLength": 20000,
                           "minLength": 1
                         },
@@ -61139,7 +61128,7 @@
                   }
                 },
                 "400": {
-                  "description": "Invalid request, unsupported model or action, or incompatible references.",
+                  "description": "Invalid input or references. Shorten style for style_too_long or select a more melodic reference for ref_no_melody.",
                   "content": {
                     "application/json": {
                       "schema": {
@@ -61188,16 +61177,6 @@
                     }
                   }
                 },
-                "409": {
-                  "description": "Idempotency key reused with a different request.",
-                  "content": {
-                    "application/json": {
-                      "schema": {
-                        "$ref": "#/components/schemas/AceMusicError"
-                      }
-                    }
-                  }
-                },
                 "429": {
                   "description": "Rate limit exceeded.",
                   "content": {
@@ -61219,7 +61198,7 @@
                   }
                 },
                 "202": {
-                  "description": "Durable task accepted. Save task_id and query the original task; this is not a completed result.",
+                  "description": "Save task_id and query the original task. For submission_unknown, check error and contact support with task_id and trace_id. Do not resubmit.",
                   "content": {
                     "application/json": {
                       "schema": {
@@ -61236,6 +61215,17 @@
                           },
                           "status": {
                             "type": "string"
+                          },
+                          "error": {
+                            "type": "object",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              }
+                            }
                           }
                         }
                       }
@@ -61254,6 +61244,26 @@
                 },
                 "503": {
                   "description": "The selected reference type is currently unavailable.",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/AceMusicError"
+                      }
+                    }
+                  }
+                },
+                "413": {
+                  "description": "Submitted content is too large. Check the size limit in error.message.",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/AceMusicError"
+                      }
+                    }
+                  }
+                },
+                "415": {
+                  "description": "Unsupported media format. Check the actual file contents.",
                   "content": {
                     "application/json": {
                       "schema": {
@@ -61336,7 +61346,8 @@
                   "enum": [
                     "succeeded",
                     "partial_failed",
-                    "failed"
+                    "failed",
+                    "submission_unknown"
                   ]
                 },
                 "data": {
@@ -61607,7 +61618,8 @@
                     "message": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "description": "Inspect code and message for failed or partial results. For submission_unknown, keep the task ID and trace ID for support and do not resubmit."
                 }
               }
             },
@@ -61817,16 +61829,6 @@
                     }
                   }
                 },
-                "409": {
-                  "description": "Idempotency key reused with a different request.",
-                  "content": {
-                    "application/json": {
-                      "schema": {
-                        "$ref": "#/components/schemas/AceMusicError"
-                      }
-                    }
-                  }
-                },
                 "429": {
                   "description": "Rate limit exceeded.",
                   "content": {
@@ -61848,7 +61850,7 @@
                   }
                 },
                 "202": {
-                  "description": "Durable task accepted. Save task_id and query the original task; this is not a completed result.",
+                  "description": "Save task_id and query the original task. For submission_unknown, check error and contact support with task_id and trace_id. Do not resubmit.",
                   "content": {
                     "application/json": {
                       "schema": {
@@ -61865,8 +61867,29 @@
                           },
                           "status": {
                             "type": "string"
+                          },
+                          "error": {
+                            "type": "object",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              }
+                            }
                           }
                         }
+                      }
+                    }
+                  }
+                },
+                "413": {
+                  "description": "Submitted content is too large. Check the size limit in error.message.",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/AceMusicError"
                       }
                     }
                   }
@@ -61945,7 +61968,8 @@
                   "enum": [
                     "succeeded",
                     "partial_failed",
-                    "failed"
+                    "failed",
+                    "submission_unknown"
                   ]
                 },
                 "data": {
@@ -62216,7 +62240,8 @@
                     "message": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "description": "Inspect code and message for failed or partial results. For submission_unknown, keep the task ID and trace ID for support and do not resubmit."
                 }
               }
             },
@@ -62297,7 +62322,7 @@
             "post": {
               "operationId": "acemusic_tasks",
               "summary": "ACE Music Tasks",
-              "description": "Retrieve only tasks owned by the authenticated caller. Polling is free and remains available with a zero balance; authentication and API permissions are required. Asset import operations can be retrieved by their task IDs. Browse imported assets using POST /acemusic/assets with action=retrieve.",
+              "description": "Retrieve only tasks owned by the authenticated caller. Polling is free and remains available with a zero balance; authentication and API permissions are required. Asset import operations can be retrieved by their task IDs. Browse imported assets using POST /acemusic/assets with action=retrieve. Read response.error for failure details. For submission_unknown, contact support with the original task ID and trace ID. Do not resubmit.",
               "security": [
                 {
                   "bearerAuth": []
@@ -62543,16 +62568,6 @@
                     }
                   }
                 },
-                "409": {
-                  "description": "Idempotency key reused with a different request.",
-                  "content": {
-                    "application/json": {
-                      "schema": {
-                        "$ref": "#/components/schemas/AceMusicError"
-                      }
-                    }
-                  }
-                },
                 "429": {
                   "description": "Rate limit exceeded.",
                   "content": {
@@ -62647,7 +62662,8 @@
                   "enum": [
                     "succeeded",
                     "partial_failed",
-                    "failed"
+                    "failed",
+                    "submission_unknown"
                   ]
                 },
                 "data": {
@@ -62918,7 +62934,8 @@
                     "message": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "description": "Inspect code and message for failed or partial results. For submission_unknown, keep the task ID and trace ID for support and do not resubmit."
                 }
               }
             },
@@ -63058,7 +63075,7 @@
                         "callback_url": {
                           "type": "string",
                           "format": "uri",
-                          "description": "Optional HTTPS callback for the final result. Implies asynchronous execution.",
+                          "description": "HTTPS callback for final results and submission_unknown notices. Deduplicate by task_id and status. Implies asynchronous execution.",
                           "maxLength": 20000,
                           "minLength": 1
                         },
@@ -63347,16 +63364,6 @@
                     }
                   }
                 },
-                "409": {
-                  "description": "Idempotency key reused with a different request.",
-                  "content": {
-                    "application/json": {
-                      "schema": {
-                        "$ref": "#/components/schemas/AceMusicError"
-                      }
-                    }
-                  }
-                },
                 "429": {
                   "description": "Rate limit exceeded.",
                   "content": {
@@ -63378,7 +63385,7 @@
                   }
                 },
                 "202": {
-                  "description": "Durable task accepted. Save task_id and query the original task; this is not a completed result.",
+                  "description": "Save task_id and query the original task. For submission_unknown, check error and contact support with task_id and trace_id. Do not resubmit.",
                   "content": {
                     "application/json": {
                       "schema": {
@@ -63395,6 +63402,17 @@
                           },
                           "status": {
                             "type": "string"
+                          },
+                          "error": {
+                            "type": "object",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              }
+                            }
                           }
                         }
                       }

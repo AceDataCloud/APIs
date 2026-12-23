@@ -14,7 +14,6 @@
 curl --request POST 'https://api.acedata.cloud/acemusic/audios' \
   --header 'Authorization: Bearer YOUR_API_KEY' \
   --header 'Content-Type: application/json' \
-  --header 'Idempotency-Key: music-draft-001' \
   --data '{
     "action": "generate",
     "model": "acemusic-v1.1",
@@ -105,14 +104,14 @@ curl --request POST 'https://api.acedata.cloud/acemusic/audios' \
 | `action` | `generate`（默认）、`upload`、`cover` 或 `mashup` |
 | `model` | `generate` 可用两种模型；`cover` / `mashup` 使用 `acemusic-v1.1`；`upload` 不传 |
 | `custom` / `prompt` | 仅 `generate` 使用：灵感模式填 `prompt`，自定义模式填 `lyric` / `style` / `title` |
-| `lyric` / `style` / `title` | 自定义生成要求全部填写；翻唱与融合要求歌词、风格，标题可选 |
+| `lyric` / `style` / `title` | 自定义生成要求全部填写；翻唱与融合要求歌词、风格，标题可选。`style` 去掉首尾空白后最多 1000 个 Unicode 码点。 |
 | `audio_url` / `name` | 待导入 MP3 文件的 HTTPS 地址与可选显示名称 |
 | `audio_id` | 翻唱的参考音轨，或上传时用于关联已有参考的音轨 |
 | `mashup_audio_ids` | 融合的两首或三首不同参考音轨 |
 | `style_influence` | v1.1 自定义、翻唱和融合的文字风格强度，整数 1–100，默认 80 |
 | `audio_influence` | 翻唱 / 融合的音频参考程度，1–100，默认 60 |
 | `async` | 默认 `true`；返回任务 ID 后查询结果 |
-| `callback_url` | 可选的 HTTPS 完成回调地址；传入后采用异步执行 |
+| `callback_url` | 可选的 HTTPS 任务通知地址；传入后采用异步执行 |
 
 ## 任务与交付
 
@@ -120,7 +119,7 @@ curl --request POST 'https://api.acedata.cloud/acemusic/audios' \
 
 上传成功时交付一首参考；生成、翻唱或融合须在两首音频均可交付后才将整个组标记为成功。部分失败保留已完成的音轨，任务标记为 `partial_failed`；封面缺失不影响已有音频播放。浏览器刷新、网络中断后应查询原任务，不要再次提交生成或上传。
 
-同一 `Idempotency-Key` 与同一请求内容返回原任务；使用同键发送不同内容会冲突。超时且受理状态不明确时保留该键和原任务身份，等待查询或联系支持，不要换键自动补发。
+每次提交都可能产生新任务和费用。超时后查询原任务；若没有收到任务 ID，先检查任务历史或联系支持，不要自动补发。遇到 `submission_unknown` 时停止自动轮询，保留原任务 ID 与 trace ID 联系支持，勿重复提交。
 
 ## 费用
 
@@ -130,6 +129,16 @@ curl --request POST 'https://api.acedata.cloud/acemusic/audios' \
 
 ## 回调与错误
 
-完成后向 `callback_url` 推送最终任务结果。接收方应按 `task_id` 去重并返回成功状态；回调可能重投。回调接收失败不会重新生成、重新导入或额外扣费，仍可使用任务 API 获取结果。
+平台向 `callback_url` 推送最终任务结果，也会在无法确认是否受理时发送 `submission_unknown` 通知。接收方应按 `task_id` 和 `status` 组合去重并返回成功状态；回调可能重投。回调接收失败不会重新生成、重新导入或额外扣费，仍可查询原任务。
 
-参数无效或参考不兼容返回 400；认证或权限问题返回 401/403；余额不足返回 402；限流返回 429；服务失败返回 500。异步执行错误通过任务终态和 `error` 表达。排查时提供 `task_id` 与 `trace_id`。
+直接响应和回调读取 `error.code` 和 `error.message`，查询任务时读取 `response.error`。异步请求返回 HTTP 202 后仍需检查任务状态。
+
+| 错误码 | 处理方法 |
+| --- | --- |
+| `style_too_long` | 缩短风格描述；入队前拒绝，不会创建任务或发送回调。 |
+| `media_too_large` | HTTP 413：外链 MP3 不超过 32 MiB，平台文件不超过 64 MiB。 |
+| `unsupported_media` | HTTP 415：确认文件实际为 MP3，而不只是使用 `.mp3` 后缀。 |
+| `invalid_audio_source` | 检查文件是否可通过公网 HTTPS 下载、链接是否过期、跳转是否有效。 |
+| `ref_no_melody` | 更换为旋律清晰的参考音频。 |
+| `content_rejected` | 检查输入内容和返回的错误信息。 |
+| `submission_unknown` | 保留原任务 ID 与 trace ID 联系支持，勿重复提交。 |

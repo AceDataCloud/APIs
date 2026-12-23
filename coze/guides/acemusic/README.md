@@ -21,7 +21,7 @@ For an image reference, use `manageReferenceAssets` with `action=upload`, `type=
 
 For an MP3 reference, choose `generateMusic` with `action=upload` and an authorized public HTTPS MP3 `audio_url`. This separately priced operation returns one track. A cover uses `action=cover` and one owned `audio_id`. A mashup uses `action=mashup` and two or three distinct, compatible owned `mashup_audio_ids`. Supply `lyric` and `style` and select `acemusic-v1.1` for either action. Use optional `style_influence` (integer 1–100, default 80) for v1.1 custom generation, cover or mashup.
 
-After one submission, keep the returned `task_id` and call `getTaskResults` with that ID. Continue polling while the task is active. At `partial_failed` show only finished tracks with playable URLs and stop. For `submission_unknown` retain the original ID and check history before any new submission. [Public API guide](https://platform.acedata.cloud/documents/acemusic-audios-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen)
+After one submission, keep the returned `task_id` and call `getTaskResults` with that ID. Continue polling while the task is active. At `partial_failed` show only finished tracks with playable URLs and stop. For `submission_unknown`, stop automatic polling, read `response.error`, and contact support with the original task ID and trace ID. Do not resubmit. [Public API guide](https://platform.acedata.cloud/documents/acemusic-audios-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 
 ## Remote MCP
 

@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 import unittest
 import yaml
+from jsonschema import ValidationError
 from openapi_schema_validator import OAS30Validator
 from openapi_spec_validator import validate_spec
 
@@ -41,6 +42,43 @@ class AceMusicCandidateTests(unittest.TestCase):
             with self.subTest(route=route, action=body['action']):
                 schema = spec['paths'][f'/acemusic/{route}']['post']['requestBody']['content']['application/json']['schema']
                 OAS30Validator(schema).validate(body)
+
+    def test_public_song_style_limit_counts_trimmed_unicode_code_points(self):
+        spec = json.loads((ROOT / 'acemusic/openapi.json').read_text())
+        operation = spec['paths']['/acemusic/audios']['post']
+        validator = OAS30Validator(operation['requestBody']['content']['application/json']['schema'])
+        for body in (
+            {'action': 'generate', 'custom': True, 'title': 'Draft'},
+            {'action': 'cover', 'audio_id': '00000000-0000-4000-8000-000000000001'},
+            {'action': 'mashup', 'mashup_audio_ids': [
+                '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002']},
+        ):
+            with self.subTest(action=body['action']):
+                request = {**body, 'model': 'acemusic-v1.1', 'lyric': 'A draft verse'}
+                validator.validate({**request, 'style': '  ' + '\U0001f3b5' * 1000 + '\n'})
+                with self.assertRaises(ValidationError):
+                    validator.validate({**request, 'style': '\U0001f3b5' * 1001})
+
+    def test_public_and_coze_contracts_preserve_submission_errors(self):
+        service = json.loads((ROOT / 'acemusic/openapi.json').read_text())
+        plugin = json.loads((ROOT / 'coze/plugins/acemusic.json').read_text())
+        editor = json.loads((ROOT / 'coze/imports/acemusic.json').read_text())
+        for route, codes in (('audios', {'413', '415'}), ('lyrics', {'413'}), ('assets', {'413', '415'})):
+            path = '/acemusic/' + route
+            for spec in (service, plugin):
+                with self.subTest(route=route, spec=spec['info']['title']):
+                    op = spec['paths'][path]['post']
+                    responses = op['responses']
+                    self.assertTrue(codes <= responses.keys())
+                    self.assertNotIn('409', responses)
+                    self.assertNotIn('Idempotency-Key', [p['name'] for p in op.get('parameters', [])])
+                    receipt = responses['202']['content']['application/json']['schema']['properties']
+                    self.assertEqual({'code', 'message'}, receipt['error']['properties'].keys())
+            output = editor['paths'][path]['post']['responses']['200']['content']['application/json']['schema']
+            self.assertTrue({'code', 'message'} <= output['properties']['error']['properties'].keys())
+        schemas = service['components']['schemas']
+        for name in ('AceMusicResult', 'AceMusicTaskResult'):
+            self.assertIn('submission_unknown', schemas[name]['properties']['status']['enum'])
 
     def test_editor_import_and_mcp_discovery_are_distinct(self):
         coze = ROOT / 'coze'

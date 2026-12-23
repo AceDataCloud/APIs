@@ -62,9 +62,10 @@
                   },
                   "style": {
                     "type": "string",
-                    "description": "Musical style for custom generation, cover or mashup.",
+                    "description": "Musical style for custom generation, cover or mashup. Up to 1000 Unicode code points after trimming surrounding whitespace. Longer styles return style_too_long before queueing.",
                     "maxLength": 20000,
-                    "minLength": 1
+                    "minLength": 1,
+                    "pattern": "^\\s*\\S(?:[\\s\\S]{0,998}\\S)?\\s*$"
                   },
                   "title": {
                     "type": "string",
@@ -79,7 +80,7 @@
                   },
                   "callback_url": {
                     "type": "string",
-                    "description": "Optional HTTPS callback for the final result. Implies asynchronous execution.",
+                    "description": "HTTPS callback for final results and submission_unknown notices. Deduplicate by task_id and status. Implies asynchronous execution.",
                     "maxLength": 20000,
                     "minLength": 1
                   },
@@ -167,7 +168,8 @@
                       "enum": [
                         "succeeded",
                         "partial_failed",
-                        "failed"
+                        "failed",
+                        "submission_unknown"
                       ]
                     },
                     "data": {
@@ -314,6 +316,17 @@
                     },
                     "status": {
                       "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
                     }
                   }
                 }
@@ -341,7 +354,7 @@
       "post": {
         "operationId": "getTaskResults",
         "summary": "ACE Music Tasks",
-        "description": "Retrieve only tasks owned by the authenticated caller. Polling is free and remains available with a zero balance; authentication and API permissions are required. Asset import operations can be retrieved by their task IDs. Browse imported assets using POST /acemusic/assets with action=retrieve. Full input requirements: https://platform.acedata.cloud/documents/acemusic-tasks A non-null response can be a progress snapshot. Require terminal success and a non-empty primary media URL or content, not just a cover image or an empty data array. Use the fields for the selected action only; retain the returned task_id and retrieve the original task.",
+        "description": "Retrieve only tasks owned by the authenticated caller. Polling is free and remains available with a zero balance; authentication and API permissions are required. Asset import operations can be retrieved by their task IDs. Browse imported assets using POST /acemusic/assets with action=retrieve. Read response.error for failure details. For submission_unknown, contact support with the original task ID and trace ID. Do not resubmit. Full input requirements: https://platform.acedata.cloud/documents/acemusic-tasks A non-null response can be a progress snapshot. Require terminal success and a non-empty primary media URL or content, not just a cover image or an empty data array. Use the fields for the selected action only; retain the returned task_id and retrieve the original task.",
         "requestBody": {
           "required": true,
           "content": {
@@ -615,7 +628,8 @@
                             "message": {
                               "type": "string"
                             }
-                          }
+                          },
+                          "description": "Inspect code and message for failed or partial results. For submission_unknown, keep the task ID and trace ID for support and do not resubmit."
                         }
                       },
                       "required": [
@@ -840,7 +854,8 @@
                                   "message": {
                                     "type": "string"
                                   }
-                                }
+                                },
+                                "description": "Inspect code and message for failed or partial results. For submission_unknown, keep the task ID and trace ID for support and do not resubmit."
                               }
                             }
                           },
@@ -946,7 +961,7 @@
                   },
                   "callback_url": {
                     "type": "string",
-                    "description": "Optional HTTPS callback for the final result. Implies asynchronous execution.",
+                    "description": "HTTPS callback for final results and submission_unknown notices. Deduplicate by task_id and status. Implies asynchronous execution.",
                     "maxLength": 20000,
                     "minLength": 1
                   },
@@ -1092,6 +1107,17 @@
                     "count": {
                       "type": "integer",
                       "minimum": 0
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
                     }
                   }
                 }
