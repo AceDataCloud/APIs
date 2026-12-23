@@ -59,7 +59,7 @@ Open or download `audio_url` returned by your request.
 
 ## Voices and reference audio
 
-For a saved voice, set `reference_id` in the TTS request. See [TTS and one-shot reference audio](docs/fish_tts_api_integration_guide.md) and [voice model management](https://platform.acedata.cloud/documents/fish-model-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) for preparation and supported options.
+For a saved voice, set `reference_id` in the TTS request. Creating a voice model saves it publicly for long-term reuse; other users may find and use it. Use only audio you have permission to process and publish. For a one-off synthesis without a public voice model, use [one-shot reference audio](docs/fish_tts_api_integration_guide.md#one-shot-voice-clone). See the [voice model guide](https://platform.acedata.cloud/documents/fish-model-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) for supported options.
 
 ## Troubleshooting
 

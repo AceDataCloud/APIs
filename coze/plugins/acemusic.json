@@ -63,9 +63,10 @@
                   },
                   "style": {
                     "type": "string",
-                    "description": "Musical style for custom generation, cover or mashup.",
+                    "description": "Musical style for custom generation, cover or mashup. Up to 1000 Unicode code points after trimming surrounding whitespace. Longer styles return style_too_long before queueing.",
                     "maxLength": 20000,
-                    "minLength": 1
+                    "minLength": 1,
+                    "pattern": "^\\s*\\S(?:[\\s\\S]{0,998}\\S)?\\s*$"
                   },
                   "title": {
                     "type": "string",
@@ -81,7 +82,7 @@
                   "callback_url": {
                     "type": "string",
                     "format": "uri",
-                    "description": "Optional HTTPS callback for the final result. Implies asynchronous execution.",
+                    "description": "HTTPS callback for final results and submission_unknown notices. Deduplicate by task_id and status. Implies asynchronous execution.",
                     "maxLength": 20000,
                     "minLength": 1
                   },
@@ -609,7 +610,8 @@
                           "enum": [
                             "succeeded",
                             "partial_failed",
-                            "failed"
+                            "failed",
+                            "submission_unknown"
                           ]
                         },
                         "data": {
@@ -687,7 +689,8 @@
                       "enum": [
                         "succeeded",
                         "partial_failed",
-                        "failed"
+                        "failed",
+                        "submission_unknown"
                       ]
                     },
                     "data": {
@@ -755,7 +758,7 @@
             }
           },
           "400": {
-            "description": "Invalid request, unsupported model or action, or incompatible references.",
+            "description": "Invalid input or references. Shorten style for style_too_long or select a more melodic reference for ref_no_melody.",
             "content": {
               "application/json": {
                 "schema": {
@@ -950,7 +953,7 @@
             }
           },
           "202": {
-            "description": "Durable task accepted. Save task_id and query the original task; this is not a completed result.",
+            "description": "Save task_id and query the original task. For submission_unknown, check error and contact support with task_id and trace_id. Do not resubmit.",
             "content": {
               "application/json": {
                 "schema": {
@@ -967,6 +970,95 @@
                     },
                     "status": {
                       "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Submitted content is too large. Check the size limit in error.message.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "error"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "task_id": {
+                      "type": "string"
+                    },
+                    "trace_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media format. Check the actual file contents.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "error"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "task_id": {
+                      "type": "string"
+                    },
+                    "trace_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
                     }
                   }
                 }
@@ -1261,7 +1353,7 @@
             }
           },
           "202": {
-            "description": "Durable task accepted. Save task_id and query the original task; this is not a completed result.",
+            "description": "Save task_id and query the original task. For submission_unknown, check error and contact support with task_id and trace_id. Do not resubmit.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1278,6 +1370,56 @@
                     },
                     "status": {
                       "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Submitted content is too large. Check the size limit in error.message.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "error"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "task_id": {
+                      "type": "string"
+                    },
+                    "trace_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
                     }
                   }
                 }
@@ -1305,7 +1447,7 @@
       "post": {
         "operationId": "getTaskResults",
         "summary": "ACE Music Tasks",
-        "description": "Retrieve only tasks owned by the authenticated caller. Polling is free and remains available with a zero balance; authentication and API permissions are required. Asset import operations can be retrieved by their task IDs. Browse imported assets using POST /acemusic/assets with action=retrieve. Full input requirements: https://platform.acedata.cloud/documents/acemusic-tasks A non-null response can be a progress snapshot. Require terminal success and a non-empty primary media URL or content, not just a cover image or an empty data array.",
+        "description": "Retrieve only tasks owned by the authenticated caller. Polling is free and remains available with a zero balance; authentication and API permissions are required. Asset import operations can be retrieved by their task IDs. Browse imported assets using POST /acemusic/assets with action=retrieve. Read response.error for failure details. For submission_unknown, contact support with the original task ID and trace ID. Do not resubmit. Full input requirements: https://platform.acedata.cloud/documents/acemusic-tasks A non-null response can be a progress snapshot. Require terminal success and a non-empty primary media URL or content, not just a cover image or an empty data array.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1734,7 +1876,8 @@
                                 "message": {
                                   "type": "string"
                                 }
-                              }
+                              },
+                              "description": "Inspect code and message for failed or partial results. For submission_unknown, keep the task ID and trace ID for support and do not resubmit."
                             }
                           }
                         },
@@ -2041,7 +2184,8 @@
                                       "message": {
                                         "type": "string"
                                       }
-                                    }
+                                    },
+                                    "description": "Inspect code and message for failed or partial results. For submission_unknown, keep the task ID and trace ID for support and do not resubmit."
                                   }
                                 }
                               },
@@ -2348,7 +2492,8 @@
                             "message": {
                               "type": "string"
                             }
-                          }
+                          },
+                          "description": "Inspect code and message for failed or partial results. For submission_unknown, keep the task ID and trace ID for support and do not resubmit."
                         }
                       }
                     },
@@ -2646,7 +2791,8 @@
                                   "message": {
                                     "type": "string"
                                   }
-                                }
+                                },
+                                "description": "Inspect code and message for failed or partial results. For submission_unknown, keep the task ID and trace ID for support and do not resubmit."
                               }
                             }
                           },
@@ -2947,7 +3093,7 @@
                   "callback_url": {
                     "type": "string",
                     "format": "uri",
-                    "description": "Optional HTTPS callback for the final result. Implies asynchronous execution.",
+                    "description": "HTTPS callback for final results and submission_unknown notices. Deduplicate by task_id and status. Implies asynchronous execution.",
                     "maxLength": 20000,
                     "minLength": 1
                   },
@@ -3634,7 +3780,7 @@
             }
           },
           "202": {
-            "description": "Durable task accepted. Save task_id and query the original task; this is not a completed result.",
+            "description": "Save task_id and query the original task. For submission_unknown, check error and contact support with task_id and trace_id. Do not resubmit.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3651,6 +3797,95 @@
                     },
                     "status": {
                       "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The input exceeds the supported size limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "error"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "task_id": {
+                      "type": "string"
+                    },
+                    "trace_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Source bytes do not match a supported format for the requested asset type.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "error"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "task_id": {
+                      "type": "string"
+                    },
+                    "trace_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
                     }
                   }
                 }

@@ -9,8 +9,8 @@ curl --request POST 'https://api.acedata.cloud/acemusic/lyrics' \
   --data '{"prompt":"关于故乡和回家的一首中文歌","style":"温暖的中国风民谣"}'
 ```
 
-`prompt` 必填；`style` 可选。本接口等待同步结果，超过等待预算时返回 HTTP 202 和任务 ID，此时继续查询原任务。完成后结果沿用 `success`、`task_id`、`trace_id` 包络，`data` 为包含 `title` 和 `text` 的歌词列表。`text` 是可编辑歌词，不是音频地址。
+`prompt` 必填；`style` 可选。本接口等待同步结果，不接受 `async` 或 `callback_url`。超过等待预算时返回 HTTP 202 和任务 ID，此时继续查询原任务。完成后结果沿用 `success`、`task_id`、`trace_id` 包络，`data` 为包含 `title` 和 `text` 的歌词列表。`text` 是可编辑歌词，不是音频地址。
 
 成功生成收一次歌词费用。以 2026-11-17 的最大套餐与汇率基准折合人民币 ¥0.01，约 US$0.001497；实际折算按所用套餐、优惠、站点加价和汇率而异。生成失败不收费。查询已完成的个人任务免费。
 
-网络中断时保留已取得的任务 ID。不要自动重发同步收费请求；优先使用 [任务 API](https://platform.acedata.cloud/documents/acemusic-tasks-integration) 查询原任务。权限、余额、参数和限流错误的处理与歌曲 API 一致。
+网络中断时保留已取得的任务 ID，用 [任务 API](https://platform.acedata.cloud/documents/acemusic-tasks-integration?lang=zh-cn) 查询原任务。若收到 `submission_unknown`，读取直接响应的 `error` 或任务的 `response.error`，保留任务 ID 和 trace ID 联系支持。不要自动重发。HTTP 413 表示提交内容过大，具体限制见 `error.message`。

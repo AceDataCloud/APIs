@@ -104,11 +104,11 @@ To build a documentation menu, use the [Platform Document List guide](https://pl
 Ace Data Cloud provides [Model Context Protocol (MCP)](https://modelcontextprotocol.io) servers, allowing AI assistants like Claude, Cursor, Windsurf, and others to directly call our APIs.
 
 > [!TIP]
-> This section introduces the active MCP servers provided by Ace Data Cloud. Documentation links point to the canonical pages on the Ace Data Cloud platform.
+> The hosted MCP guides are published on the primary Ace Data Cloud platform, not on white-label sites.
 
 | MCP Server | Docs |
 |---|---|
-| Tripo 3D MCP Server | [Package and setup](https://pypi.org/project/mcp-tripo/) |
+| Tripo 3D MCP Server | [View documentation](https://platform.acedata.cloud/documents/tripo-mcp?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | ACE Music MCP Server | [View documentation](https://platform.acedata.cloud/documents/mcp-acemusic?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | Flux MCP Server | [View documentation](https://platform.acedata.cloud/documents/flux-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | Luma MCP Server | [View documentation](https://platform.acedata.cloud/documents/luma-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |

@@ -21,9 +21,9 @@ curl --request POST 'https://api.acedata.cloud/acemusic/tasks' \
 
 ## 状态与恢复
 
-任务在排队、生成和交付阶段持续处理。`type=audios` 包含 `generate`、`upload`、`cover` 和 `mashup`，无需新增任务类型。上传成功时有一首参考；生成、翻唱与融合完整成功时两首候选均可下载；最终部分失败为 `partial_failed`，已完成的候选仍保留。失败详情提供可公开的 `error`，排查时保留平台任务 ID 和 Trace ID。
+任务在排队、生成和交付阶段持续处理。`type=audios` 包含 `generate`、`upload`、`cover` 和 `mashup`。上传成功时有一首参考；生成、翻唱与融合成功时两首候选均可下载；最终部分失败为 `partial_failed`，已完成的候选仍保留。失败详情见 `response.error`。
 
-建议数秒间隔轮询并逐步退避，达到终态后停止。界面刷新或连接中断后继续查询原任务。平台恢复处理不会主动创建新的收费生成；受理状态不明确时可能需要进一步核查，不能仅凭等待时间判定可以重发。
+处理中每隔数秒查询原任务并逐步退避，达到终态后停止。若状态为 `submission_unknown`，也应停止自动轮询：受理尚未确认，不代表失败。读取任务中的 `response.error`，或回调中的 `error`，保留原任务 ID 与 trace ID 联系支持，勿重复提交。配置回调后，此状态也会触发通知；按 `task_id` 和 `status` 组合去重。
 
 播放使用 `response.data` 中已完成音轨的 `audio_url`，下载格式以实际返回文件为准。没有封面可继续播放；尚无音频地址的音轨仍未交付。
 

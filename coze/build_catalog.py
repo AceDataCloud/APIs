@@ -308,6 +308,8 @@ def build_operation(a,path,method,source):
     statuses = {'200', '201', '202', '400', '401', '403', '429', '500', 'default'}
     if path.startswith('/midjourney/'):
         statuses.add('504')
+    if path.startswith('/acemusic/'):
+        statuses.update({'413', '415'})
     op['responses'] = {code: response for code, response in op.get('responses', {}).items() if code in statuses}
     for status,resp in op['responses'].items():
         for c in resp.get('content',{}).values():

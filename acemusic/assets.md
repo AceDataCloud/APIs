@@ -20,9 +20,9 @@
 }
 ```
 
-导入时，`type=midi` 接受标准 MIDI 文件，`type=image` 接受 PNG、JPEG 或 WebP，`type=video` 接受不超过 60 秒的 MP4。每次导入一个文件，单文件上限为 32 MiB。导入支持原任务幂等恢复，可为同一操作的重试复用同一个 `Idempotency-Key` 和原请求体。成功受理时保存返回的 `task_id`，通过任务 API 的 `retrieve` 查看进度。也可以传入 HTTPS `callback_url` 接收完成通知。[原任务查询](https://platform.acedata.cloud/documents/acemusic-tasks-integration)
+导入时，`type=midi` 接受标准 MIDI 文件，`type=image` 接受 PNG、JPEG 或 WebP，`type=video` 接受不超过 60 秒的 MP4。每次导入一个文件，单文件上限为 32 MiB。成功受理后保存 `task_id`，通过任务 API 的 `retrieve` 查看进度。也可以传入 HTTPS `callback_url` 接收最终结果和 `submission_unknown` 通知；按 `task_id` 和 `status` 组合去重。[原任务查询](https://platform.acedata.cloud/documents/acemusic-tasks-integration?lang=zh-cn)
 
-完成后，任务的 `response.data` 是素材对象。保存 `data.id` 与 `data.type` 供创作时使用。视频在已核验时返回 `duration_seconds`。有已知失效时间时可读取 `expires_at`（Unix 秒）。若操作状态为 `submission_unknown`，请保存原任务 ID 和 trace ID 供支持人员核查。
+完成后，任务的 `response.data` 是素材对象。保存 `data.id` 与 `data.type` 供创作时使用。视频在已核验时返回 `duration_seconds`。有已知失效时间时可读取 `expires_at`（Unix 秒）。若状态为 `submission_unknown`，停止自动轮询，保留原任务 ID 和 trace ID 联系支持。超时或结果不明时先查原任务，不要自动重新导入。
 
 ## 读取一个素材
 

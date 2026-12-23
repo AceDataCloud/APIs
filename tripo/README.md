@@ -1,13 +1,6 @@
 # Tripo 3D API
 
-Create a 3D model from a prompt or reference images, then texture, convert, rig or animate it. All four endpoints accept JSON over HTTPS. Use your AceDataCloud service token in the `Authorization: Bearer` header. [Get a token](https://platform.acedata.cloud/console/applications) · [OpenAPI JSON](openapi.json)
-
-| POST endpoint | Actions | Output |
-| --- | --- | --- |
-| `/tripo/generations` | `generate` (default) | GLB model, model ID and optional preview image |
-| `/tripo/models` | `import`, `texture`, `convert` | Model ID and download URL |
-| `/tripo/animations` | `rig_check`, `rig`, `retarget` | Riggability report, rigged model or animated file |
-| `/tripo/tasks` | `retrieve` (default), `retrieve_batch` | One task record or an ordered list of records |
+Create a 3D model from a prompt or reference images, then texture, convert, rig or animate it. [Generation guide](https://platform.acedata.cloud/documents/tripo-generations-integration?lang=en) · [Current pricing](https://platform.acedata.cloud/services/tripo?tab=pricing&lang=en) · [OpenAPI JSON](openapi.json)
 
 ## Get an API key
 
@@ -24,104 +17,67 @@ export ACEDATACLOUD_API_TOKEN='YOUR_API_KEY'
 
 [Detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en)
 
-## Use with an AI agent
-
-Install the [Tripo 3D Skill](https://github.com/AceDataCloud/Skills/tree/main/skills/tripo-3d) for request examples and task handling. For an MCP client, configure `uvx mcp-tripo` as a local stdio server and supply your service token in `ACEDATACLOUD_API_TOKEN`. [MCP package](https://pypi.org/project/mcp-tripo/)
-
 ## Quickstart
 
-The following example checks whether the Khronos sample Box mesh can be rigged. It uses the same submit-and-poll flow as a paid generation. Set `ACEDATACLOUD_API_TOKEN` to your service token, and run from this directory with Node.js 18+ and jq installed. [Khronos glTF sample asset](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Box)
+### Generate a model
+
+Submit one text-to-3D request for geometry without textures. The response excerpts come from the [Tripo task guide](https://platform.acedata.cloud/documents/tripo-tasks-integration?lang=en); use the IDs and URL returned by your own request.
 
 ```bash
-REQUEST_KEY=$(node -p "crypto.randomUUID()")
-RECEIPT=$(curl --fail-with-body --silent --show-error https://api.acedata.cloud/tripo/animations \
+curl --fail-with-body --silent --show-error https://api.acedata.cloud/tripo/generations \
   -H "Authorization: Bearer ${ACEDATACLOUD_API_TOKEN:?Set your AceDataCloud token}" \
   -H 'Content-Type: application/json' \
-  -H "Idempotency-Key: $REQUEST_KEY" \
-  -d '{
-    "action": "rig_check",
-    "model_url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Box/glTF-Binary/Box.glb",
-    "async": true
-  }')
-TASK_ID=$(jq -er '.task_id' <<<"$RECEIPT")
-node poll.mjs "$TASK_ID"
+  -d '{"model":"v3.1-20260211","prompt":"A simple robot with arms outstretched","texture":"none","async":true}'
 ```
 
 ### Submission response JSON
 
 ```json
 {
-  "task_id": "TASK_ID"
+  "task_id": "00000000-0000-4000-8000-000000000001"
 }
 ```
 
-The `TASK_ID` value is the original task identifier. The polling example posts `{"id":"<TASK_ID>"}` to `/tripo/tasks` and prints the final task record. While processing, a task record can have the following fields.
+### Query the task
+
+Replace the value of `TASK_ID` with the `task_id` you received.
+
+```bash
+TASK_ID='00000000-0000-4000-8000-000000000001'
+curl --fail-with-body --silent --show-error https://api.acedata.cloud/tripo/tasks \
+  -H "Authorization: Bearer ${ACEDATACLOUD_API_TOKEN:?Set your AceDataCloud token}" \
+  -H 'Content-Type: application/json' \
+  -d "{\"action\":\"retrieve\",\"id\":\"$TASK_ID\"}"
+```
 
 ### Processing response JSON
 
 ```json
 {
-  "id": "TASK_ID",
-  "progress": 0,
-  "finished_at": null
+  "id": "00000000-0000-4000-8000-000000000001",
+  "type": "generations",
+  "progress": 25
 }
 ```
 
-### Completed response JSON
-
-For this Box mesh, the observed result had the following fields (identifiers abbreviated).
-
-```json
-{
-  "progress": 100,
-  "response": {
-    "success": true,
-    "task_id": "<TASK_ID>",
-    "trace_id": "<TRACE_ID>",
-    "data": [{"id": "<TASK_ID>", "riggable": false, "rig_type": "biped"}]
-  }
-}
-```
-
-`riggable: false` is a successful check. For file-producing tasks, read the download URL from `response.data[0].model_url` and retain `response.data[0].id` to reference the model in later operations. A synchronous request returns the result envelope directly, with the download at `data[0].model_url`. Supplying `async: true` or `callback_url` returns the receipt instead. A callback receives the terminal result.
-
-## Generate a model
-
-This request generates geometry from text for **2 Ace Credits** on the default H model. Use a fresh idempotency key for each new operation. If transmission fails, retain the original key, request body and task ID so the same submission can be recovered.
-
-```bash
-REQUEST_KEY=$(node -p "crypto.randomUUID()")
-curl --fail-with-body --silent --show-error https://api.acedata.cloud/tripo/generations \
-  -H "Authorization: Bearer ${ACEDATACLOUD_API_TOKEN:?Set your AceDataCloud token}" \
-  -H 'Content-Type: application/json' \
-  -H "Idempotency-Key: $REQUEST_KEY" \
-  -d '{"prompt":"A wooden chair with four straight legs","texture":"none","async":true}'
-```
-
-### Submission response JSON
-
-```json
-{
-  "task_id": "TASK_ID"
-}
-```
-
-Pass this `task_id` to `node poll.mjs "TASK_ID"` as above. A completed generation has the following response excerpt.
+Repeat the lookup with the **same** task ID every few seconds until it finishes. If submission times out or its outcome is unclear, check the original task; do not automatically submit again.
 
 ### Completed response JSON
 
 ```json
 {
-  "id": "TASK_ID",
+  "id": "00000000-0000-4000-8000-000000000001",
+  "type": "generations",
   "progress": 100,
+  "finished_at": 1790000021,
   "response": {
     "success": true,
-    "task_id": "TASK_ID",
-    "trace_id": "TRACE_ID",
+    "task_id": "00000000-0000-4000-8000-000000000001",
+    "trace_id": "EXAMPLE_TRACE_ID",
     "data": [
       {
-        "id": "MODEL_ID",
-        "model_url": "https://media.example.com/model.glb",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "model_url": "https://cdn.acedata2.cloud/tripo/b0c52df3-d13c-416d-881c-b088dd1d238c-model.glb",
         "format": "GLB"
       }
     ]
@@ -129,9 +85,13 @@ Pass this `task_id` to `node poll.mjs "TASK_ID"` as above. A completed generatio
 }
 ```
 
-The identifiers and URL are placeholders. Download `response.data[0].model_url` from your actual response.
+On success, download the GLB at `response.data[0].model_url` and save `response.data[0].id` for later operations. On failure, read `response.error`.
+
+## Generation options
 
 Pass exactly one of `prompt`, `image_url`, or `image_urls`. Single images and multiview slots accept public HTTPS PNG or JPEG files up to 20 MiB each. Multiview accepts two to four slots in front, left, back, right order. The front and at least one other view are required. Use `null` to skip an intermediate view. The default `model` is `v3.1-20260211`, and the default `texture` is `standard`.
+
+For a synchronous request, omit `async` and `callback_url`; the download is at `data[0].model_url` in the direct result. Setting `async: true` or supplying a callback URL returns a task receipt instead. To poll from a script, run `node poll.mjs "$TASK_ID"` with Node.js 18 or later.
 
 ## Work with an existing model
 
@@ -142,6 +102,7 @@ The following bodies show the required inputs. Replace angle-bracket identifiers
 | `/tripo/models` | `{"action":"import","model_url":"https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Box/glTF-Binary/Box.glb","async":true}` |
 | `/tripo/models` | `{"action":"texture","model_id":"<MODEL_ID>","prompt":"Matte blue ceramic","texture_quality":"standard","async":true}` |
 | `/tripo/models` | `{"action":"convert","model_id":"<MODEL_ID>","format":"OBJ","async":true}` |
+| `/tripo/animations` | `{"action":"rig_check","model_url":"https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Box/glTF-Binary/Box.glb","async":true}` |
 | `/tripo/animations` | `{"action":"rig","model_id":"<RIGGABLE_MODEL_ID>","rig_type":"biped","format":"GLB","async":true}` |
 | `/tripo/animations` | `{"action":"retarget","model_id":"<RIGGED_MODEL_ID>","animations":["preset:walk","preset:idle"],"format":"GLB","async":true}` |
 | `/tripo/tasks` | `{"action":"retrieve_batch","ids":["<FIRST_TASK_ID>","<SECOND_TASK_ID>"]}` |
@@ -149,6 +110,10 @@ The following bodies show the required inputs. Replace angle-bracket identifiers
 Import accepts public HTTPS GLB, GLTF, OBJ, FBX and STL files up to 150 MiB. Texture, conversion, rig checks and rigging accept either an owned `model_id` or a `model_url`. Conversion accepts `GLTF`, `FBX`, `USDZ`, `OBJ`, `STL` or `3MF`. Read the returned `format` and optional `container` when saving the file. For example, an OBJ package is a ZIP containing its material assets. Retargeting takes the ID from a successful rig operation and one to five compatible presets. A single file can contain multiple clips.
 
 For batch lookup use either `ids` or `trace_ids`, up to 100 entries. The response has `items` and `count`. It preserves input order and duplicates, with `null` for missing or inaccessible tasks. A missing single lookup returns `{}`.
+
+## Integrations
+
+[Tripo MCP guide](https://platform.acedata.cloud/documents/tripo-mcp?lang=en) · [Tripo 3D Skill](https://github.com/AceDataCloud/Skills/tree/main/skills/tripo-3d)
 
 ## Pricing
 

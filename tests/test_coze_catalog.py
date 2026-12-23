@@ -937,6 +937,7 @@ class CozeCatalogTests(unittest.TestCase):
         self.assertEqual(operation, builder.build_operation(
             contract, '/suno/projects', 'post',
             contract['definition']['paths']['/suno/projects']['post']))
+        self.assertEqual(['Authorization'], [parameter['name'] for parameter in operation['parameters']])
         body = operation['requestBody']['content']['application/json']['schema']
         branch = next(item for item in body['oneOf']
                       if item['properties']['action']['enum'] == ['generate_track'])

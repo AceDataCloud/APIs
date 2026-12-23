@@ -110,17 +110,45 @@ class QuickstartResponsesTests(unittest.TestCase):
                 self.assertTrue(processing)
                 self.assertTrue(completed)
                 self.assertNotEqual(processing, completed)
-                self.assertIn("TASK_ID", json.dumps(accepted))
-                self.assertIn("TASK_ID", json.dumps(processing))
-                self.assertIn("TASK_ID", json.dumps(completed))
+                task_id = accepted["task_id"]
+                self.assertIsInstance(task_id, str)
+                self.assertTrue(task_id)
+                self.assertIn(json.dumps(task_id), json.dumps(processing))
+                self.assertIn(json.dumps(task_id), json.dumps(completed))
 
-    def test_image_and_3d_secondary_quickstarts_have_response_examples(self):
-        for service, title in (("openai", "Generate an image with GPT Image 2.6"), ("tripo", "Generate a model")):
-            text = (ROOT / service / "README.md").read_text()
-            section = text.split("## " + title + "\n", 1)[1].split("\n## ", 1)[0]
-            with self.subTest(service=service):
-                self.assertTrue(response_blocks(section))
-                self.assertRegex(section, r"(?i)response JSON")
+    def test_image_secondary_quickstart_has_response_examples(self):
+        text = (ROOT / "openai/README.md").read_text()
+        section = text.split("## Generate an image with GPT Image 2.6\n", 1)[1].split("\n## ", 1)[0]
+        self.assertTrue(response_blocks(section))
+        self.assertRegex(section, r"(?i)response JSON")
+
+    def test_tripo_quickstart_generates_and_queries_the_same_task_without_retry_headers(self):
+        service = ROOT / 'tripo'
+        section = quickstart((service / 'README.md').read_text())
+        contract = json.loads((service / 'openapi.json').read_text())
+        for path in ('generations', 'models', 'animations'):
+            op = contract['paths'][f'/tripo/{path}']['post']
+            with self.subTest(path=path):
+                self.assertNotIn('409', op['responses'])
+                self.assertNotIn('Idempotency-Key', [p['name'] for p in op.get('parameters', [])])
+        self.assertLess(section.index('/tripo/generations'), section.index('/tripo/tasks'))
+        self.assertNotIn('Idempotency-Key', section)
+        request = json.loads(re.search(r"-d '(.*?)'", section)[1])
+        schemas = contract['components']['schemas']
+        OAS30Validator(schemas['TripoGenerationsRequest']).validate(request)
+        self.assertEqual('v3.1-20260211', request['model'])
+        self.assertTrue(request['prompt'])
+        accepted, pending, completed = response_blocks(section)
+        task_id = accepted['task_id']
+        self.assertIn(f"TASK_ID='{task_id}'", section)
+        self.assertEqual(task_id, pending['id'])
+        self.assertEqual(task_id, completed['id'])
+        self.assertEqual(task_id, completed['response']['task_id'])
+        self.assertNotIn('finished_at', pending)
+        self.assertTrue(completed['response']['success'])
+        result = completed['response']['data'][0]
+        OAS30Validator(schemas['TripoModel']).validate(result)
+        self.assertTrue(result['model_url'].endswith('.glb'))
 
     def test_async_result_examples_keep_service_specific_nesting(self):
         rows = {
