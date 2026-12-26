@@ -15,7 +15,7 @@ The AI Chat Conversations API provided by Ace Data Cloud simplifies integration 
 
 ## Basic Usage
 
-The simplest usage is to send a question and receive an answer. You only need to provide a `question` field and specify the `model`.
+The simplest usage is to send a question and receive an answer. You only need to provide a `question` field and specify the `model`. Use `deepseek-v4.1-flash-1214` to select the new DeepSeek Flash compatibility ID.
 
 For example, asking "What's your name?":
 

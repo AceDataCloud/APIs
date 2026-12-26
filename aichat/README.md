@@ -79,13 +79,15 @@ The original `/aichat/conversations` endpoint has only four free management acti
 
 ## Gemini 4 Neon with AI Chat v2
 
-Send a question to `POST /aichat2/conversations` using your application API key:
+Send a question to `POST /aichat2/conversations` using your application API key. You can select `gemini-4-neon` or `gemini-helium` on this endpoint; `gemini-helium` is not in the original `/aichat/conversations` model list.
 
 ```json
 {"action":"chat","model":"gemini-4-neon","question":"Summarize the three release milestones.","stateful":false}
 ```
 
 The `answer` field contains the reply. The response includes token usage.
+
+`deepseek-v4.1-flash-1214` is available on both AI Chat versions. For a text reply, send it as `model` with your `question`; read the result from `answer`.
 
 ## AI Chat v2 Execution Limits
 

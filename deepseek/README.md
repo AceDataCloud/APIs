@@ -2,7 +2,7 @@
 
 Generate text and build conversations with DeepSeek models through Ace Data Cloud.
 
-[API documentation](https://platform.acedata.cloud/models/deepseek-flash?m=chat&lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [Models and pricing](https://platform.acedata.cloud/services/deepseek?utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [中文文档](https://platform.acedata.cloud/models/deepseek-flash?m=chat&lang=zh-cn&utm_source=github&utm_medium=referral&utm_campaign=evergreen)
+[Chat Completions guide](https://platform.acedata.cloud/documents/openai-chat-completions-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [Models and pricing](https://platform.acedata.cloud/services/deepseek?utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [中文文档](https://platform.acedata.cloud/documents/openai-chat-completions-integration?lang=zh-cn&utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 
 ## Get an API key
 
@@ -24,7 +24,7 @@ export ACEDATACLOUD_API_KEY='YOUR_API_KEY'
 ### Request
 
 ```bash
-curl --fail-with-body --silent --show-error https://api.acedata.cloud/deepseek/chat/completions \
+curl --fail-with-body --silent --show-error https://api.acedata.cloud/v1/chat/completions \
   --header "Authorization: Bearer $ACEDATACLOUD_API_KEY" \
   --header 'Content-Type: application/json' \
   --data '{
@@ -69,9 +69,15 @@ Illustrative response. Your request returns its own ID, text and token usage.
 
 Read `choices[0].message.content` for the answer and `usage` for token counts.
 
+## DeepSeek Flash compatibility IDs
+
+Use `deepseek-v4.1-flash-1214` for text and streaming. It uses the same rates as `deepseek-flash`, `deepseek-v4.1-flash`, `deepseek-v4.1-flash-1017`, and `deepseek-v4-flash`; see [current DeepSeek pricing](https://platform.acedata.cloud/services/deepseek?tab=pricing&lang=en). The new compatibility ID may be served by a different model, while the response `model` retains the requested ID on Chat Completions, Messages, and Responses.
+
 ## API reference
 
-- [`/deepseek/chat/completions`](https://platform.acedata.cloud/services/deepseek?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
+- [Chat Completions](https://platform.acedata.cloud/documents/openai-chat-completions?lang=en) (the Quickstart uses `/v1/chat/completions`).
+- [Messages](https://platform.acedata.cloud/documents/claude-messages?lang=en): send `model`, `messages` and `max_tokens`.
+- [Responses](https://platform.acedata.cloud/documents/openai-v1-responses-integration?lang=en): send `model` and `input`.
 
 ## Troubleshooting
 

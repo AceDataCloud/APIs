@@ -116,6 +116,18 @@ class QuickstartResponsesTests(unittest.TestCase):
                 self.assertIn(json.dumps(task_id), json.dumps(processing))
                 self.assertIn(json.dumps(task_id), json.dumps(completed))
 
+    def test_deepseek_quickstart_uses_the_public_chat_route(self):
+        text = (ROOT / "deepseek/README.md").read_text()
+        section = quickstart(text)
+        self.assertIn("https://api.acedata.cloud/v1/chat/completions", section)
+        self.assertNotIn("/deepseek/chat/completions", text)
+        request = json.loads(re.search(r"--data '(.*?)'", section, re.S)[1])
+        response, = response_blocks(section)
+        self.assertEqual(request["model"], "deepseek-flash")
+        self.assertEqual(response["model"], request["model"])
+        self.assertTrue(request["messages"][0]["content"])
+        self.assertTrue(response["choices"][0]["message"]["content"])
+
     def test_image_secondary_quickstart_has_response_examples(self):
         text = (ROOT / "openai/README.md").read_text()
         section = text.split("## Generate an image with GPT Image 2.6\n", 1)[1].split("\n## ", 1)[0]

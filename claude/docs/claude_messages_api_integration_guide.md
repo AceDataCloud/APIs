@@ -2,6 +2,10 @@
 
 The Messages API uses the Anthropic Messages request and response format for messages, system prompts, content blocks, tool calls, thinking controls and streaming events. Choose a published model with `model` while keeping the same Messages data structures.
 
+## Compatibility IDs for text requests
+
+On `POST /v1/messages`, set `model` to `claude-opus-5-6`, `claude-sonnet-5-6`, `gemini-helium`, `deepseek-v4.1-flash-1214`, or `MiniMax-M4`. Send `messages` and `max_tokens`; read text from `content` blocks with `type: "text"`, or set `stream: true` to receive Messages events through `message_stop`. The response `model` preserves the requested ID even when a different model serves the alias. Do not assume that native thinking, tools, image input, or Count Tokens behave the same across models.
+
 ## Gemini 3.8 Flash and Gemini 4
 
 Use `gemini-3.8-flash`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen` or `gemini-4-neon` on `POST /v1/messages`. Keep the Messages format, including the required `max_tokens` output budget:

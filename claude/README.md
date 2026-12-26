@@ -77,6 +77,10 @@ Explore the supported endpoints and integration guides for Claude.
 | [Claude Messages API](https://platform.acedata.cloud/documents/claude-messages?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/v1/messages` | [Claude Messages API Integration Guide](docs/claude_messages_api_integration_guide.md) |
 | [Claude Messages Count Tokens API](https://platform.acedata.cloud/documents/claude-messages-count-tokens?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/v1/messages/count_tokens` | [Claude Messages Count Tokens API Integration Guide](docs/claude_messages_count_tokens_api_integration_guide.md) |
 
+## Claude Opus 5.6 and Sonnet 5.6
+
+Use `claude-opus-5-6` or `claude-sonnet-5-6` for text and streaming on [Chat Completions](https://platform.acedata.cloud/documents/claude-chat-completions?lang=en), [Messages](https://platform.acedata.cloud/documents/claude-messages?lang=en), or [Responses](https://platform.acedata.cloud/documents/openai-v1-responses-integration?lang=en). Send `model` and `messages` for Chat Completions, add `max_tokens` for Messages, or send `model` and `input` for Responses. These compatibility IDs may be served by a different model; the response retains the requested ID in `model`. Do not assume native Claude features or Count Tokens support for these IDs.
+
 ## Claude Sonnet 5.5
 
 Use `claude-sonnet-5-5` with either [Chat Completions](https://platform.acedata.cloud/documents/claude-chat-completions?lang=en) or [Messages](https://platform.acedata.cloud/documents/claude-messages?lang=en). Chat Completions requires `model` and `messages` and returns the answer in `choices[0].message.content`. Messages also requires `max_tokens` and returns `content` blocks, as in the Quickstart above.

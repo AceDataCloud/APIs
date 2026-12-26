@@ -1484,6 +1484,8 @@ paths:
                   - claude-opus-4-5-20251101
                   - claude-haiku-4-5-20251001
                   - gpt-5.6-sol-fast
+                  - claude-opus-5-6
+                  - claude-sonnet-5-6
                   type: string
                   description: Model ID to be used.
                 store:
@@ -2319,6 +2321,11 @@ paths:
                   - glm-5.4
                   - glm-5.3-flash
                   - glm-5.3-flashx
+                  - claude-opus-5-6
+                  - claude-sonnet-5-6
+                  - gemini-helium
+                  - deepseek-v4.1-flash-1214
+                  - MiniMax-M4
                   type: string
                   description: Used to complete the model you prompted.
                 tools:

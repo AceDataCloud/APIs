@@ -9,7 +9,7 @@ MiMo 2.6 Pro and MiMo 2.6 Flash are Xiaomi MiMo models. This API follows the Ope
 | `mimo-v2.6-pro` | Complex analysis, reasoning and tool calling |
 | `mimo-v2.6-flash` | Everyday chat and lightweight tasks |
 
-Acquire MiMo and create an API credential for the service. Send requests to `https://api.acedata.cloud/mimo/chat/completions`, or set the OpenAI SDK base URL to `https://api.acedata.cloud/mimo`. The unified `/v1/chat/completions` endpoint also requires the corresponding service permission.
+Use a [General Application API key](https://platform.acedata.cloud/documents/platform-credential-create?lang=en) with access to MiMo. The example uses the default public host, `api.acedata.cloud`. If your [MiMo model page](https://platform.acedata.cloud/models/mimo-v2.6-pro?m=chat&tab=api&lang=en) lists a different API service host, send `POST /mimo/chat/completions` over HTTPS to that host and set the OpenAI SDK `base_url` to its HTTPS address followed by `/mimo`. The unified `/v1/chat/completions` endpoint also requires the corresponding service permission.
 
 The initial scope is text Chat Completions. Image, audio, video, built-in web search, Responses, Messages, Batch and UltraSpeed are outside this release.
 
