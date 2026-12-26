@@ -133,6 +133,10 @@ Continue while `task.status` is `queued` or `running`. Stop on `succeeded`, `fai
 
 Keep querying the original task after a timeout or page reload. Submit again when you intend to start another generation.
 
+## MiniMax M4 on Messages and Responses
+
+For text or streaming, use the case-sensitive `MiniMax-M4` ID on [Messages](https://platform.acedata.cloud/documents/claude-messages?lang=en) with `messages` and `max_tokens`, or on [Responses](https://platform.acedata.cloud/documents/openai-v1-responses-integration?lang=en) with `input`. These formats return `content` text blocks or `output` items, respectively, rather than `choices`. The compatibility ID may be served by a different model; the response `model` retains `MiniMax-M4`. Check [current pricing](https://platform.acedata.cloud/services/minimax?lang=en) for usage charges.
+
 ## API reference
 
 - [`/minimax/chat/completions`](https://platform.acedata.cloud/documents/minimax-chat-completions?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) (also available at `/v1/chat/completions`)

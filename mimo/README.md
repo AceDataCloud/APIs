@@ -17,6 +17,8 @@ Generate text and build conversations with MiMo models through Ace Data Cloud.
 export ACEDATACLOUD_API_KEY='YOUR_API_KEY'
 ```
 
+[Detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en)
+
 ## Quickstart
 
 ### Request
@@ -69,7 +71,9 @@ Read `choices[0].message.content` for the answer and `usage` for token counts.
 
 ## API reference
 
-- [`/mimo/chat/completions`](https://platform.acedata.cloud/documents/mimo-chat-completions?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
+The Quickstart uses the default public API host. If your [MiMo model page](https://platform.acedata.cloud/models/mimo-v2.6-flash?m=chat&tab=api&lang=en) lists a different API service host, use its HTTPS address with `/mimo/chat/completions`. For the OpenAI SDK, append `/mimo` to that HTTPS address as the `base_url`.
+
+- [`/mimo/chat/completions`](https://platform.acedata.cloud/documents/mimo-chat-completions?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 
 ## Troubleshooting
 

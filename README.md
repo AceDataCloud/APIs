@@ -171,3 +171,9 @@ An accepted async task, a disconnect, or a proxy timeout does not establish that
 ## Recharge cards and gifting
 
 Redeeming a card or claiming gifted credits adds the card's stated entitlement. You can create personal gift cards from an application's transferable balance if you have made a successful paid top-up, received a manual credit addition from an administrator, redeemed an administrator-issued recharge card (including past redemptions), or claimed a personal gift card whose funding the platform verified at issuance. Initial trial credits and credits from unverified legacy personal gift cards can be spent but cannot be gifted or qualify you to send gifts on their own.
+
+The [gift card guide](https://platform.acedata.cloud/documents/platform-gift-card?lang=en) covers checking transferable balance, sharing a gift link, and verifying claims. Personal gifting and claiming via a share link require a signed-in session or a full-permission Account Token. An application API key or a token scoped to `recharge-cards:redeem` cannot perform those actions; that scope is for standalone redemption codes.
+
+## Account Tokens for platform management
+
+Account Tokens are separate from the application API key used in the Quickstart. For a management script, use a [scoped Account Token](https://platform.acedata.cloud/documents/platform-token?lang=en) with only the permissions it needs (for example, `usage:read` for usage reports). A scoped token only has the intersection of its selected scopes and the account's current permissions. Keep token responses out of logs.

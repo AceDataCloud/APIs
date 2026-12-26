@@ -62,6 +62,40 @@ class OpenAIModelGenerationTests(unittest.TestCase):
                 else:
                     self.assertFalse((gemini | grok) & set(updater.model_enum(document, "/v1/messages/count_tokens")))
 
+    def test_compatibility_aliases_follow_each_published_contract(self):
+        claude = {"claude-opus-5-6", "claude-sonnet-5-6"}
+        helium = {"gemini-helium"}
+        deepseek = {"deepseek-v4.1-flash-1214"}
+        all_aliases = claude | helium | deepseek | {"MiniMax-M4"}
+        expected = {
+            "/v1/chat/completions": claude,
+            "/v1/messages": all_aliases,
+            "/v1/messages/count_tokens": set(),
+            "/openai/responses": all_aliases,
+            "/openai/chat/completions": set(),
+            "/gemini/chat/completions": helium,
+            "/v1/models/{model}:generateContent": set(),
+            "/aichat/conversations": deepseek,
+            "/aichat2/conversations": helium | deepseek,
+        }
+        services = ("claude-chat", "claude", "openai", "gemini-chat", "gemini-native", "deepseek")
+        snapshot = json.loads((COZE / updater.OUTPUTS[0]).read_text())
+        outputs = [
+            json.loads((COZE / name).read_text())
+            for name in updater.selected_outputs(services)[1:] if name.endswith(".json")
+        ]
+        for api_id, path in updater.selected_contracts(services).items():
+            with self.subTest(path=path):
+                definition = snapshot["contracts"][api_id]["definition"]
+                models = updater.model_enum(definition, path)
+                self.assertEqual(expected[path], all_aliases.intersection(models))
+                for document in outputs:
+                    if path in document["paths"]:
+                        plugin_models = updater.model_enum(document, path)
+                        self.assertEqual(expected[path], all_aliases.intersection(plugin_models))
+        deepseek_plugin = json.loads((COZE / "plugins/deepseek.json").read_text())
+        self.assertEqual({"/aichat/conversations"}, set(deepseek_plugin["paths"]))
+
     def test_responses_background_is_not_a_request_option(self):
         service = ("openai-responses",)
         (api_id, path), = updater.selected_contracts(service).items()

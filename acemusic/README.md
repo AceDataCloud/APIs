@@ -110,6 +110,8 @@ If you see `submission_unknown`, stop automatic polling. Read `response.error` o
 
 ## API reference
 
+The Quickstart uses the default public API host, `api.acedata.cloud`. If the [ACE Music model page](https://platform.acedata.cloud/models/acemusic-v1.1?m=audio&tab=api&lang=en) lists a different API service host for your setup, use its HTTPS address for both `/acemusic/audios` and `/acemusic/tasks`.
+
 - [`/acemusic/audios`](https://platform.acedata.cloud/documents/acemusic-audios?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 - [`/acemusic/lyrics`](https://platform.acedata.cloud/documents/acemusic-lyrics?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 - [`/acemusic/tasks`](https://platform.acedata.cloud/documents/acemusic-tasks?utm_source=github&utm_medium=referral&utm_campaign=evergreen)

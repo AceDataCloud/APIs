@@ -1143,6 +1143,7 @@ paths:
                   - gemini-4-carbon
                   - gemini-4-hydrogen
                   - gemini-4-neon
+                  - gemini-helium
                   type: string
                   description: Model ID to be used.
                 store:

@@ -5820,7 +5820,9 @@
                             "claude-opus-4-6",
                             "claude-opus-4-5-20251101",
                             "claude-haiku-4-5-20251001",
-                            "gpt-5.6-sol-fast"
+                            "gpt-5.6-sol-fast",
+                            "claude-opus-5-6",
+                            "claude-sonnet-5-6"
                           ],
                           "rank": 0,
                           "type": "string",
@@ -6459,6 +6461,16 @@
             "claude-3-5-sonnet-20240620",
             "claude-3-haiku-20240307",
             "claude-3-sonnet-20240229"
+          ],
+          "scope": "request model enum changes and retired defaults only; no live publication claim"
+        },
+        {
+          "revision": "0f5b9012c2058781ac5321eb6009ddb71fa4fe82",
+          "source_file": "openapi/6b2b437b-b6d5-466c-8750-b16650072593.json",
+          "source_file_sha256": "2593aaf6da73ab66e221f703fa14a496becea17d7510ff457bcdb5d3cd9144d9",
+          "models_added": [
+            "claude-opus-5-6",
+            "claude-sonnet-5-6"
           ],
           "scope": "request model enum changes and retired defaults only; no live publication claim"
         }
@@ -7447,7 +7459,12 @@
                     "gpt-6.3-astra",
                     "glm-5.4",
                     "glm-5.3-flash",
-                    "glm-5.3-flashx"
+                    "glm-5.3-flashx",
+                    "claude-opus-5-6",
+                    "claude-sonnet-5-6",
+                    "gemini-helium",
+                    "deepseek-v4.1-flash-1214",
+                    "MiniMax-M4"
                   ],
                   "type": "string",
                   "description": "Used to complete the model you prompted."
@@ -7716,6 +7733,19 @@
             "claude-3-5-sonnet-20240620",
             "claude-3-haiku-20240307",
             "claude-3-sonnet-20240229"
+          ],
+          "scope": "request model enum changes and retired defaults only; no live publication claim"
+        },
+        {
+          "revision": "0f5b9012c2058781ac5321eb6009ddb71fa4fe82",
+          "source_file": "openapi/a43a98fc-f833-4cfb-8596-8066faad2c42.json",
+          "source_file_sha256": "6ee3f320481b3f7bad4d77e28eca0fc0a65299a37e0cef07ce2e14b4de15e43c",
+          "models_added": [
+            "claude-opus-5-6",
+            "claude-sonnet-5-6",
+            "gemini-helium",
+            "deepseek-v4.1-flash-1214",
+            "MiniMax-M4"
           ],
           "scope": "request model enum changes and retired defaults only; no live publication claim"
         }
@@ -14858,7 +14888,12 @@
                             "gemini-4-carbon",
                             "gemini-4-hydrogen",
                             "gemini-4-neon",
-                            "gpt-6.3-astra"
+                            "gpt-6.3-astra",
+                            "claude-opus-5-6",
+                            "claude-sonnet-5-6",
+                            "gemini-helium",
+                            "deepseek-v4.1-flash-1214",
+                            "MiniMax-M4"
                           ],
                           "rank": 0,
                           "type": "string",
@@ -15708,6 +15743,19 @@
             "o3-pro-2025-06-10",
             "o4-mini",
             "o4-mini-2025-04-16"
+          ],
+          "scope": "request model enum changes and retired defaults only; no live publication claim"
+        },
+        {
+          "revision": "0f5b9012c2058781ac5321eb6009ddb71fa4fe82",
+          "source_file": "openapi/ed972a38-ecef-4fcb-af33-750de42d25dc.json",
+          "source_file_sha256": "45891884cc73d924f4ecab2ca8b904de0a0860077e10365a3600c5dc11c93ba8",
+          "models_added": [
+            "claude-opus-5-6",
+            "claude-sonnet-5-6",
+            "gemini-helium",
+            "deepseek-v4.1-flash-1214",
+            "MiniMax-M4"
           ],
           "scope": "request model enum changes and retired defaults only; no live publication claim"
         }
@@ -17193,7 +17241,8 @@
                             "gemini-2.5-flash-lite",
                             "gemini-4-carbon",
                             "gemini-4-hydrogen",
-                            "gemini-4-neon"
+                            "gemini-4-neon",
+                            "gemini-helium"
                           ],
                           "rank": 0,
                           "type": "string",
@@ -17825,6 +17874,15 @@
             "gemini-4-neon"
           ],
           "scope": "request model enum changes only; no live publication claim"
+        },
+        {
+          "revision": "0f5b9012c2058781ac5321eb6009ddb71fa4fe82",
+          "source_file": "openapi/94b49b55-2ea8-4d46-a93c-eb308e1a52d5.json",
+          "source_file_sha256": "21f55114cae5f0d573290adae251fb2bb79f2d5c6b3dc03a125ae6381298cbe3",
+          "models_added": [
+            "gemini-helium"
+          ],
+          "scope": "request model enum changes and retired defaults only; no live publication claim"
         }
       ]
     },
@@ -23854,7 +23912,8 @@
                             "gpt-6.3-astra",
                             "glm-5.4",
                             "glm-5.3-flash",
-                            "glm-5.3-flashx"
+                            "glm-5.3-flashx",
+                            "deepseek-v4.1-flash-1214"
                           ],
                           "rank": 5,
                           "type": "string",
@@ -24009,6 +24068,15 @@
             "o3-pro-2025-06-10",
             "o4-mini",
             "o4-mini-2025-04-16"
+          ],
+          "scope": "request model enum changes and retired defaults only; no live publication claim"
+        },
+        {
+          "revision": "0f5b9012c2058781ac5321eb6009ddb71fa4fe82",
+          "source_file": "openapi/1d58971c-e3cd-4713-a3ce-854a731adb14.json",
+          "source_file_sha256": "e80c1c760071fc4fbbb109ed287d8e1bc9e5d6a487aa2e27580e0b99e588eab8",
+          "models_added": [
+            "deepseek-v4.1-flash-1214"
           ],
           "scope": "request model enum changes and retired defaults only; no live publication claim"
         }
@@ -24350,7 +24418,9 @@
                             "gpt-6.3-astra",
                             "glm-5.4",
                             "glm-5.3-flash",
-                            "glm-5.3-flashx"
+                            "glm-5.3-flashx",
+                            "gemini-helium",
+                            "deepseek-v4.1-flash-1214"
                           ],
                           "rank": 10,
                           "type": "string",
@@ -24705,6 +24775,24 @@
             "o3-mini",
             "o3-pro",
             "o4-mini"
+          ],
+          "scope": "request model enum changes and retired defaults only; no live publication claim"
+        },
+        {
+          "revision": "0f5b9012c2058781ac5321eb6009ddb71fa4fe82",
+          "source_file": "openapi/3769e83e-88f8-4e2c-8f38-6bf20391b094.json",
+          "source_file_sha256": "70304f3918f48c7977619fa6ab53f3be23ccf4022da39c9a1b38fce87a25e9ec",
+          "models_added": [
+            "gemini-helium"
+          ],
+          "scope": "request model enum changes and retired defaults only; no live publication claim"
+        },
+        {
+          "revision": "0f5b9012c2058781ac5321eb6009ddb71fa4fe82",
+          "source_file": "openapi/3769e83e-88f8-4e2c-8f38-6bf20391b094.json",
+          "source_file_sha256": "70304f3918f48c7977619fa6ab53f3be23ccf4022da39c9a1b38fce87a25e9ec",
+          "models_added": [
+            "deepseek-v4.1-flash-1214"
           ],
           "scope": "request model enum changes and retired defaults only; no live publication claim"
         }
