@@ -177,3 +177,9 @@ The [gift card guide](https://platform.acedata.cloud/documents/platform-gift-car
 ## Account Tokens for platform management
 
 Account Tokens are separate from the application API key used in the Quickstart. For a management script, use a [scoped Account Token](https://platform.acedata.cloud/documents/platform-token?lang=en) with only the permissions it needs (for example, `usage:read` for usage reports). A scoped token only has the intersection of its selected scopes and the account's current permissions. Keep token responses out of logs.
+
+### Exclusive top-up packages
+
+If your account has been offered an exclusive top-up, look in `exclusive_packages` in [Application detail](https://platform.acedata.cloud/documents/platform-application-detail?lang=en). The array is empty when no offer is available. Only the assigned account can buy the offer for its matching individual pay-as-you-go service application. These offers do not appear in the public package catalog.
+
+Use the offer’s `id` as `package_id` and the application’s ID as `application_id` to [create a separate order](https://platform.acedata.cloud/documents/platform-order-create?lang=en) for one package at a time. Confirm the order’s `price` before paying. You can buy the package again while the offer is enabled. Exclusive packages do not support batch checkout, automatic recharge, or Apple in-app purchases. Order and payment-method discounts do not apply; API usage rates are unchanged.

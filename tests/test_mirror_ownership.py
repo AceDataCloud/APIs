@@ -138,6 +138,18 @@ class MirrorOwnershipTests(unittest.TestCase):
         ):
             self.assertIn(requirement, guidance)
 
+    def test_exclusive_top_up_guidance_links_discovery_and_single_package_checkout(self):
+        text = (ROOT / 'README.md').read_text()
+        management = text.split('## Account Tokens for platform management\n', 1)[1].split('\n## ', 1)[0]
+        discovery, checkout = management.split('### Exclusive top-up packages\n', 1)[1].strip().split('\n\n', 1)
+        self.assertIn('/documents/platform-application-detail?lang=en', discovery)
+        self.assertIn('`exclusive_packages`', discovery)
+        self.assertIn('Only the assigned account', discovery)
+        self.assertIn('/documents/platform-order-create?lang=en', checkout)
+        self.assertIn('one package at a time', checkout)
+        for field in ('package_id', 'application_id', 'price'):
+            self.assertIn(f'`{field}`', checkout)
+
     def test_public_billing_distinguishes_reservations_from_final_charges(self):
         openai = (ROOT / 'openai/README.md').read_text()
         billing = openai.split('## Chat and Responses Billing\n', 1)[1].split('\n## ', 1)[0]
