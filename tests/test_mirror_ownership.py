@@ -43,9 +43,17 @@ class MirrorOwnershipTests(unittest.TestCase):
         self.assertNotIn("/documents/digitalhuman", text)
         self.assertNotIn("/services/digitalhuman", text)
         index = (ROOT / "README.md").read_text()
-        row, = [line for line in index.splitlines() if "`digitalhuman/`" in line]
-        self.assertIn("Private; historical reference only", row)
-        self.assertNotIn("quickstart", row.lower())
+        self.assertNotIn("`digitalhuman/`", index)
+
+    def test_catalog_withdrawals_keep_unlisted_contracts_but_drop_promotions(self):
+        index = (ROOT / "README.md").read_text().lower()
+        for name in ("sora", "digitalhuman", "hailuo", "luma", "tripo", "producer"):
+            self.assertNotIn(f"`{name}/`", index)
+            self.assertNotIn(f"/documents/{name}-mcp", index)
+            self.assertTrue((ROOT / name / "README.md").is_file())
+        self.assertFalse(list((ROOT / "sora/docs").glob("*.md")))
+        self.assertIn("`suno/`", index)
+        self.assertIn("`kling/`", index)
 
     def test_music_onboarding_keeps_short_key_steps_and_help_links(self):
         for service in ("acemusic", "suno"):

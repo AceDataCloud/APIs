@@ -20,6 +20,16 @@ class CozeCatalogTests(unittest.TestCase):
         cls.coverage = json.loads((ROOT / 'catalog/coverage.json').read_text())['services']
         cls.plugins = {p.stem: json.loads(p.read_text()) for p in (ROOT / 'plugins').glob('*.json')}
 
+    def test_public_guide_hides_unlisted_integrations_without_dropping_contracts(self):
+        unlisted = json.loads((ROOT / 'catalog/launch-scope.json').read_text())['unlisted_service_keys']
+        guide = builder.public_guide(self.source['retrieved_at'], self.coverage, unlisted)
+        self.assertEqual(guide, (ROOT / 'catalog/service-guide.txt').read_text())
+        for row in self.coverage:
+            if row['key'] in unlisted:
+                self.assertNotIn('SERVICE: ' + row['title'] + '\n', guide)
+                self.assertIn(row['key'], self.plugins)
+        self.assertIn('Suno', guide)
+
     def test_every_public_service_is_accounted_for(self):
         self.assertEqual({x['id'] for x in self.source['services'] if x['type'] != 'Dataset' and builder.slug(x) not in {'aichat','digitalhuman','dreamina'}}, {x['service_id'] for x in self.coverage})
         self.assertEqual(len(self.coverage), len({x['key'] for x in self.coverage}))

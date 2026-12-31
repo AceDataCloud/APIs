@@ -2,6 +2,7 @@
   "excluded_types": [
     "Dataset"
   ],
+  "unlisted_service_keys": ["hailuo", "luma", "producer", "tripo"],
   "excluded_service_keys": [
     "aichat",
     "digitalhuman",

@@ -58,13 +58,6 @@ URL: https://platform.acedata.cloud/services/7ef9ec1d-f0fb-453c-be72-36d5124e5aa
 COZE ENTRY: http_plugin
 NEXT STEP: Select the matching plugin once it is published, then privately configure your own Ace Data Cloud credential.
 
-SERVICE: Hailuo Video Generation
-TYPE: Api
-DESCRIPTION: Create Hailuo clips from text or an image and follow the task through to its final video URL.
-URL: https://platform.acedata.cloud/services/5eaa73b7-b9a7-4a17-afb3-f658fd5495b0
-COZE ENTRY: http_plugin
-NEXT STEP: Select the matching plugin once it is published, then privately configure your own Ace Data Cloud credential.
-
 SERVICE: Telegram Account Proxy
 TYPE: Deployment
 DESCRIPTION: Deploy a private personal Telegram account proxy, authorize it by QR code, and let AI read or send messages over MCP / REST.
@@ -111,13 +104,6 @@ SERVICE: Search Engine
 TYPE: Api
 DESCRIPTION: Find web pages, images, news, maps and other supported search results with country, language, recency and pagination controls.
 URL: https://platform.acedata.cloud/services/a9af5926-e8d8-4c5e-bdef-bbebf19cdbc3
-COZE ENTRY: http_plugin
-NEXT STEP: Select the matching plugin once it is published, then privately configure your own Ace Data Cloud credential.
-
-SERVICE: Luma Video Generation
-TYPE: Api
-DESCRIPTION: Generate a video from text or supported image references, extend a prior result, and retrieve the final video through the task tool.
-URL: https://platform.acedata.cloud/services/dff45a0d-2858-4936-8e2b-3d49c52aff11
 COZE ENTRY: http_plugin
 NEXT STEP: Select the matching plugin once it is published, then privately configure your own Ace Data Cloud credential.
 
@@ -176,13 +162,6 @@ DESCRIPTION: A dedicated Windows WeChat instance, ready to deploy after purchasi
 URL: https://platform.acedata.cloud/services/bdbd9144-6deb-4ac6-a44b-dd3d748ac985
 COZE ENTRY: catalog_assistant
 NEXT STEP: Provision a user-owned deployment and configure its own URL and access before automation. Sending messages is not enabled by this guide.
-
-SERVICE: Producer Music Generation
-TYPE: Api
-DESCRIPTION: Generate music and lyrics, extend or transform supported tracks, and retrieve tasks or export formats with Producer.
-URL: https://platform.acedata.cloud/services/864a7efd-c7a3-4ad8-b372-ba8d64cdeda8
-COZE ENTRY: http_plugin
-NEXT STEP: Select the matching plugin once it is published, then privately configure your own Ace Data Cloud credential.
 
 SERVICE: Nano Banana Image Generation
 TYPE: Api
@@ -277,7 +256,7 @@ NEXT STEP: Provision a user-owned deployment and configure its own URL and acces
 
 SERVICE: ACE Music
 TYPE: Api
-DESCRIPTION: Create songs from ideas or lyrics, import an authorized reference MP3, cover a track, combine two tracks, write lyrics and retrieve original tasks.
+DESCRIPTION: Create songs from ideas or lyrics, import an authorized reference MP3, cover a track, combine two or three tracks, write lyrics and retrieve original tasks.
 URL: https://platform.acedata.cloud/services/024e09b4-52cf-5e98-a91a-efedf43104c4
 COZE ENTRY: http_plugin
 NEXT STEP: Select the matching plugin once it is published, then privately configure your own Ace Data Cloud credential.
@@ -291,7 +270,7 @@ NEXT STEP: Select the matching plugin once it is published, then privately confi
 
 SERVICE: GPT Image
 TYPE: Api
-DESCRIPTION: Generate and edit images through the OpenAI-compatible image API, including GPT Image and supported DALL-E and Nano Banana aliases, then retrieve completed results.
+DESCRIPTION: Generate and edit images through the OpenAI-compatible image API, including GPT Image and supported Nano Banana aliases, then retrieve completed results.
 URL: https://platform.acedata.cloud/services/06f2acb7-e4d4-43de-9909-76e27b4e2355
 COZE ENTRY: http_plugin
 NEXT STEP: Select the matching plugin once it is published, then privately configure your own Ace Data Cloud credential.

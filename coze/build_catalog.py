@@ -366,6 +366,20 @@ def write_json(path,data):
     path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
 
 
+def public_guide(date, coverage, unlisted):
+    """Keep contracts available to existing integrations without promoting them."""
+    guide=['Ace Data Cloud public service guide','Catalog date: '+date,'This is catalog guidance, not proof of Coze store publication.']
+    for row in coverage:
+        if row['key'] in unlisted:
+            continue
+        guide+=['','SERVICE: '+row['title'],'TYPE: '+row['service_type'],'DESCRIPTION: '+row['description'],'URL: '+row['source_url'],'COZE ENTRY: '+row['delivery']]
+        if row['service_type']=='Dataset':guide+=['NEXT STEP: Open the service page to review acquisition, access and licensing requirements. No public query API is declared.']
+        elif row['service_type']=='Deployment':guide+=['NEXT STEP: Provision a user-owned deployment and configure its own URL and access before automation. Sending messages is not enabled by this guide.']
+        elif row['service_type']=='Agent':guide+=['NEXT STEP: Follow the corresponding developer client setup guide; the client runs in the user environment.']
+        else:guide+=['NEXT STEP: Select the matching plugin once it is published, then privately configure your own Ace Data Cloud credential.']
+    return '\n'.join(guide)+'\n'
+
+
 def main():
     src=json.loads((ROOT/'catalog/public-snapshot.json').read_text());profiles=json.loads((ROOT/'catalog/profiles.json').read_text());contracts=src['contracts'];coverage=[];listings={};cases=[]
     scope=json.loads((ROOT/'catalog/launch-scope.json').read_text())
@@ -472,14 +486,7 @@ def main():
             body=op.get('requestBody',{}).get('content',{}).get('application/json',{}).get('schema',{})
             cases.append({'service':row['key'],'api_id':item['api_id'],'operation_id':item['operation_id'],'method':item['method'],'path':item['path'],'request':{'headers':{'Authorization':'Bearer YOUR_API_TOKEN'},'body':sample(body)},'status':'not_run','fixture_kind':'draft_request_not_execution_evidence','acceptance':['Validate required inputs. Use an authorized owned task or controlled fixture. Inspect the real output and billed Credits.'],'special_authorization':row['key'] in ['turnstile','image2text','recaptcha']})
     build_gpt_image_variant(coverage, listings, cases)
-    guide=['Ace Data Cloud public service guide','Catalog date: '+src['retrieved_at'],'This is catalog guidance, not proof of Coze store publication.']
-    for row in coverage:
-        guide+=['','SERVICE: '+row['title'],'TYPE: '+row['service_type'],'DESCRIPTION: '+row['description'],'URL: '+row['source_url'],'COZE ENTRY: '+row['delivery']]
-        if row['service_type']=='Dataset':guide+=['NEXT STEP: Open the service page to review acquisition, access and licensing requirements. No public query API is declared.']
-        elif row['service_type']=='Deployment':guide+=['NEXT STEP: Provision a user-owned deployment and configure its own URL and access before automation. Sending messages is not enabled by this guide.']
-        elif row['service_type']=='Agent':guide+=['NEXT STEP: Follow the corresponding developer client setup guide; the client runs in the user environment.']
-        else:guide+=['NEXT STEP: Select the matching plugin once it is published, then privately configure your own Ace Data Cloud credential.']
-    (ROOT/'catalog/service-guide.txt').write_text('\n'.join(guide)+'\n')
+    (ROOT/'catalog/service-guide.txt').write_text(public_guide(src['retrieved_at'], coverage, scope['unlisted_service_keys']))
     write_json(ROOT/'catalog/coverage.json',{'snapshot_date':src['retrieved_at'],'services':coverage})
     apply_discovery_copy(listings)
     write_json(ROOT/'listings.json',listings)
