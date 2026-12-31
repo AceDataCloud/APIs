@@ -55,12 +55,9 @@ Illustrative response. Read `choices[0].message.content` for the answer.
 
 | Directory | Standalone Repo | Description |
 |---|---|---|
-| `luma/` | [LumaAPI](https://github.com/AceDataCloud/LumaAPI) | Luma video generation API docs |
 | `maestro/` | [MaestroAPI](https://github.com/AceDataCloud/MaestroAPI) | Maestro end-to-end AI video production API docs |
-| `tripo/` | [TripoAPI](https://github.com/AceDataCloud/TripoAPI) | Tripo 3D generation, models, animations and task lookup |
 | `acemusic/` | [ACEMusicAPI](https://github.com/AceDataCloud/ACEMusicAPI) | ACE Music song and lyrics generation API docs |
 | `suno/` | [SunoAPI](https://github.com/AceDataCloud/SunoAPI) | Suno music generation API docs |
-| `sora/` | [SoraAPI](https://github.com/AceDataCloud/SoraAPI) | Retired; migration guidance and historical documentation |
 | `veo/` | [VeoAPI](https://github.com/AceDataCloud/VeoAPI) | Veo video generation API docs |
 | `flux/` | [FluxAPI](https://github.com/AceDataCloud/FluxAPI) | Flux image generation API docs |
 | `magi/` | [MagiAPI](https://github.com/AceDataCloud/MagiAPI) | [MAGI-2 quickstart and runnable examples](magi/README.md) |
@@ -73,8 +70,6 @@ Illustrative response. Read `choices[0].message.content` for the answer.
 | `qwen-image/` | [QwenImageAPI](https://github.com/AceDataCloud/QwenImageAPI) | Qwen Image 3 generation and editing API docs |
 | `seedream/` | [SeedreamAPI](https://github.com/AceDataCloud/SeedreamAPI) | Seedream (ByteDance) image generation API docs |
 | `kling/` | [KlingAPI](https://github.com/AceDataCloud/KlingAPI) | Kling video generation API docs |
-| `hailuo/` | [HailuoAPI](https://github.com/AceDataCloud/HailuoAPI) | Hailuo video generation API docs |
-| `producer/` | [ProducerAPI](https://github.com/AceDataCloud/ProducerAPI) | Producer music generation API docs |
 | `claude/` | [ClaudeAPI](https://github.com/AceDataCloud/ClaudeAPI) | Claude chat completions API docs |
 | `gemini/` | [GeminiAPI](https://github.com/AceDataCloud/GeminiAPI) | Gemini chat completions API docs |
 | `fish/` | [FishAPI](https://github.com/AceDataCloud/FishAPI) | Fish Audio TTS and voice cloning API docs |
@@ -108,10 +103,8 @@ Ace Data Cloud provides [Model Context Protocol (MCP)](https://modelcontextproto
 
 | MCP Server | Docs |
 |---|---|
-| Tripo 3D MCP Server | [View documentation](https://platform.acedata.cloud/documents/tripo-mcp?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | ACE Music MCP Server | [View documentation](https://platform.acedata.cloud/documents/mcp-acemusic?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | Flux MCP Server | [View documentation](https://platform.acedata.cloud/documents/flux-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
-| Luma MCP Server | [View documentation](https://platform.acedata.cloud/documents/luma-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | Nanobanana MCP Server | [View documentation](https://platform.acedata.cloud/documents/nano-banana-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | Seedance MCP Server | [View documentation](https://platform.acedata.cloud/documents/seedance-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | Seedream MCP Server | [View documentation](https://platform.acedata.cloud/documents/seedream-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
