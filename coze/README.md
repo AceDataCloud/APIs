@@ -185,14 +185,12 @@ and usage guidance all count.
 | Turnstile Resolver | 4 | 2 | [Contract](plugins/turnstile.yaml) |
 | CAPTCHA OCR Resolver | 4 | 2 | [Contract](plugins/image2text.yaml) |
 | Kimi | No dedicated MCP | 1 | [Contract](plugins/kimi.yaml) |
-| Hailuo | 6 | 2 | [Contract](plugins/hailuo.yaml) |
 | OpenAI | 15 | 6 | [Contract](plugins/openai.yaml) |
 | GPT Image | OpenAI image subset | 3 | [Contract](plugins/gpt-image.yaml) |
 | Gemini | No dedicated MCP | 4 | [Contract](plugins/gemini.yaml) |
 | Grok | 8 | 3 | [Contract](plugins/grok.yaml) |
 | Veo | 8 | 2 | [Contract](plugins/veo.yaml) |
 | Google Search | 11 | 1 | [Contract](plugins/serp.yaml) |
-| Luma | 8 | 2 | [Contract](plugins/luma.yaml) |
 | Identity Verification | No dedicated MCP | 10 | [Contract](plugins/identity.yaml) |
 | Seedance | 7 | 2 | [Contract](plugins/seedance.yaml) |
 | reCAPTCHA Resolver | 5 | 4 | [Contract](plugins/recaptcha.yaml) |
@@ -200,7 +198,6 @@ and usage guidance all count.
 | Qwen Image | No dedicated MCP | 2 | [Contract](plugins/qwen-image.yaml) |
 | Short URL | 4 | 1 | [Contract](plugins/shorturl.yaml) |
 | Web Extractor | 5 | 3 | [Contract](plugins/webextrator.yaml) |
-| Producer | 18 | 6 | [Contract](plugins/producer.yaml) |
 | Nano Banana | 4 | 2 | [Contract](plugins/nano-banana.yaml) |
 | Wan | 8 | 2 | [Contract](plugins/wan.yaml) · [Editor import](imports/wan.yaml) |
 | Suno | 42 | 18 | [Contract](plugins/suno.yaml) |
