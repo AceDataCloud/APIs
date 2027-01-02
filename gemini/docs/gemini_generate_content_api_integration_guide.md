@@ -1,6 +1,6 @@
 # Gemini Generate Content API Application and Usage
 
-Google Gemini is a very powerful AI conversation system that can generate smooth and natural replies in just a few seconds by inputting prompts. This document mainly describes the usage of the Gemini Generate Content API, which is Google's official native API format, supporting both `generateContent` and `streamGenerateContent` endpoints.
+Google Gemini is a very powerful AI conversation system that can generate smooth and natural replies in just a few seconds by inputting prompts. This document mainly describes the usage of the Gemini Generate Content API, which is Google's official native API format, supporting both `generateContent` and `streamGenerateContent` endpoints. `gemini-helium` is available on this API when the selected account has a Google Vertex AI Gemini native route configured.
 
 New integrations use `/v1` for both generation methods. Existing clients can continue to use `/v1beta` with the same Ace Data Cloud key and pricing.
 
@@ -17,6 +17,10 @@ Use `gemini-4-neon` in the Chat Completions `model` field or the native `generat
 `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen` and `gemini-4-neon` are available on both native generation methods. Model specifications do not establish that every input type or optional parameter has been verified on this platform; follow the published native contract and check the actual response. Carbon and Hydrogen support implicit caching only; thinking tokens are billed at the output rate.
 
 For files such as audio submitted through `fileData.fileUri`, use an HTTPS URL that is directly accessible without a login. Keep signed URLs valid for the entire request processing time. Non-streaming audio analysis returns only after the model finishes processing and may take more than 90 seconds. Set a sufficiently long total client timeout for the file size and use case so the connection is not closed while the server is still processing.
+
+## Gemini Helium native route
+
+Use `gemini-helium` in the model path. The upstream Vertex account must use a base URL containing the project, location, and `/publishers/google`, such as `https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/publishers/google`. Google currently lists `global` and `us` as supported locations for Helium. The model supports `generateContent` and `streamGenerateContent`. Set reasoning through `generationConfig.thinkingConfig.thinkingLevel`. The `thinking_budget` parameter is not accepted by the official model.
 
 ## Get an API key
 
@@ -145,6 +149,7 @@ The stream ends when the connection closes; native Gemini streams do not send `d
 | `gemini-2.5-pro` | Most advanced model, deep reasoning for complex tasks |
 | `gemini-2.5-flash-lite` | Fastest and most economical multi-modal model |
 | `gemini-3-flash-preview` | Frontier-level performance with lower cost |
+| `gemini-helium` | Gemini Helium, supports native Generate Content when Vertex routing is configured |
 | `gemini-3.1-pro` | Advanced intelligence with powerful agent and coding capabilities |
 | `gemini-2.0-flash` | Second-generation main model |
 

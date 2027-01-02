@@ -80,11 +80,13 @@ Explore the supported endpoints and integration guides for Gemini.
 
 ## Gemini Helium
 
-Set `model` to `gemini-helium` for text and streaming on `/gemini/chat/completions`, [Responses](https://platform.acedata.cloud/documents/openai-v1-responses-integration?lang=en), or [Messages](https://platform.acedata.cloud/documents/claude-messages?lang=en). Use the request and result fields for the endpoint you choose. This compatibility ID can be served by a different model; the response `model` retains `gemini-helium`. Do not use this ID on native Generate Content.
+Set `model` to `gemini-helium` for text and streaming on `/gemini/chat/completions`, [Responses](https://platform.acedata.cloud/documents/openai-v1-responses-integration?lang=en), or [Messages](https://platform.acedata.cloud/documents/claude-messages?lang=en). Use the request and result fields for the endpoint you choose. This compatibility ID can be served by a different model; the response `model` retains `gemini-helium`.
+
+The native Generate Content methods also support `gemini-helium` when the selected account has a Google Vertex AI native route. Configure the account base URL with the project, location, and `/publishers/google`, for example `https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/publishers/google`. Google currently supports the `global` and `us` locations for Helium. Use `generationConfig.thinkingConfig.thinkingLevel` for thinking control. The official model does not accept `thinking_budget`.
 
 ## Native Generate Content and pricing
 
-`gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen` and `gemini-4-neon` also support `POST /v1/models/{model}:generateContent` and `POST /v1/models/{model}:streamGenerateContent?alt=sse`. These native methods use `contents`, not `messages`; existing `/v1beta` clients retain the same key and pricing.
+`gemini-helium`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen` and `gemini-4-neon` support `POST /v1/models/{model}:generateContent` and `POST /v1/models/{model}:streamGenerateContent?alt=sse` when their required upstream route is configured. These native methods use `contents`, not `messages`; existing `/v1beta` clients retain the same key and pricing.
 
 For these four text models, native input, output and cache-read rates are 40% of the corresponding Google Gemini API Standard rates when converted using the maximum-package Credits exchange rate. Thinking tokens count as output; account usage discounts apply separately. See the [native pricing guide](docs/gemini_generate_content_api_integration_guide.md#native-pricing) and [current service pricing](https://platform.acedata.cloud/services/gemini?lang=en).
 
