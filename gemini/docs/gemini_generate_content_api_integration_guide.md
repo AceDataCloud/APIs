@@ -1,10 +1,14 @@
 # Gemini Generate Content API Application and Usage
 
-Google Gemini is a very powerful AI conversation system that can generate smooth and natural replies in just a few seconds by inputting prompts. This document mainly describes the usage of the Gemini Generate Content API, which is Google's official native API format, supporting both `generateContent` and `streamGenerateContent` endpoints.
+Google Gemini is a very powerful AI conversation system that can generate smooth and natural replies in just a few seconds by inputting prompts. This document mainly describes the usage of the Gemini Generate Content API, which is Google's official native API format, supporting both `generateContent` and `streamGenerateContent` endpoints. `gemini-helium` is available on this API when the selected account has a Google Vertex AI Gemini native route configured.
 
 ## Difference from Chat Completions API
 
 The Gemini Generate Content API uses Google's official native request format (`contents` field), rather than the OpenAI-compatible format (`messages` field). If you are already using the Google Gemini SDK or are familiar with the official API format, you can use this API directly without modifying the request format.
+
+## Gemini Helium native route
+
+Use `gemini-helium` in the model path. The upstream Vertex account must use a base URL containing the project, location, and `/publishers/google`, such as `https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/publishers/google`. Google currently lists `global` and `us` as supported locations for Helium. The model supports `generateContent` and `streamGenerateContent`. Set reasoning through `generationConfig.thinkingConfig.thinkingLevel`. The `thinking_budget` parameter is not accepted by the official model.
 
 ## Application Process
 
@@ -95,6 +99,7 @@ Streaming responses return content incrementally in SSE (Server-Sent Events) for
 | `gemini-2.5-pro` | Most advanced model, deep reasoning for complex tasks |
 | `gemini-2.5-flash-lite` | Fastest and most economical multi-modal model |
 | `gemini-3-flash-preview` | Frontier-level performance with lower cost |
+| `gemini-helium` | Latest Gemini Helium model, supports native Generate Content when Vertex routing is configured |
 | `gemini-3.1-pro` | Advanced intelligence with powerful agent and coding capabilities |
 | `gemini-2.0-flash` | Second-generation main model |
 
